@@ -31,7 +31,30 @@
 
 @if (respuesta(); as r) {
   <ui-card>
-    <h3 class="shell__titulo">Respuesta</h3>
+    <div class="shell__respuesta-encabezado">
+      <h3 class="shell__titulo">Respuesta</h3>
+
+      @if (puedeCopiar(r)) {
+        <button
+          type="button"
+          class="shell__copiar"
+          [attr.aria-label]="'Copiar resultado' + (metodo() ? ' de ' + metodo() : '')"
+          (click)="copiar(r)"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+          <span>Copiar</span>
+        </button>
+      }
+    </div>
+
+    <p
+      class="shell__copia-estado"
+      [class.shell__copia-estado--error]="estadoCopia() === 'error'"
+      role="status"
+      aria-live="polite"
+    >
+      {{ mensajeCopia() }}
+    </p>
 
     @if (r.exito) {
       <div class="shell__resultados">
