@@ -1,3 +1,12 @@
+:host {
+  /* Ocupa el ancho disponible: en un contenedor flex con align-items:center
+     el host se encogía al max-content y desbordaba en móvil. */
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
 .tab-nav {
   /* Fijo en la parte superior: siempre visible al navegar. */
   position: sticky;
@@ -6,6 +15,7 @@
 
   display: inline-flex;
   flex-wrap: wrap;
+  max-width: 100%;
   gap: var(--e-1);
   padding: var(--e-1);
   border: 1px solid var(--c-borde-suave);
@@ -66,5 +76,33 @@
     background: transparent;
     color: var(--c-primario);
     border-bottom-color: var(--c-primario);
+  }
+
+  /*
+   * En móvil, una sola fila desplazable en lugar de varias filas que
+   * crecen en alto y tapan el contenido bajo la barra sticky.
+   */
+  @media (max-width: 768px) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    &__tab {
+      flex: 0 0 auto;
+
+      &:focus-visible {
+        outline-offset: -3px;
+      }
+    }
+
+    &--flat {
+      border-radius: 0;
+    }
   }
 }

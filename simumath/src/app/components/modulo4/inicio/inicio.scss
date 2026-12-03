@@ -253,8 +253,12 @@
 }
 
 .inicio__link-formula {
+  display: block;
   align-self: flex-start;
+  max-width: 100%;
   padding: 0.15rem var(--space-xs);
+  overflow-x: auto;
+  overflow-y: hidden;
   background: var(--surface-container-high);
   border-radius: var(--radius-sm);
   font-family: var(--font-code, "JetBrains Mono", monospace);
