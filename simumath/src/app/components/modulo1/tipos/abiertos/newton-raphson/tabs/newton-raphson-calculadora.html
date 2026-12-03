@@ -24,6 +24,7 @@
       [campos]="campos"
       [(valores)]="valores"
       [respuesta]="estado()?.respuesta ?? null"
+      metodo="Newton-Raphson"
       (calcular)="alCalcular($event)"
       (limpiar)="alLimpiar()"
     />

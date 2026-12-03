@@ -1,7 +1,10 @@
 .table-wrap {
   max-width: 100%;
   min-width: 0;
-  overflow-x: auto;
+  max-height: min(70vh, 32rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
   border: 1px solid var(--c-borde-suave);
   border-radius: var(--r-md);
   background: var(--c-superficie);
@@ -22,12 +25,17 @@
     color: var(--c-texto);
 
     th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
       padding: var(--e-3) var(--e-4);
       font-family: var(--c-fuente);
       font-size: var(--t-xs);
       font-weight: 600;
       line-height: 1.4;
       white-space: nowrap;
+      background: var(--c-primario-suave);
+      box-shadow: inset 0 -1px 0 var(--c-borde-suave);
     }
   }
 
@@ -37,22 +45,23 @@
       color: var(--c-texto);
       transition: background-color var(--mov);
 
+      &:nth-child(even) {
+        background: var(--surface-container-low);
+      }
+
       &:last-child {
         border-bottom: none;
       }
 
       &:hover {
-        background: var(--c-fondo);
+        background: var(--c-primario-suave);
       }
 
       /* Fila que alcanza el criterio de convergencia. */
-      &--highlight {
+      &--highlight,
+      &--highlight:hover {
         background: var(--c-ok-fondo);
         font-weight: 600;
-
-        &:hover {
-          background: var(--c-ok-fondo);
-        }
       }
     }
   }
@@ -75,6 +84,19 @@
 
   &__badge {
     margin-left: var(--e-2);
+  }
+
+  /* El caption da nombre accesible a la tabla sin ocupar espacio visual. */
+  &__caption {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 }
 

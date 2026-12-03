@@ -6,6 +6,7 @@
       [id]="id()"
       [rows]="filas()"
       [placeholder]="placeholder()"
+      [attr.aria-describedby]="hint() ? id() + '-hint' : null"
       [value]="value()"
       (input)="onInput($event)"
     ></textarea>
@@ -16,12 +17,13 @@
       [type]="type()"
       [step]="type() === 'number' ? 'any' : null"
       [placeholder]="placeholder()"
+      [attr.aria-describedby]="hint() ? id() + '-hint' : null"
       [value]="value()"
       (input)="onInput($event)"
       (keydown.enter)="enter.emit()"
     />
   }
   @if (hint()) {
-    <span class="field__hint">{{ hint() }}</span>
+    <span class="field__hint" [id]="id() + '-hint'">{{ hint() }}</span>
   }
 </div>

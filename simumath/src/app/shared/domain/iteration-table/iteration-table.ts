@@ -32,6 +32,8 @@ export interface IterationColumn {
 export class IterationTable {
   readonly columns = input<IterationColumn[]>([]);
   readonly rows = input<Record<string, string | number>[]>([]);
+  /** Nombre accesible de la tabla (se anuncia, pero no se muestra). */
+  readonly caption = input('Tabla de iteraciones');
   /** Índice de la fila que alcanza el criterio (se resalta). */
   readonly highlightRowIndex = input<number | undefined>(undefined);
   /** Texto del badge de la fila resaltada. */

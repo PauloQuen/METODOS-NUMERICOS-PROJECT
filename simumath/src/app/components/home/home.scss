@@ -177,7 +177,7 @@
    -------------------------------------------------------------------------- */
 @media (max-width: 768px) {
   .hero {
-    padding: var(--e-7) var(--gutter-sm);
+    padding: var(--e-6) var(--gutter-sm);
   }
 
   .hero__title {
@@ -186,7 +186,12 @@
   }
 
   .home__content {
-    padding: var(--e-7) var(--gutter-sm);
+    padding: var(--e-6) var(--gutter-sm) var(--e-7);
+  }
+
+  .accesos {
+    margin-top: var(--e-6);
+    padding-top: var(--e-5);
   }
 
   .accesos__lista {

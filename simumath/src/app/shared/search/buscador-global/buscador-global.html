@@ -14,7 +14,7 @@
       [attr.aria-activedescendant]="opcionActivaId()"
       aria-describedby="busqueda-ayuda"
       aria-label="Buscar en el portal"
-      placeholder="Busca un método, concepto o ejercicio…"
+      placeholder="Buscá un método, concepto o ejercicio…"
       autocomplete="off"
       spellcheck="false"
       [value]="consulta()"
@@ -56,9 +56,9 @@
         </div>
       } @else if (totalResultados() === 0) {
         <div class="buscador__vacio">
-          <p class="buscador__vacio-titulo">No encontramos «{{ consulta() }}».</p>
+          <p class="buscador__vacio-titulo">No hay resultados para «{{ consulta() }}».</p>
           <p class="buscador__vacio-texto">
-            Probá con una palabra más corta, sin tildes, o con uno de estos temas:
+            Probá con una palabra más corta, sin tildes, o elegí uno de estos temas:
           </p>
           <div class="buscador__chips">
             @for (s of sugerencias(); track s) {

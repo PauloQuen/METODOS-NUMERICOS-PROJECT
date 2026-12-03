@@ -182,10 +182,15 @@
   color: inherit;
   transition: background var(--transition-smooth), border-color var(--transition-smooth);
 
-  &:hover,
-  &--activo {
+  &:hover {
     background: var(--surface-container-low);
     border-left-color: var(--primary);
+  }
+
+  /* La opción que recorre el teclado se distingue del simple hover. */
+  &--activo {
+    background: var(--c-primario-suave);
+    border-left-color: var(--c-primario);
   }
 
   &:focus-visible {
@@ -323,8 +328,8 @@
 }
 
 .buscador__chip {
-  min-height: 36px;
-  padding: 0.3rem 0.7rem;
+  min-height: 44px;
+  padding: 0.4rem 0.8rem;
   border: 1px solid var(--c-borde-suave);
   border-radius: var(--r-full);
   background: var(--c-superficie);
@@ -399,6 +404,30 @@
 
   .buscador__resultado-tipo {
     display: none;
+  }
+
+  .buscador__sugerencias-fila {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+}
+
+@media (max-width: 480px) {
+  .buscador__panel {
+    padding: var(--space-xs);
+  }
+
+  .buscador__vacio {
+    padding: var(--space-md);
+  }
+
+  .buscador__chips {
+    gap: 6px;
+  }
+
+  .buscador__chip {
+    padding-inline: 0.7rem;
   }
 }
 

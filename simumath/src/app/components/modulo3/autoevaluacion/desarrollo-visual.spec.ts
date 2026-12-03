@@ -5,6 +5,7 @@ import { crearVisuales } from './desarrollo-visual.data';
 import { crearBanco } from './banco';
 import { EJERCICIOS_LAGRANGE } from '../tipos/interpolacion/lagrange/lagrange.contenido';
 import { EJERCICIOS_MINIMOS_CUADRADOS } from '../tipos/ajuste/minimos-cuadrados/minimos-cuadrados.contenido';
+import type { Punto } from '../modelos/modulo3.model';
 
 describe('Desarrollo visual M3', () => {
   beforeEach(() => TestBed.configureTestingModule({
@@ -58,7 +59,9 @@ describe('Desarrollo visual M3', () => {
         expect(e.guia[0].visual!.grafico.curva).toBeUndefined();
         const final = e.guia[5].visual!;
         expect(final.grafico.estimacion!.y).toBeCloseTo(e.resolucion!.valorCorrecto as number, 8);
-        expect(final.grafico.curva!.every(p=>Number.isFinite(p.x) && Number.isFinite(p.y))).toBeTrue();
+        expect(
+          final.grafico.curva!.every((p: Punto) => Number.isFinite(p.x) && Number.isFinite(p.y)),
+        ).toBeTrue();
       }
     }
   });

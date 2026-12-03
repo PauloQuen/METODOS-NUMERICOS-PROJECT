@@ -1,7 +1,18 @@
-import { Component, effect, input, model, output } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+} from '@angular/core';
 import { FormField } from '../../ui/form-field/form-field';
 import { UiCard } from '../../ui/ui-card/ui-card';
 import type { CampoCalculadora, RespuestaCalculadora } from '../../models/metodo.model';
+import { textoResultadoParaCopiar } from './resultado-copia';
 
 /**
  * Panel de entrada y respuesta de una calculadora de método.
@@ -64,6 +75,31 @@ export class CalculadoraShell {
   /** La respuesta ya calculada, o null si todavía no calculó. */
   readonly respuesta = input<RespuestaCalculadora | null>(null);
 
+  /** Nombre visible del método, para identificarlo al copiar el resultado. */
+  readonly metodo = input('');
+
+  /** Estado discreto del intento de copia. */
+  readonly estadoCopia = signal<'inactivo' | 'copiado' | 'error'>('inactivo');
+
+  readonly mensajeCopia = computed(() => {
+    switch (this.estadoCopia()) {
+      case 'copiado':
+        return 'Resultado copiado';
+      case 'error':
+        return 'No se pudo copiar. Seleccioná el resultado y copialo manualmente.';
+      default:
+        return '';
+    }
+  });
+
+  private temporizadorCopia: ReturnType<typeof setTimeout> | undefined;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      if (this.temporizadorCopia) clearTimeout(this.temporizadorCopia);
+    });
+  }
+
   /** El alumno apretó Calcular: se le pasa todo lo que escribió. */
   readonly calcular = output<Record<string, string>>();
 
@@ -81,6 +117,35 @@ export class CalculadoraShell {
   protected alCambiar(clave: string, valor: string): void {
     this.valores.update((v) => ({ ...v, [clave]: valor }));
     this.valorCambiado.emit({ clave, valor });
+  }
+
+  /** Solo se ofrece copiar cuando hay un resultado visible y exitoso. */
+  protected puedeCopiar(r: RespuestaCalculadora): boolean {
+    return r.exito && Boolean(r.raiz || r.solucion);
+  }
+
+  /** Copia el resultado tal como se muestra, sin recalcular ni reformatear. */
+  protected async copiar(r: RespuestaCalculadora): Promise<void> {
+    if (!this.puedeCopiar(r)) return;
+
+    try {
+      const portapapeles = navigator.clipboard;
+      if (!portapapeles) throw new Error('Portapapeles no disponible');
+      await portapapeles.writeText(textoResultadoParaCopiar(this.metodo(), r));
+      this.estadoCopia.set('copiado');
+    } catch {
+      this.estadoCopia.set('error');
+    }
+
+    this.programarFinDelAviso();
+  }
+
+  private programarFinDelAviso(): void {
+    if (this.temporizadorCopia) clearTimeout(this.temporizadorCopia);
+    this.temporizadorCopia = setTimeout(() => {
+      this.estadoCopia.set('inactivo');
+      this.temporizadorCopia = undefined;
+    }, 2500);
   }
 
   protected alCalcular(): void {
