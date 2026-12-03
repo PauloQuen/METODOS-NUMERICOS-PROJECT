@@ -14,15 +14,21 @@
   transition:
     background-color var(--mov),
     border-color var(--mov),
-    color var(--mov);
+    color var(--mov),
+    transform var(--mov);
 
   &__icon {
+    flex: 0 0 auto;
     font-size: 18px;
   }
 
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
   }
 
   /* Jerarquía: primario para la acción principal, secundario para apoyo,
@@ -58,6 +64,16 @@
     &:hover:not(:disabled) {
       text-decoration: underline;
       text-underline-offset: 3px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+
+    &:active:not(:disabled) {
+      transform: none;
     }
   }
 }

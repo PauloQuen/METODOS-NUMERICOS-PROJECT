@@ -1,9 +1,10 @@
 <div class="table-wrap">
   <table class="it-table">
+    <caption class="it-table__caption">{{ caption() }}</caption>
     <thead>
       <tr>
         @for (col of columns(); track col.key) {
-          <th class="{{ cellAlign(col) }}">{{ col.label }}</th>
+          <th scope="col" class="{{ cellAlign(col) }}">{{ col.label }}</th>
         }
       </tr>
     </thead>
