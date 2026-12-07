@@ -1,80 +1,312 @@
-<app-teoria-contenido
-  [teoria]="teoria"
-  [terceraTexto]="teoria.ordenConvergencia"
-  terceraTitulo="El error: condicionamiento y pivoteo"
-  terceraIcono="error"
-  tituloMetodo="El algoritmo"
-  tituloCriterios="Qué se verifica en cada paso"
-  tituloRecomendaciones="Recomendaciones"
->
-  <!--
-    6. Ejemplo numérico.
+<article class="teoria">
+  <!-- 1. Cabecera: idea del método + tarjeta de fórmulas principales -->
+  <header class="introduccion">
+    <div>
+      <p class="etiqueta">La idea del método</p>
+      <h2>Eliminación gaussiana con pivoteo parcial</h2>
+      <p>
+        <app-math-texto
+          [texto]="'Transforma el sistema $[A \\mid \\mathbf{b}]$ en otro equivalente con forma triangular superior $U\\mathbf{x} = \\mathbf{c}$ mediante operaciones elementales de fila, para luego despejar cada incógnita de abajo hacia arriba.'"
+        />
+      </p>
+    </div>
 
-    El gráfico va en el SLOT `grafico`: es un `app-grafico-sistema`, no
-    el gráfico de función del Módulo 1. El bloque se encarga del layout
-    (texto, pasos, tabla, conclusión) y el gráfico se proyecta adentro,
-    así que los dos módulos comparten el molde sin mezclarse.
+    <div class="formula" aria-label="Fórmulas de eliminación y sustitución hacia atrás">
+      <app-math class="formula__tex" [tex]="formulaEliminacion" [display]="true" />
+      <span>
+        <app-math-texto
+          [texto]="'Eliminación de entradas debajo del pivote $a_{kk}$ para $i = k+1, \\dots, n$.'"
+        />
+      </span>
+      <app-math class="formula__tex" [tex]="formulaSustitucion" [display]="true" />
+      <small>Sustitución hacia atrás desde la última fila hasta la primera.</small>
+    </div>
+  </header>
 
-    `pasoCambiado` es lo que hace que el gráfico avance con los botones:
-    el bloque es el dueño del índice de paso y avisa; el padre se lo
-    pasa al gráfico, que dibuja las rectas auxiliares de la sustitución.
-  -->
-  <section class="teoria-m3__seccion">
-    <h2 class="teoria-m3__titulo">Ejemplo numérico resuelto</h2>
-    <app-bloque-ejemplo
-      [formatoMatricial]="true"
-      [ejemplo]="teoria.ejemploNormal"
-      [columnas]="columnas"
-      [filas]="ejemploNumerico().filas"
-      [filaFinal]="ejemploNumerico().filaFinal"
-      [textosPasos]="ejemploNumerico().textosPasos"
-      [highlightBadge]="'Solución hallada'"
-      [rango]="rangoNumerico()"
-      tituloPasos="Pasos (eliminación paso a paso)"
-      etiquetaPaso="Paso"
-      tituloCriterio="Pivoteo y eliminación"
-      (pasoCambiado)="pasoNumerico.set($event)"
-    >
-      <app-grafico-sistema
-        slot="grafico"
-        [sistema]="ejemploNumerico().sistema"
-        [solucion]="ejemploNumerico().solucion"
-        [iteraciones]="ejemploNumerico().filas"
-        [pasoActual]="pasoNumerico()"
-        [rango]="rangoNumerico()"
-        [dibujarSistema]="dibujar"
-        leyenda="Rectas del sistema y construcción de la solución"
-      />
-    </app-bloque-ejemplo>
+  <!-- 2. Flujo visual en 3 tiempos -->
+  <section aria-labelledby="flujo-titulo">
+    <h2 id="flujo-titulo">La idea en tres tiempos</h2>
+    <p class="subtitulo">
+      De una matriz acoplada a un sistema triangular resoluble de forma directa.
+    </p>
+    <div class="flujo">
+      <div class="tarjeta">
+        <h3>1 · Sistema aumentado</h3>
+        <div class="ecuacion">
+          <app-math [tex]="texAumentada" [display]="true" />
+        </div>
+        <p class="aclaracion">
+          Reúne la matriz de coeficientes y el vector independiente en una sola tabla.
+        </p>
+      </div>
+
+      <p class="flecha" aria-hidden="true">pivoteo y<br />eliminación ➜</p>
+
+      <div class="tarjeta">
+        <h3>2 · Triangularización</h3>
+        <div class="ecuacion">
+          <app-math [tex]="texMultiplicador" [display]="true" />
+        </div>
+        <p class="aclaracion">
+          Anula los coeficientes debajo de la diagonal principal columna por columna.
+        </p>
+      </div>
+
+      <p class="flecha" aria-hidden="true">sustitución<br />atrás ➜</p>
+
+      <div class="tarjeta">
+        <h3>3 · Solución</h3>
+        <div class="ecuacion">
+          <app-math [tex]="texTriangular" [display]="true" />
+        </div>
+        <p class="aclaracion">
+          Despeja la última incógnita y retrocede sustituyendo los valores hallados.
+        </p>
+      </div>
+    </div>
   </section>
 
-  <!-- 7. Ejemplo de casuística -->
-  <section class="teoria-m3__seccion">
-    <h2 class="teoria-m3__titulo">Ejemplo desde una casuística real</h2>
-    <app-bloque-ejemplo
-      [formatoMatricial]="true"
-      [ejemplo]="teoria.ejemploCasuistica"
-      [columnas]="columnas"
-      [filas]="ejemploCasuistica().filas"
-      [filaFinal]="ejemploCasuistica().filaFinal"
-      [textosPasos]="ejemploCasuistica().textosPasos"
-      [highlightBadge]="'Solución hallada'"
-      [rango]="rangoCasuistica()"
-      tituloPasos="Pasos (eliminación paso a paso)"
-      etiquetaPaso="Paso"
-      tituloCriterio="Pivoteo y eliminación"
-      (pasoCambiado)="pasoCasuistica.set($event)"
-    >
-      <app-grafico-sistema
-        slot="grafico"
-        [sistema]="ejemploCasuistica().sistema"
-        [solucion]="ejemploCasuistica().solucion"
-        [iteraciones]="ejemploCasuistica().filas"
-        [pasoActual]="pasoCasuistica()"
-        [rango]="rangoCasuistica()"
-        [dibujarSistema]="dibujar"
-        leyenda="Rectas del sistema y construcción de la solución"
+  <!-- 3. Fundamento teórico -->
+  <aside class="fundamento" aria-labelledby="fundamento-titulo">
+    <h3 id="fundamento-titulo">
+      ¿Por qué funciona? Operaciones equivalentes y pivoteo parcial
+    </h3>
+    <p>
+      <app-math-texto
+        [texto]="'Las tres operaciones elementales de fila —intercambiar dos filas ($R_k \\leftrightarrow R_p$), multiplicar una fila por un escalar distinto de cero y sumar a una fila un múltiplo de otra ($R_i \\leftarrow R_i - m_{ik}\\,R_k$)— conservan intacto el conjunto de soluciones. Por eso el sistema triangular final es algebraicamente equivalente al original.'"
       />
-    </app-bloque-ejemplo>
+    </p>
+    <p>
+      <app-math-texto
+        [texto]="'En aritmética de punto flotante, dividir por un pivote $a_{kk}$ cercano a cero amplifica los errores de redondeo. El pivoteo parcial inspecciona la columna $k$ desde la diagonal hacia abajo, elige la fila con el mayor $|a_{ik}|$ como nuevo denominador y garantiza multiplicadores acotados con $|m_{ik}| \\le 1$.'"
+      />
+    </p>
+  </aside>
+
+  <!-- 4. Laboratorio interactivo matricial -->
+  <section aria-labelledby="demo-titulo">
+    <h2 id="demo-titulo">Pruébalo paso a paso</h2>
+    <p class="subtitulo">{{ casoActual().descripcion }}</p>
+
+    <div class="tarjeta demo">
+      <div class="controles">
+        <div class="segmentos" role="group" aria-label="Sistemas de demostración">
+          @for (caso of casos; track caso.id) {
+            <button
+              type="button"
+              [attr.aria-pressed]="casoSeleccionado() === $index"
+              (click)="seleccionarCaso($index)"
+            >
+              {{ caso.etiqueta }}
+            </button>
+          }
+        </div>
+
+        <div class="acciones">
+          <button
+            type="button"
+            class="secundario"
+            (click)="anterior()"
+            [disabled]="paso() === 0"
+          >
+            Paso anterior
+          </button>
+          <button type="button" (click)="siguiente()" [disabled]="terminado()">
+            Siguiente paso
+          </button>
+          <button
+            type="button"
+            class="secundario"
+            (click)="reiniciar()"
+            [disabled]="paso() === 0"
+          >
+            Reiniciar
+          </button>
+        </div>
+      </div>
+
+      <div class="escenario-matricial">
+        <div class="matriz-panel">
+          <span class="matriz-panel__titulo">{{ casoActual().titulo }}</span>
+          @if (actual().solucionParcial) {
+            <app-grupo-matrices
+              [matrices]="matricesConSolucion()"
+              etiqueta="Matriz aumentada y vector solución parcial"
+            />
+          } @else {
+            <app-matriz-vista
+              [valores]="actual().matriz"
+              titulo="Matriz aumentada [A | b]"
+              [aumentada]="true"
+              [filaActiva]="actual().filaActiva"
+              [columnaActiva]="actual().columnaActiva"
+            />
+          }
+        </div>
+
+        <div class="operacion-actual">
+          <div class="operacion-actual__etapa">
+            <span class="insignia">{{ actual().etapa }}</span>
+            <span class="paso-contador">Paso {{ actual().paso }} de {{ totalPasos() }}</span>
+          </div>
+          <div class="operacion-actual__formula">
+            <app-math [tex]="actual().ecuacionTex" [display]="true" />
+          </div>
+          <p class="operacion-actual__detalle">
+            <app-math-texto [texto]="actual().explicacion" />
+          </p>
+        </div>
+      </div>
+
+      <dl class="indicadores">
+        <div>
+          <dt>Paso</dt>
+          <dd>{{ actual().paso }} de {{ totalPasos() }}</dd>
+        </div>
+        <div>
+          <dt>Etapa</dt>
+          <dd>{{ actual().etapa }}</dd>
+        </div>
+        <div>
+          <dt>Pivote <app-math tex="a_{kk}" /></dt>
+          <dd>{{ pivoteTexto() }}</dd>
+        </div>
+        <div>
+          <dt>Intercambios · Residuo</dt>
+          <dd>{{ intercambiosResiduoTexto() }}</dd>
+        </div>
+      </dl>
+
+      <p
+        class="mensaje"
+        [class.completado]="actual().completado && !actual().esSingular"
+        [class.fallido]="actual().esSingular"
+        role="status"
+      >
+        {{ actual().mensaje }}
+      </p>
+
+      @if (historial().length) {
+        <p class="ayuda-tabla">
+          Historial acumulado de pasos. En pantallas pequeñas, desliza la tabla
+          horizontalmente.
+        </p>
+        <div
+          class="tabla-scroll"
+          tabindex="0"
+          role="region"
+          aria-label="Historial de operaciones de eliminación gaussiana"
+        >
+          <table>
+            <caption>Pivotes, multiplicadores y operaciones acumuladas</caption>
+            <thead>
+              <tr>
+                <th scope="col">Paso</th>
+                <th scope="col">Etapa</th>
+                <th scope="col">Pivote</th>
+                <th scope="col">Factor</th>
+                <th scope="col" class="col-texto">Operación y resultado</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of historial(); track item.paso) {
+                <tr [class.ultima]="item.paso === paso()">
+                  <th scope="row">{{ item.paso }}</th>
+                  <td>{{ item.etapa }}</td>
+                  <td>{{ formatearCelda(item.pivote) }}</td>
+                  <td>{{ formatearCelda(item.factor) }}</td>
+                  <td class="col-texto">
+                    <app-math [tex]="item.resumenTex" />
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
   </section>
-</app-teoria-contenido>
+
+  <!-- 5. Pasos del algoritmo -->
+  <section aria-labelledby="pasos-titulo">
+    <h2 id="pasos-titulo">Los pasos del algoritmo</h2>
+    <p class="subtitulo">
+      Eliminación progresiva por columnas seguida de sustitución hacia atrás y
+      verificación del residuo.
+    </p>
+    <ol class="pasos">
+      @for (pasoItem of pasosAlgoritmo; track pasoItem.titulo) {
+        <li [class]="'paso-' + pasoItem.variante">
+          <span class="numero" aria-hidden="true">{{ $index + 1 }}</span>
+          <div>
+            <h3><app-math-texto [texto]="pasoItem.titulo" /></h3>
+            <p><app-math-texto [texto]="pasoItem.detalle" /></p>
+          </div>
+        </li>
+      }
+    </ol>
+  </section>
+
+  <!-- 6. Qué se verifica y condicionamiento -->
+  <section aria-labelledby="criterios-titulo">
+    <h2 id="criterios-titulo">Qué se verifica y condicionamiento</h2>
+    <p class="subtitulo">
+      Controles de estabilidad durante la eliminación y diagnóstico final de la
+      solución obtenida.
+    </p>
+
+    @for (criterio of criterios; track criterio.titulo) {
+      <details
+        [class.criterio-principal]="criterio.principal"
+        [open]="criterio.principal"
+      >
+        <summary>
+          {{ criterio.titulo }}
+          <span class="chip" [class]="'chip chip-' + criterio.varianteChip">
+            {{ criterio.chip }}
+          </span>
+        </summary>
+        <p><app-math-texto [texto]="criterio.texto" /></p>
+      </details>
+    }
+
+    <aside class="fundamento convergencia" aria-labelledby="condicionamiento-titulo">
+      <h3 id="condicionamiento-titulo">Costo fijo y error de condicionamiento</h3>
+      <p><app-math-texto [texto]="textoCondicionamiento" /></p>
+    </aside>
+  </section>
+
+  <!-- 7. Ventajas y limitaciones -->
+  <section aria-labelledby="balance-titulo">
+    <h2 id="balance-titulo">Ventajas y limitaciones</h2>
+    <div class="balance">
+      <div class="tarjeta ventajas">
+        <h3>✓ Ventajas</h3>
+        <ul>
+          @for (ventaja of ventajas; track ventaja) {
+            <li><app-math-texto [texto]="ventaja" /></li>
+          }
+        </ul>
+      </div>
+
+      <div class="tarjeta limitaciones">
+        <h3>! Limitaciones</h3>
+        <ul>
+          @for (limitacion of limitaciones; track limitacion) {
+            <li><app-math-texto [texto]="limitacion" /></li>
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Recomendaciones -->
+  <section class="tarjeta consejos" aria-labelledby="consejos-titulo">
+    <h2 id="consejos-titulo">Recomendaciones</h2>
+    <ol>
+      @for (consejo of recomendaciones; track consejo) {
+        <li><app-math-texto [texto]="consejo" /></li>
+      }
+    </ol>
+  </section>
+</article>

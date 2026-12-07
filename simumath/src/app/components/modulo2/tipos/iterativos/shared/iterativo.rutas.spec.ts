@@ -41,7 +41,15 @@ describe('Métodos iterativos integrados en el módulo 2', () => {
       expect(TestBed.inject(Router).url).toBe(ruta(metodo, 'teoria'));
       expect(dom().querySelectorAll('h1').length).toBe(1);
       expect(dom().querySelectorAll('.gauss__pestana').length).toBe(4);
-      expect(dom().querySelectorAll('app-ejemplo-iterativo').length).toBe(2);
+      expect(dom().querySelectorAll('app-grupo-matrices app-matriz-vista .katex').length).toBeGreaterThanOrEqual(2);
+      expect(dom().querySelectorAll('app-math .katex').length).toBeGreaterThan(5);
+      expect(dom().querySelector('app-grafico-iterativo svg')).not.toBeNull();
+      expect(dom().querySelector('.formula')?.textContent).not.toContain('/');
+      expect(dom().querySelector('.katex-error')).toBeNull();
+      boton(dom(), 'Siguiente barrida').click();
+      harness.detectChanges();
+      await harness.fixture.whenStable();
+      expect(dom().querySelector('.operacion-actual__lista')?.textContent).not.toContain('/');
       expect(dom().querySelector('.katex-error')).toBeNull();
       await ir(ruta(metodo, 'ejemplos'));
       expect(dom().querySelectorAll('app-ejemplo-iterativo').length).toBe(4);
