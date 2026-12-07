@@ -1,0 +1,32 @@
+/* Solo se carga en las seis pestañas de ejemplos del Módulo 1. */
+.ejemplos {
+  counter-reset: ejemplo;
+}
+.ejemplos > :is(app-biseccion-ejemplo, app-regla-falsa-ejemplo,
+  app-newton-raphson-ejemplo, app-secante-ejemplo, app-punto-fijo-ejemplo,
+  app-cardano-ejemplo),
+.ejemplos > .ejemplos__bloque {
+  counter-increment: ejemplo;
+  display: block;
+  min-width: 0;
+  margin-block: var(--e-5);
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--c-borde-suave);
+  border-top: 5px solid var(--c-primario);
+  border-radius: var(--r-lg);
+  background: var(--c-superficie);
+  box-shadow: var(--sombra-1);
+
+  &::before {
+    content: "Ejemplo " counter(ejemplo);
+    display: block;
+    width: fit-content;
+    margin-bottom: var(--e-5);
+    padding: var(--e-2) var(--e-4);
+    border-radius: var(--r-full);
+    background: var(--c-primario);
+    color: var(--c-sobre-primario);
+    font-weight: 700;
+    letter-spacing: .04em;
+  }
+}

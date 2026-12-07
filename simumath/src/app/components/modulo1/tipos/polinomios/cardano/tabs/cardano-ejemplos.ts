@@ -6,6 +6,6 @@ import { CardanoEjemplo } from '../cardano-ejemplo';
   standalone: true,
   imports: [CardanoEjemplo],
   templateUrl: './cardano-ejemplos.html',
-  styleUrl: './cardano-ejemplos.scss',
+  styleUrls: ['./cardano-ejemplos.scss', '../../../../shared/ejemplos.scss'],
 })
 export class CardanoEjemplos { readonly ejemplos = EJEMPLOS_CARDANO; }

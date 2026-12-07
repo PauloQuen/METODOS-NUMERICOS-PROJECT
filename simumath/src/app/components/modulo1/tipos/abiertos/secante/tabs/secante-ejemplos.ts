@@ -8,7 +8,7 @@ import { SecanteEjemplo } from '../secante-ejemplo';
   standalone: true,
   imports: [SecanteEjemplo],
   templateUrl: './secante-ejemplos.html',
-  styleUrl: './secante-ejemplos.scss',
+  styleUrls: ['./secante-ejemplos.scss', '../../../../shared/ejemplos.scss'],
 })
 export class SecanteEjemplos {
   readonly ejemplos = EJEMPLOS_SECANTE;

@@ -8,7 +8,7 @@ import { ReglaFalsaEjemplo } from '../regla-falsa-ejemplo';
   standalone: true,
   imports: [ReglaFalsaEjemplo],
   templateUrl: './regla-falsa-ejemplos.html',
-  styleUrl: './regla-falsa-ejemplos.scss',
+  styleUrls: ['./regla-falsa-ejemplos.scss', '../../../../shared/ejemplos.scss'],
 })
 export class ReglaFalsaEjemplos {
   readonly ejemplos = EJEMPLOS_REGLA_FALSA;
