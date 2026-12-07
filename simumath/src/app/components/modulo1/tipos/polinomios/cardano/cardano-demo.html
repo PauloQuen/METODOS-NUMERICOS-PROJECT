@@ -1,47 +1,76 @@
-<div class="tarjeta demo">
-  <div class="controles">
-    <span class="insignia">Cardano · desarrollo algebraico</span>
-    <div class="acciones">
-      <button type="button" (click)="siguiente()" [disabled]="terminado()">Siguiente paso</button>
-      <button type="button" class="secundario" (click)="paso.set(0)">Reiniciar</button>
+<div class="tarjeta demo cardano-demo">
+  <section class="cardano-demo__caso" aria-live="polite" aria-label="Cúbica aplicada, valor del discriminante y caso de Cardano">
+    <span>Cúbica aplicada</span>
+    <p class="cardano-demo__ecuacion">{{ ecuacionTex() }}</p>
+    @if (coeficientesTexto()) {
+      <p class="cardano-demo__coeficientes">{{ coeficientesTexto() }}</p>
+    }
+    <div class="cardano-demo__discriminante">
+      <span>Discriminante</span>
+      <p class="cardano-demo__delta-linea">{{ discriminanteLinea() }}</p>
+      <p class="cardano-demo__etiqueta-caso">{{ casoEtiqueta() }}</p>
     </div>
-  </div>
-  <svg class="grafica" viewBox="0 0 600 300" role="img" [attr.aria-label]="'Raíces de ' + ejemplo().ecuacion">
-    <title>{{ ejemplo().ecuacion }}</title>
-    <line x1="48" x2="550" [attr.y1]="escala().py(0)" [attr.y2]="escala().py(0)" stroke="var(--c-borde)" />
-    @if (escala().xmin <= 0 && escala().xmax >= 0) {
-      <line [attr.x1]="escala().px(0)" [attr.x2]="escala().px(0)" y1="20" y2="250" stroke="var(--c-borde)" />
-      <text [attr.x]="escala().px(0) + 8" y="14">y</text>
+  </section>
+
+  <figure class="cardano-demo__figura">
+    <svg class="grafica" viewBox="0 0 600 300" role="img"
+      [attr.aria-label]="'Gráfica estática de ' + ejemplo().ecuacion + '. ' + raices().length + ' raíces reales.'">
+      <title>Curva y raíces reales de {{ ejemplo().ecuacion }}</title>
+      <desc>Esta gráfica no anima iteraciones. Muestra desde el inicio todas las raíces reales calculadas por la fórmula de Cardano.</desc>
+      <line class="eje" x1="48" x2="550" [attr.y1]="escala().py(0)" [attr.y2]="escala().py(0)" />
+      @if (escala().xmin <= 0 && escala().xmax >= 0) {
+        <line class="eje" [attr.x1]="escala().px(0)" [attr.x2]="escala().px(0)" y1="20" y2="250" />
+        <text class="eje-etiqueta" [attr.x]="escala().px(0) + 8" y="14">y</text>
+      }
+      @for (x of escala().marcasX; track x) {
+        <line class="rejilla" [attr.x1]="escala().px(x)" [attr.x2]="escala().px(x)" y1="20" y2="250" />
+        <text [attr.x]="escala().px(x)" y="278" text-anchor="middle">{{ formato(x) }}</text>
+      }
+      @for (y of escala().marcasY; track y) {
+        <line class="rejilla" x1="48" x2="550" [attr.y1]="escala().py(y)" [attr.y2]="escala().py(y)" />
+        <text x="40" [attr.y]="escala().py(y) + 4" text-anchor="end">{{ formato(y) }}</text>
+      }
+      <path class="curva" [attr.d]="escala().curva" />
+      <text class="eje-etiqueta" x="570" [attr.y]="escala().py(0) + 4">x</text>
+      @for (raiz of raices(); track $index) {
+        <circle class="raiz-cardano" [attr.cx]="escala().px(raiz)" [attr.cy]="escala().py(0)" r="6">
+          <title>Raíz real {{ $index + 1 }}: {{ formato(raiz) }}</title>
+        </circle>
+        <text class="rotulo-raiz" [attr.x]="escala().px(raiz)" [attr.y]="escala().py(0) + 22" text-anchor="middle">{{ formato(raiz) }}</text>
+      }
+    </svg>
+  </figure>
+
+  <section class="cardano-demo__desarrollo" aria-label="Pasos algebraicos de Cardano" aria-live="polite">
+    <header class="cardano-demo__desarrollo-cabecera">
+      <div>
+        <span class="insignia">Cardano · desarrollo algebraico</span>
+        <h3>Desarrollo de la fórmula</h3>
+      </div>
+      <div class="acciones">
+        <button type="button" (click)="siguiente()" [disabled]="terminado()">Siguiente paso</button>
+        <button type="button" class="secundario" (click)="reiniciar()">Reiniciar</button>
+      </div>
+    </header>
+
+    <p class="mensaje" [class.completado]="terminado() && resultado().resuelto" role="status">{{ estadoPaso() }}</p>
+
+    @if (!filas().length) {
+      <p class="cardano-demo__inicio">Las raíces de la gráfica ya están calculadas. Pulsa «Siguiente paso» para desplegar las cuentas, una etapa a la vez.</p>
     }
-    @for (x of escala().marcasX; track x) {
-      <text [attr.x]="escala().px(x)" y="277" text-anchor="middle">{{ formato(x) }}</text>
-    }
-    @for (y of escala().marcasY; track y) {
-      <text x="40" [attr.y]="escala().py(y) + 4" text-anchor="end">{{ formato(y) }}</text>
-    }
-    <path class="curva" [attr.d]="escala().curva" />
-    <text x="570" [attr.y]="escala().py(0) + 4">x</text>
-    @for (raiz of raices(); track $index) {
-      <circle [attr.cx]="escala().px(raiz)" [attr.cy]="escala().py(0)" r="5" fill="var(--c-ok-texto)" />
-      <text [attr.x]="escala().px(raiz)" [attr.y]="escala().py(0) + 22" text-anchor="middle">{{ formato(raiz) }}</text>
-    }
-  </svg>
-  <dl class="indicadores">
-    <div><dt>Paso algebraico</dt><dd>{{ paso() }}</dd></div>
-    <div><dt>Etapa</dt><dd>{{ actual()?.['etapa'] ?? 'Antes de empezar' }}</dd></div>
-    <div><dt>Raíces reveladas</dt><dd>{{ raices().length }}</dd></div>
-    <div><dt>Iteraciones</dt><dd>0 · método directo</dd></div>
-  </dl>
-  <p class="mensaje" role="status">{{ actual()?.['detalle'] ?? resultado().mensaje ?? 'Pulsa «Siguiente paso» para comenzar el desarrollo.' }}</p>
-  @if (filas().length) {
-    <div class="tabla-scroll" role="region" tabindex="0" aria-label="Historial del desarrollo de Cardano">
-      <table><caption>Desarrollo algebraico de Cardano</caption>
-        <thead><tr><th>Paso</th><th>Etapa</th><th>Detalle</th><th>Raíz real</th></tr></thead>
-        <tbody>@for (fila of filas(); track $index; let ultima = $last) {
-          <tr [class.ultima]="ultima"><th scope="row">{{ fila['paso'] }}</th><td>{{ fila['etapa'] }}</td>
-            <td style="white-space: normal; min-width: 15rem">{{ fila['detalle'] }}</td><td>{{ fila['valor'] === '—' ? '—' : formato(+fila['valor']) }}</td></tr>
-        }</tbody>
-      </table>
-    </div>
-  }
+    <ol class="cardano-demo__pasos">
+      @for (fila of desarrollo(); track $index; let ultima = $last) {
+        <li [class.cardano-demo__paso--actual]="ultima">
+          <span class="cardano-demo__numero">{{ fila['paso'] }}</span>
+          <div class="cardano-demo__contenido">
+            <h4>{{ fila['etapa'] }}</h4>
+            <p>{{ fila['detalle'] }}</p>
+            @if (fila['valor'] !== '—') {
+              <p class="cardano-demo__resultado">Raíz real de esta etapa: <strong>{{ formato(+fila['valor']) }}</strong></p>
+            }
+          </div>
+        </li>
+      }
+    </ol>
+  </section>
 </div>

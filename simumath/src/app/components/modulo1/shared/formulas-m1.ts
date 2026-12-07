@@ -18,7 +18,18 @@ export function texDeExpresion(texto: string): string {
   // Convierte divisiones de átomos o grupos balanceados en fracciones.
   // Se hace antes de introducir macros TeX para no dividir sus argumentos.
   for (let n = 0; n < 30 && t.includes('/'); n++) {
-    const barra = t.indexOf('/');
+    // Solo barra de división al nivel superior. Las barras dentro de
+    // subíndices, potencias, funciones y paréntesis se dejan como operador
+    // lineal; extraerlas como fracción puede desbalancear grupos anidados.
+    let barra = -1, parentesisNivel = 0, llavesNivel = 0;
+    for (let i = 0; i < t.length; i++) {
+      if (t[i] === '(') parentesisNivel++;
+      else if (t[i] === ')') parentesisNivel--;
+      else if (t[i] === '{') llavesNivel++;
+      else if (t[i] === '}') llavesNivel--;
+      else if (t[i] === '/' && parentesisNivel === 0 && llavesNivel === 0) { barra = i; break; }
+    }
+    if (barra < 0) break;
     let izq = barra - 1, der = barra + 1;
     while (t[izq] === ' ') izq--;
     while (t[der] === ' ') der++;
@@ -33,6 +44,8 @@ export function texDeExpresion(texto: string): string {
       while (izq >= 0 && /[a-zA-Z0-9_{}^.,]/.test(t[izq])) izq--;
       izq++;
     }
+    const funcionDenominador = t.slice(der).match(/^(?:arccos|cos|sin|sen|tan|ln|log|exp|sqrt|[fg])(?=\()/);
+    if (funcionDenominador) der += funcionDenominador[0].length;
     if (t[der] === '(') {
       let nivel = 1; der++;
       for (; der < t.length && nivel; der++) { if (t[der] === '(') nivel++; if (t[der] === ')') nivel--; }
@@ -41,7 +54,7 @@ export function texDeExpresion(texto: string): string {
     }
     if (izq === finIzq || der === inicioDer) break;
     const quitar = (s: string) => s.startsWith('(') && s.endsWith(')') ? s.slice(1, -1) : s;
-    t = t.slice(0, izq) + `\\frac{${quitar(t.slice(izq, finIzq))}}{${quitar(t.slice(inicioDer, der))}}` + t.slice(der);
+    t = t.slice(0, izq) + `\\dfrac{${quitar(t.slice(izq, finIzq))}}{${quitar(t.slice(inicioDer, der))}}` + t.slice(der);
   }
   // Radicales con paréntesis balanceados, incluidos los radicales anidados.
   const radical = /(?:∛|³√|√|sqrt)\(/;

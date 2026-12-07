@@ -1,4 +1,6 @@
 import { AfterViewInit, Directive, ElementRef, inject, NgZone, OnDestroy } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter, Subscription } from 'rxjs';
 import katex from 'katex';
 import { separarFormulas } from './formulas-m1';
 
@@ -14,7 +16,10 @@ import { separarFormulas } from './formulas-m1';
 export class MatematicasM1 implements AfterViewInit, OnDestroy {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly zona = inject(NgZone);
+  private readonly router = inject(Router);
   private observador?: MutationObserver;
+  private navegacion?: Subscription;
+  private frameNavegacion?: number;
   private readonly salidas = new Map<Text, { original: string; vista: HTMLElement }>();
   private readonly excluir = 'svg, math, script, style, pre, code, textarea, input, select, button, option, [contenteditable], .katex, .m1-formula, app-math, app-math-texto';
 
@@ -33,23 +38,42 @@ export class MatematicasM1 implements AfterViewInit, OnDestroy {
         for (const texto of actualizados) this.procesar(texto, true);
         this.observar();
       });
+      // Primer recorrido: cubre la navegación inicial (NavigationEnd pudo
+      // ocurrir antes de que se cree este componente padre).
       this.recorrer(this.host);
       this.observar();
+
+      // Respaldo para navegación SPA y rutas lazy: el outlet puede terminar
+      // de insertar/actualizar nodos después del primer recorrido del host.
+      this.navegacion = this.router.events
+        .pipe(filter((evento): evento is NavigationEnd => evento instanceof NavigationEnd))
+        .subscribe(() => {
+          if (this.frameNavegacion !== undefined) cancelAnimationFrame(this.frameNavegacion);
+          this.frameNavegacion = requestAnimationFrame(() => {
+            this.frameNavegacion = undefined;
+            this.observador?.disconnect();
+            this.recorrer(this.host, true);
+            this.observar();
+          });
+        });
     });
   }
   private observar(): void {
     this.observador?.observe(this.host, { childList: true, characterData: true, subtree: true });
   }
-  private recorrer(nodo: Node): void {
-    if (nodo.nodeType === Node.TEXT_NODE) { this.procesar(nodo as Text); return; }
+  private recorrer(nodo: Node, revisarExistentes = false): void {
+    if (nodo.nodeType === Node.TEXT_NODE) { this.procesar(nodo as Text, revisarExistentes); return; }
     if (!(nodo instanceof HTMLElement) || nodo.matches(this.excluir)) return;
-    for (const hijo of [...nodo.childNodes]) this.recorrer(hijo);
+    for (const hijo of [...nodo.childNodes]) this.recorrer(hijo, revisarExistentes);
   }
-  private procesar(texto: Text, actualizado = false): void {
+  private procesar(texto: Text, revisarExistente = false): void {
     if (!texto.parentElement || texto.parentElement.closest(this.excluir) || !this.host.contains(texto)) return;
-    const original = texto.data;
     const anterior = this.salidas.get(texto);
-    if (anterior && !actualizado) return;
+    // El Text vacío es el ancla que mantiene Angular; lo vaciamos al renderizar
+    // KaTeX, así que nunca se debe interpretar como una fórmula nueva.
+    if (anterior && texto.data === '') return;
+    const original = texto.data;
+    if (anterior && (!revisarExistente || original === anterior.original)) return;
     const tramos = separarFormulas(original);
     if (!tramos.some(t => t.tex)) {
       anterior?.vista.remove();
@@ -79,6 +103,8 @@ export class MatematicasM1 implements AfterViewInit, OnDestroy {
   }
   ngOnDestroy(): void {
     this.observador?.disconnect();
+    this.navegacion?.unsubscribe();
+    if (this.frameNavegacion !== undefined) cancelAnimationFrame(this.frameNavegacion);
     for (const [texto, salida] of this.salidas) {
       texto.data = salida.original;
       salida.vista.remove();

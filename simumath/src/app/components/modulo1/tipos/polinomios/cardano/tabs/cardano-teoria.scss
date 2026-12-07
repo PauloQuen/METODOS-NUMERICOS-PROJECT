@@ -1,112 +1,49 @@
-.teoria {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-.teoria__seccion {
-  margin: 0 0 1rem;
-  font-family: var(--font-serif, Georgia, serif);
-  font-size: clamp(1.25rem, 2.5vw, 1.6rem);
-  font-weight: 700;
-  color: var(--on-surface);
-}
-
-.teoria__titulo {
-  margin: 0 0 0.75rem;
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--on-surface);
-}
-
-.teoria__parrafo {
-  margin: 0;
-  line-height: 1.7;
-  color: var(--on-surface-variant);
-}
-
-.teoria__parrafo--intro {
-  font-size: 1.05rem;
-}
-
-.teoria__subtitulo {
-  margin: 1.25rem 0 0.5rem;
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--on-surface);
-}
-
-.teoria__formula {
-  margin: 0.5rem 0 1rem;
-  padding: 1rem;
-  background: var(--surface-container);
-  border-radius: 0.75rem;
-  text-align: center;
-}
-
-.teoria__formula code {
-  font-size: clamp(1.1rem, 3vw, 1.35rem);
-  font-weight: 600;
-  color: var(--on-surface);
-}
-
-.teoria__lista {
-  margin: 0;
-  padding-left: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.teoria__lista-item {
-  line-height: 1.65;
-  color: var(--on-surface-variant);
-}
-
-.teoria__pasos {
-  margin: 0;
-  padding-left: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-  line-height: 1.65;
-  color: var(--on-surface-variant);
-}
-
-.teoria__dos-columnas {
-  display: grid;
-  gap: 1.25rem;
-  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
-}
-
-.teoria__acordeon {
-  border-top: 1px solid var(--outline-variant);
-}
-
-.teoria__acordeon--ultimo {
-  border-bottom: 1px solid var(--outline-variant);
-}
-
-.teoria__acordeon-boton {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 0.85rem 0.25rem;
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--on-surface);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  text-align: left;
-}
-
-.teoria__acordeon-boton:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 4px;
-}
-
-.teoria__acordeon-contenido {
-  padding: 0 0.25rem 1rem;
+:host { display: block; min-width: 0; }
+.cardano-teoria { display: grid; gap: var(--e-7); color: var(--c-texto); line-height: var(--t-linea-libre); }
+.cardano-teoria h2, .cardano-teoria h3, .cardano-teoria p { margin-top: 0; }
+.cardano-teoria h2 { margin-bottom: var(--e-3); font-size: clamp(1.3rem, 3vw, 1.75rem); line-height: var(--t-linea-titulo); }
+.cardano-teoria h3 { font-size: var(--t-base); }
+.cardano-teoria p, .cardano-teoria li { color: var(--c-texto-suave); }
+.cardano-teoria .introduccion { display: grid; grid-template-columns: 1.1fr 1fr; gap: var(--e-6); align-items: center; }
+.cardano-teoria .etiqueta { color: var(--c-acento); font-size: var(--t-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin-bottom: var(--e-2); }
+.cardano-teoria .formula { padding: var(--e-5); border: 2px solid var(--c-primario); border-radius: var(--r-lg); background: var(--c-superficie); text-align: center; display: grid; gap: var(--e-3); }
+.cardano-teoria .formula span, .cardano-teoria .formula small { color: var(--c-texto-suave); font-size: var(--t-xs); }
+.cardano-teoria .formula small { color: var(--c-acento-oscuro); font-style: italic; }
+.cardano-teoria .tarjeta { padding: var(--e-5); border: 1px solid var(--c-borde-suave); border-radius: var(--r-lg); background: var(--c-superficie); }
+.cardano-teoria .chip { display: inline-block; margin-left: var(--e-2); padding: var(--e-1) var(--e-3); border-radius: var(--r-full); font-size: var(--t-xs); font-weight: 700; }
+.cardano-teoria .chip-error { color: var(--c-error-texto); background: var(--c-error-fondo); }
+.cardano-teoria .chip-ok { color: var(--c-ok-texto); background: var(--c-ok-fondo); }
+.cardano-teoria .chip-primario { color: var(--c-primario-hover); background: var(--c-primario-suave); }
+.cardano-teoria details { margin-bottom: var(--e-3); border: 1px solid var(--c-borde-suave); border-radius: var(--r-md); background: var(--c-superficie); }
+.cardano-teoria details[open] { box-shadow: var(--sombra-1); }
+.cardano-teoria summary { padding: var(--e-4); cursor: pointer; font-weight: 700; }
+.cardano-teoria details p { padding: 0 var(--e-4) var(--e-4); margin-bottom: 0; }
+.cardano-teoria .criterio-principal { border: 2px solid var(--c-ok-texto); }
+.cardano-teoria .acciones { display: flex; flex-wrap: wrap; gap: var(--e-3); align-items: center; }
+.cardano-teoria .cardano-casos { margin-bottom: var(--e-4); }
+.cardano-teoria .cardano-casos button { flex: 1 1 12rem; }
+.cardano-teoria .recursos-cardano { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--e-3); }
+.cardano-teoria .recurso-cardano__item { color: inherit; text-decoration: none; }
+.cardano-teoria .recurso-cardano__item h3 { margin: var(--e-2) 0; color: var(--c-texto); }
+.cardano-teoria .recurso-cardano__item p { margin-bottom: 0; }
+.cardano-teoria .pasos { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-3); }
+.cardano-teoria .pasos li { display: flex; align-items: flex-start; gap: var(--e-3); padding: var(--e-4); border: 1px solid var(--c-borde-suave); border-left: 4px solid var(--c-primario); border-radius: var(--r-md); background: var(--c-superficie); }
+.cardano-teoria .pasos li:first-child { border-left-color: var(--c-error-texto); }
+.cardano-teoria .pasos li:nth-child(4) { border-left-color: var(--c-ok-texto); }
+.cardano-teoria .pasos li:last-child { grid-column: 1 / -1; }
+.cardano-teoria .numero { display: grid; place-items: center; flex: 0 0 28px; height: 28px; border-radius: 50%; background: var(--c-primario); color: var(--c-sobre-primario); font-weight: 700; }
+.cardano-teoria .balance { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e-4); }
+.cardano-teoria .ventajas { border-top: 4px solid var(--c-ok-texto); }
+.cardano-teoria .limitaciones { border-top: 4px solid var(--c-error-texto); }
+.cardano-teoria .ventajas h3 { color: var(--c-ok-texto); }
+.cardano-teoria .limitaciones h3 { color: var(--c-error-texto); }
+.cardano-teoria .consejos { border-top: 4px solid var(--c-primario); }
+.cardano-teoria ul, .cardano-teoria ol { padding-left: var(--e-5); }
+.cardano-teoria li + li { margin-top: var(--e-2); }
+.cardano-teoria .ejemplo-teoria { padding: var(--e-5); border: 1px solid var(--c-borde-suave); border-top: 5px solid var(--c-primario); border-radius: var(--r-lg); background: var(--c-superficie); box-shadow: var(--sombra-1); }
+.cardano-teoria .subtitulo { margin-bottom: var(--e-5); max-width: 75ch; }
+@media (max-width: 720px) {
+  .cardano-teoria .introduccion, .cardano-teoria .pasos, .cardano-teoria .balance, .cardano-teoria .recursos-cardano { grid-template-columns: minmax(0, 1fr); }
+  .cardano-teoria .ejemplo-teoria, .cardano-teoria .tarjeta { padding: var(--e-4); }
+  .cardano-teoria .teoria { gap: var(--e-6); }
 }

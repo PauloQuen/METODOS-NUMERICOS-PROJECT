@@ -1,20 +1,46 @@
-<article class="teoria">
-  <header><p class="etiqueta">Ejemplo resuelto · Cardano</p><h2>{{ ejemplo().titulo }}</h2></header>
-  @if (ejemplo().tipo === 'casuistica') {
-    <section><h3>Enunciado</h3><p>{{ ejemplo().enunciado }}</p></section>
-    @if (ejemplo().extraccion; as datos) {
-      <section><h3>Extracción de datos</h3><p>{{ datos.busqueda }}</p>
-        <ul>@for (dato of datos.datos; track $index) { <li>{{ dato.simbolo }}: {{ dato.valor }} · {{ dato.queEs }}</li> }</ul>
-        <p>{{ datos.formulacion }}</p>
-      </section>
-    }
-  }
-  <div class="contexto">
-    <section class="tarjeta"><h3>Planteamiento</h3><p>{{ ejemplo().ecuacion }}</p>
-      <ul>@for (p of ejemplo().parametros; track $index) { <li>{{ p.etiqueta }}: {{ p.valor }}</li> }</ul>
+<article class="teoria cardano-ejemplo">
+  <header>
+    <p class="etiqueta">{{ ejemplo().tipo === 'casuistica' ? 'Aplicación resuelta · Cardano' : 'Ejemplo resuelto · Cardano' }}</p>
+    <h2>{{ ejemplo().titulo }}</h2>
+  </header>
+
+  @if (ejemplo().enunciado) {
+    <section class="tarjeta planteamiento">
+      <h3>Enunciado y planteamiento</h3>
+      <p>{{ ejemplo().enunciado }}</p>
+      <p class="ecuacion">{{ ejemplo().ecuacion }}</p>
+      @if (ejemplo().parametros.length) {
+        <ul>@for (p of ejemplo().parametros; track $index) {
+          <li><strong>{{ p.etiqueta }}:</strong> {{ p.valor }}</li>
+        }</ul>
+      }
     </section>
-    <section class="tarjeta"><h3>Interpretación</h3><p>{{ ejemplo().interpretacion }}</p></section>
-  </div>
-  <section><h2>Explora el desarrollo</h2><app-cardano-demo [ejemplo]="ejemplo()" /></section>
-  <section class="tarjeta"><h2>Conclusión y respuesta</h2><p>{{ ejemplo().conclusion }}</p></section>
+  }
+
+  @if (ejemplo().tipo === 'casuistica' && ejemplo().extraccion; as datos) {
+    <section class="tarjeta extraccion">
+      <h3>Extracción de datos</h3>
+      <p>{{ datos.busqueda }}</p>
+      <div class="tabla-scroll" tabindex="0" role="region" aria-label="Datos extraídos del enunciado">
+        <table>
+          <thead><tr><th scope="col">Símbolo</th><th scope="col">Valor</th><th scope="col">¿Qué es?</th></tr></thead>
+          <tbody>@for (dato of datos.datos; track $index) {
+            <tr><th scope="row">{{ dato.simbolo }}</th><td>{{ dato.valor }}</td><td>{{ dato.queEs }}</td></tr>
+          }</tbody>
+        </table>
+      </div>
+      <h4>Formulación</h4>
+      <p>{{ datos.formulacion }}</p>
+    </section>
+  }
+
+  <section class="desarrollo">
+    <h3>Desarrollo de Cardano y gráfica de raíces</h3>
+    <app-cardano-demo [ejemplo]="ejemplo()" />
+  </section>
+
+  <section class="tarjeta conclusion">
+    <h3>Conclusión y respuesta</h3>
+    <p>{{ respuesta() }}</p>
+  </section>
 </article>
