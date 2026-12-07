@@ -250,6 +250,10 @@ export interface CampoCalculadoraM3 {
   tipo: 'text' | 'number';
   /** Placeholder del input. */
   placeholder?: string;
+  /** Los puntos se escriben en un área de varias líneas. */
+  multilinea?: boolean;
+  /** Filas del área de texto cuando `multilinea` es verdadero. */
+  filas?: number;
 }
 
 /** Respuesta que muestra la calculadora después de calcular. */

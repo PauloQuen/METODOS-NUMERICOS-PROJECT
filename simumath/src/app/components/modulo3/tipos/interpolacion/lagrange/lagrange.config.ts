@@ -51,6 +51,8 @@ export const CAMPOS_CALCULADORA_LAGRANGE: CampoCalculadoraM3[] = [
     valorInicial: '1, 0; 2, 0.6931; 3, 1.0986',
     tipo: 'text',
     placeholder: '1, 0; 2, 0.6931; 3, 1.0986',
+    multilinea: true,
+    filas: 3,
   },
   {
     key: 'evaluarEn',

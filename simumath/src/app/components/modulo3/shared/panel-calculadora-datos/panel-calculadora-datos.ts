@@ -1,10 +1,21 @@
-import { Component, effect, input, model, output } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+} from '@angular/core';
 import { FormField } from '../../../../shared/ui/form-field/form-field';
 import { UiCard } from '../../../../shared/ui/ui-card/ui-card';
 import type {
   CampoCalculadoraM3,
   RespuestaCalculadoraM3,
 } from '../../modelos/modulo3.model';
+import { textoResultadoM3ParaCopiar } from './resultado-copia';
 
 /**
  * Panel de entrada y respuesta de una calculadora del Módulo 3.
@@ -38,6 +49,31 @@ export class PanelCalculadoraDatos {
 
   /** La respuesta ya calculada, o null si todavía no calculó. */
   readonly respuesta = input<RespuestaCalculadoraM3 | null>(null);
+
+  /** Nombre visible del método, para identificarlo al copiar el resultado. */
+  readonly metodo = input('');
+
+  /** Estado discreto del intento de copia. */
+  readonly estadoCopia = signal<'inactivo' | 'copiado' | 'error'>('inactivo');
+
+  readonly mensajeCopia = computed(() => {
+    switch (this.estadoCopia()) {
+      case 'copiado':
+        return 'Resultado copiado';
+      case 'error':
+        return 'No se pudo copiar. Seleccioná el resultado y copialo manualmente.';
+      default:
+        return '';
+    }
+  });
+
+  private temporizadorCopia: ReturnType<typeof setTimeout> | undefined;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      if (this.temporizadorCopia) clearTimeout(this.temporizadorCopia);
+    });
+  }
 
   /** El alumno apretó Calcular. */
   readonly calcular = output<Record<string, string>>();
@@ -77,5 +113,34 @@ export class PanelCalculadoraDatos {
 
   protected alLimpiar(): void {
     this.limpiar.emit();
+  }
+
+  /** Solo se ofrece copiar cuando hay un resultado visible y exitoso. */
+  protected puedeCopiar(r: RespuestaCalculadoraM3): boolean {
+    return r.exito && Boolean(r.resultado || r.bondad);
+  }
+
+  /** Copia el resultado tal como se muestra, sin recalcular ni reformatear. */
+  protected async copiar(r: RespuestaCalculadoraM3): Promise<void> {
+    if (!this.puedeCopiar(r)) return;
+
+    try {
+      const portapapeles = navigator.clipboard;
+      if (!portapapeles) throw new Error('Portapapeles no disponible');
+      await portapapeles.writeText(textoResultadoM3ParaCopiar(this.metodo(), r));
+      this.estadoCopia.set('copiado');
+    } catch {
+      this.estadoCopia.set('error');
+    }
+
+    this.programarFinDelAviso();
+  }
+
+  private programarFinDelAviso(): void {
+    if (this.temporizadorCopia) clearTimeout(this.temporizadorCopia);
+    this.temporizadorCopia = setTimeout(() => {
+      this.estadoCopia.set('inactivo');
+      this.temporizadorCopia = undefined;
+    }, 2500);
   }
 }
