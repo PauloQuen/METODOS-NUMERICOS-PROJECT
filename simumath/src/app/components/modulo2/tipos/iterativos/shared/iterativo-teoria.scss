@@ -1,0 +1,18 @@
+@use '../../../shared/estilos/teoria-modulo2';
+
+.grafica-panel {
+  padding: var(--e-4);
+  border: 1px solid var(--c-borde-suave);
+  border-radius: var(--r-md);
+  background: var(--c-fondo);
+  min-width: 0;
+}
+
+.operacion-actual__nota {
+  font-size: var(--t-xs);
+  color: var(--c-texto-suave);
+}
+
+.tabla-scroll th app-math {
+  font-weight: 600;
+}

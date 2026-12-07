@@ -178,7 +178,7 @@ describe('Matrices del módulo 2 con KaTeX', () => {
     expect(host.scrollWidth).toBeLessThanOrEqual(280);
   });
 
-  for (const tipo of [GaussTeoria, LuTeoria, GaussEjemplos, LuEjemplos]) {
+  for (const tipo of [GaussEjemplos, LuEjemplos]) {
     it(`${tipo.name} muestra las matrices del contenido con KaTeX`, async () => {
       const f = TestBed.createComponent<unknown>(tipo);
       f.detectChanges();
@@ -186,6 +186,28 @@ describe('Matrices del módulo 2 con KaTeX', () => {
       expect(f.nativeElement.querySelectorAll('app-matriz-vista .katex').length).toBeGreaterThan(2);
       expect(f.nativeElement.querySelector('.katex-error')).toBeNull();
       expect(f.nativeElement.querySelector('app-parametros-matriciales').textContent).not.toContain('[[');
+    });
+  }
+
+  for (const tipo of [GaussTeoria, LuTeoria]) {
+    it(`${tipo.name} renderiza laboratorio matricial y ecuaciones KaTeX sin errores ni '/'`, async () => {
+      const f = TestBed.createComponent<unknown>(tipo);
+      f.detectChanges();
+      await f.whenStable();
+      const host = f.nativeElement as HTMLElement;
+      expect(host.querySelectorAll('app-matriz-vista .katex').length).toBeGreaterThanOrEqual(1);
+      expect(host.querySelectorAll('app-math .katex').length).toBeGreaterThan(5);
+      expect(host.querySelector('.katex-error')).toBeNull();
+      expect(host.querySelector('.formula')?.textContent).not.toContain('/');
+      const siguiente = Array.from(host.querySelectorAll('button')).find(
+        (b) => b.textContent?.trim() === 'Siguiente paso',
+      )!;
+      expect(siguiente).toBeTruthy();
+      siguiente.click();
+      f.detectChanges();
+      await f.whenStable();
+      expect(host.querySelector('.katex-error')).toBeNull();
+      expect(host.querySelector('.operacion-actual__formula')?.textContent).not.toContain('/');
     });
   }
 

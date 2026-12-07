@@ -1,0 +1,270 @@
+<article class="teoria">
+  <header class="introduccion">
+    <div>
+      <p class="etiqueta">La idea del método</p>
+      <h2>Método de {{ config.nombre }}</h2>
+      <p>{{ config.resumen }}</p>
+    </div>
+    <div class="formula">
+      <app-math class="formula__tex" [display]="true" [tex]="formulaPrincipal" />
+      <span><app-math-texto texto="Para cada fila $i = 1, \dots, n$ con $a_{ii} \neq 0$" /></span>
+      <small>{{ esJacobi ? 'actualización simultánea con el vector anterior' : 'actualización sucesiva con los valores más recientes' }}</small>
+    </div>
+  </header>
+
+  <aside class="diferencia" aria-label="Diferencia estructural entre Jacobi y Gauss-Seidel">
+    <div class="diferencia-numero" aria-hidden="true">
+      <strong>{{ esJacobi ? 'k' : 'k+1' }}</strong>
+      <span>{{ esJacobi ? 'simultánea' : 'sucesiva' }}</span>
+    </div>
+    <div class="diferencia-texto">
+      <p class="etiqueta">Diferencia clave entre métodos iterativos</p>
+      <h3>{{ esJacobi ? 'Actualización simultánea: toda la barrida usa el vector anterior' : 'Actualización sucesiva: cada componente nueva se reutiliza al instante' }}</h3>
+      @if (esJacobi) {
+        <p>En <strong>Jacobi</strong>, <app-math-texto texto="todas las ecuaciones de la barrida leen únicamente el vector anterior $\mathbf{x}^{(k)}$. Como ninguna componente recién calculada afecta a otra de la misma barrida, el cálculo por filas es completamente paralelizable." /></p>
+        <p><app-math-texto texto="En contraste, Gauss-Seidel sustituye de inmediato las componentes de $\mathbf{x}^{(k+1)}$ ya obtenidas." /></p>
+      } @else {
+        <p>En <strong>Gauss-Seidel</strong>, <app-math-texto texto="las ecuaciones se recorren en orden: al despejar $x_i^{(k+1)}$ se reutilizan de inmediato las componentes nuevas $x_1^{(k+1)}, \dots, x_{i-1}^{(k+1)}$ de la misma barrida y solo se leen de $\mathbf{x}^{(k)}$ los índices $j > i$." /></p>
+        <p><app-math-texto texto="En contraste, Jacobi mantiene congelado todo el vector $\mathbf{x}^{(k)}$ hasta completar la barrida." /></p>
+      }
+    </div>
+    <div class="diferencia-badge" aria-hidden="true">
+      <app-math [tex]="esJacobi ? '\\mathbf{x}^{(k)} \\longrightarrow \\mathbf{x}^{(k+1)}' : '\\mathbf{x}^{(k+1)}_{j<i} \\;+\\; \\mathbf{x}^{(k)}_{j>i}'" />
+      <span>{{ esJacobi ? 'Paralelizable por filas' : 'Secuencial por filas' }}</span>
+    </div>
+  </aside>
+
+  <section aria-labelledby="flujo-titulo">
+    <h2 id="flujo-titulo">La barrida en tres tiempos</h2>
+    <p class="subtitulo"><app-math-texto texto="Partiendo de una semilla $\mathbf{x}^{(0)}$, cada barrida despeja el sistema $A\,\mathbf{x} = \mathbf{b}$, actualiza el vector y evalúa el doble criterio de parada." /></p>
+    <div class="flujo">
+      <div class="tarjeta">
+        <h3>1 · Despeje por fila</h3>
+        <div class="ecuacion"><app-math tex="a_{ii} \neq 0" /></div>
+        <p class="aclaracion"><app-math-texto texto="Se despeja cada $x_i$ dividiendo entre su pivote diagonal $a_{ii}$." /></p>
+      </div>
+      <p class="flecha">barrida k<br>➜</p>
+      <div class="tarjeta">
+        <h3>2 · Actualización</h3>
+        <div class="ecuacion"><app-math tex="\mathbf{x}^{(k+1)} = T\,\mathbf{x}^{(k)} + \mathbf{c}" /></div>
+        <p class="aclaracion">{{ esJacobi ? 'Todas las filas leen la copia anterior.' : 'Cada fila aprovecha los valores recién calculados.' }}</p>
+      </div>
+      <p class="flecha">comprobar<br>parada ➜</p>
+      <div class="tarjeta">
+        <h3>3 · Doble criterio</h3>
+        <div class="ecuacion"><app-math tex="\delta \le \text{tol} \;\land\; \eta \le \text{tol}" /></div>
+        <p class="aclaracion">Se validan cambio escalado y residuo relativo.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="demo-titulo">
+    <h2 id="demo-titulo">Pruébalo paso a paso</h2>
+    <p class="subtitulo"><app-math-texto [texto]="sistemaActual().descripcion" /></p>
+    <div class="tarjeta demo">
+      <div class="controles">
+        <div class="segmentos" role="group" aria-label="Sistema de prueba">
+          @for (sistema of sistemas; track sistema.etiqueta) {
+            <button type="button" [attr.aria-pressed]="sistemaIdx() === $index" (click)="elegirSistema($index)">
+              {{ sistema.etiqueta }}
+            </button>
+          }
+        </div>
+        <div class="acciones">
+          <label for="iter-teoria-tolerancia">Tolerancia</label>
+          <select id="iter-teoria-tolerancia" [value]="tolerancia()" (change)="cambiarTolerancia($event)">
+            <option value="0.01">0,01</option>
+            <option value="0.001">0,001</option>
+            <option value="0.000001">0,000001</option>
+          </select>
+          <button type="button" class="secundario" (click)="anterior()" [disabled]="paso() <= 0">Barrida anterior</button>
+          <button type="button" (click)="siguiente()" [disabled]="paso() >= totalBarridas()">Siguiente barrida</button>
+          <button type="button" class="secundario" (click)="reiniciar()">Reiniciar</button>
+        </div>
+      </div>
+
+      <div class="escenario-matricial">
+        <div class="matriz-panel">
+          <p class="matriz-panel__titulo">Sistema aumentado y vectores de la barrida</p>
+          <app-grupo-matrices [matrices]="matricesPaso()" [compacta]="true" etiqueta="Matriz aumentada y vectores de aproximación" />
+        </div>
+
+        <div class="operacion-actual">
+          <div class="operacion-actual__etapa">
+            <h3>{{ paso() === 0 ? 'Despejes iniciales del sistema' : 'Desglose de la barrida ' + paso() }}</h3>
+            <span class="insignia">{{ esJacobi ? 'Solo vector anterior' : 'Reutiliza valores nuevos' }}</span>
+          </div>
+          <div class="operacion-actual__lista">
+            @for (ecuacion of despejesPaso(); track $index) {
+              <div class="operacion-actual__item">
+                <app-math [display]="true" [tex]="ecuacion" />
+              </div>
+            }
+          </div>
+          <p class="operacion-actual__nota">
+            @if (paso() === 0) {
+              <app-math-texto [texto]="esJacobi ? 'En el paso inicial todas las variables del numerador usan el superíndice $(k)$.' : 'Observa cómo a partir de la segunda fila ya intervienen componentes con superíndice $(k+1)$.'" />
+            } @else {
+              <app-math-texto [texto]="esJacobi ? 'Todas las sustituciones del numerador provienen de $\\mathbf{x}^{(' + (paso() - 1) + ')}$.' : 'En cada fila $i$, los términos con $j < i$ ya usan el valor recién obtenido de $\\mathbf{x}^{(' + paso() + ')}$.'" />
+            }
+          </p>
+        </div>
+      </div>
+
+      <div class="grafica-panel">
+        <app-grafico-iterativo
+          [resultado]="resultadoVisible()"
+          [paso]="paso()"
+          [tolerancia]="tolerancia()"
+          [nombre]="config.nombre"
+        />
+      </div>
+
+      <dl class="indicadores">
+        <div>
+          <dt>Barrida k</dt>
+          <dd>{{ estadoActual().k }}</dd>
+        </div>
+        <div>
+          <dt>Cambio escalado δ</dt>
+          <dd>{{ estadoActual().k === 0 ? '—' : formatear(estadoActual().cambioRelativo) }}</dd>
+        </div>
+        <div>
+          <dt>Residuo relativo η</dt>
+          <dd>{{ formatear(estadoActual().residuoRelativo) }}</dd>
+        </div>
+        <div>
+          <dt>Dominancia diagonal</dt>
+          <dd>{{ resultado().diagonalDominante ? 'Sí' : 'No' }}</dd>
+        </div>
+      </dl>
+
+      <p
+        class="mensaje"
+        [class.completado]="paso() === totalBarridas() && resultado().convergio"
+        [class.fallido]="paso() === totalBarridas() && !resultado().convergio"
+        role="status"
+      >
+        <app-math-texto [texto]="mensajeEstado()" />
+      </p>
+
+      <p class="ayuda-tabla">Historial acumulado de barridas. En pantallas pequeñas, desliza la tabla horizontalmente.</p>
+      <div class="tabla-scroll" tabindex="0" role="region" aria-label="Historial acumulado de barridas iterativas">
+        <table>
+          <caption>Evolución de las componentes, cambio escalado y residuo relativo</caption>
+          <thead>
+            <tr>
+              <th scope="col">k</th>
+              @for (idx of indicesComponentes(); track idx) {
+                <th scope="col"><app-math [tex]="'x_' + (idx + 1)" /></th>
+              }
+              <th scope="col">Cambio δ</th>
+              <th scope="col">Residuo η</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (fila of historialVisible(); track fila.k) {
+              <tr [class.ultima]="fila.k === paso()">
+                <th scope="row">{{ fila.k }}</th>
+                @for (valor of fila.x; track $index) {
+                  <td>{{ formatear(valor) }}</td>
+                }
+                <td>{{ fila.k === 0 ? '—' : formatear(fila.cambioRelativo) }}</td>
+                <td>{{ formatear(fila.residuoRelativo) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="convergencia-titulo">
+    <h2 id="convergencia-titulo">Convergencia y doble criterio de parada</h2>
+    <p class="subtitulo">Antes de iterar se analiza si la matriz garantiza convergencia; durante la ejecución se controlan simultáneamente el cambio entre barridas y el residuo sobre el sistema original.</p>
+
+    <div class="dos">
+      <div class="tarjeta">
+        <h3>Condiciones de convergencia</h3>
+        <p><app-math-texto texto="Toda barrida lineal se escribe como $\mathbf{x}^{(k+1)} = T\,\mathbf{x}^{(k)} + \mathbf{c}$. El método converge para cualquier semilla $\mathbf{x}^{(0)}$ si y solo si el radio espectral de $T$ es menor que la unidad:" /></p>
+        <div class="ecuacion-bloque">
+          <app-math [display]="true" tex="\rho(T) < 1" />
+        </div>
+        <p class="convergencia"><app-math-texto texto="Una condición suficiente práctica para Jacobi y Gauss-Seidel es la dominancia diagonal estricta por filas:" /></p>
+        <div class="ecuacion-bloque">
+          <app-math [display]="true" tex="|a_{ii}| > \sum_{j \neq i} |a_{ij}| \qquad \text{para todo } i = 1, \dots, n" />
+        </div>
+        <p class="convergencia"><app-math-texto [texto]="notaSdp" /></p>
+      </div>
+
+      <div class="tarjeta">
+        <h3>Doble criterio de parada</h3>
+        <p><app-math-texto texto="Para evitar aceptar una sucesión que avanza lento pero sigue lejos de la solución, se exigen dos medidas menores o iguales que la tolerancia:" /></p>
+        <div class="ecuacion-bloque">
+          <app-math [display]="true" tex="\delta = \frac{\|\mathbf{x}^{(k+1)} - \mathbf{x}^{(k)}\|_\infty}{\max(1,\;\|\mathbf{x}^{(k+1)}\|_\infty)} \le \text{tol}" />
+        </div>
+        <div class="ecuacion-bloque">
+          <app-math [display]="true" tex="\eta = \frac{\|A\,\mathbf{x}^{(k+1)} - \mathbf{b}\|_\infty}{\|\mathbf{b}\|_\infty} \le \text{tol}" />
+        </div>
+        <p class="convergencia"><app-math-texto texto="Si el vector independiente es nulo ($\mathbf{b} = \mathbf{0}$), el residuo relativo se divide entre la norma de la matriz: $\eta = \frac{\|A\,\mathbf{x}^{(k+1)} - \mathbf{b}\|_\infty}{\|A\|_\infty} \le \text{tol}$." /></p>
+      </div>
+    </div>
+
+    <div class="convergencia">
+      <h3>Qué se comprueba y cuándo falla</h3>
+      @for (criterio of criteriosAcordeon; track criterio.nombre) {
+        <details [class.criterio-principal]="criterio.principal" [open]="criterio.principal ?? false">
+          <summary>{{ criterio.nombre }} <span [class]="'chip chip-' + criterio.chipClase">{{ criterio.chip }}</span></summary>
+          <p><app-math-texto [texto]="criterio.explicacion" /></p>
+        </details>
+      }
+    </div>
+  </section>
+
+  <section aria-labelledby="pasos-titulo">
+    <h2 id="pasos-titulo">Pasos de una barrida</h2>
+    <p class="subtitulo">Cinco pasos ordenados; los tres últimos se repiten en cada barrida hasta validar ambos criterios o alcanzar el límite.</p>
+    <ol class="pasos">
+      @for (pasoItem of pasosMetodo; track pasoItem.titulo) {
+        <li [class]="'paso-' + pasoItem.tono" [class.paso-ancho]="pasoItem.ancho">
+          <span class="numero" aria-hidden="true">{{ $index + 1 }}</span>
+          <div>
+            <h3>{{ pasoItem.titulo }}</h3>
+            <p><app-math-texto [texto]="pasoItem.texto" /></p>
+          </div>
+        </li>
+      }
+    </ol>
+  </section>
+
+  <section aria-labelledby="balance-titulo">
+    <h2 id="balance-titulo">Ventajas y limitaciones</h2>
+    <div class="balance">
+      <div class="tarjeta ventajas">
+        <h3>✓ Ventajas</h3>
+        <ul>
+          @for (ventaja of ventajas; track $index) {
+            <li><app-math-texto [texto]="ventaja" /></li>
+          }
+        </ul>
+      </div>
+      <div class="tarjeta limitaciones">
+        <h3>! Limitaciones</h3>
+        <ul>
+          @for (limitacion of limitaciones; track $index) {
+            <li><app-math-texto [texto]="limitacion" /></li>
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="tarjeta consejos" aria-labelledby="consejos-titulo">
+    <h2 id="consejos-titulo">Recomendaciones</h2>
+    <ol>
+      @for (recomendacion of recomendaciones; track $index) {
+        <li><app-math-texto [texto]="recomendacion" /></li>
+      }
+    </ol>
+  </section>
+</article>
