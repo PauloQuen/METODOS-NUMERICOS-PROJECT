@@ -33,6 +33,7 @@ interface ParInicial {
   styleUrl: './secante-teoria.scss',
 })
 export class SecanteTeoria {
+  readonly formulaTex = String.raw`$x_{n+1}=x_n-\frac{f(x_n)(x_n-x_{n-1})}{f(x_n)-f(x_{n-1})}$`;
   readonly tolerancia = signal(0.001);
   readonly paso = signal(0);
   readonly semilla0 = signal(2.4);

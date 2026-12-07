@@ -88,3 +88,9 @@
     align-self: flex-end;
   }
 }
+/* Fórmulas limitadas al host de este módulo; no afecta los módulos 0 y 2–5. */
+:host ::ng-deep .m1-formula {
+  overflow-wrap: anywhere;
+  .katex { font-size: 1em; }
+  .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: .3rem; }
+}

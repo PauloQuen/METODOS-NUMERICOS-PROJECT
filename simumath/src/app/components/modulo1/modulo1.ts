@@ -7,6 +7,7 @@ import { Badge } from '../../shared/ui/badge/badge';
 import { Btn } from '../../shared/ui/btn/btn';
 import { AppFooter } from '../../shared/layout/app-footer/app-footer';
 import { Breadcrumb, type TramoBreadcrumb } from '../../shared/layout/breadcrumb/breadcrumb';
+import { MatematicasM1 } from './shared/matematicas-m1';
 
 interface SeccionModulo {
   path: string;
@@ -74,6 +75,7 @@ export const SECCIONES_MODULO1: SeccionModulo[] = [
  */
 @Component({
   selector: 'app-modulo1',
+  hostDirectives: [MatematicasM1],
   imports: [RouterOutlet, TabNav, Badge, Btn, AppFooter, Breadcrumb],
   templateUrl: './modulo1.html',
   styleUrl: './modulo1.scss',

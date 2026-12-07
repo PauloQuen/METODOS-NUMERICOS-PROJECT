@@ -23,6 +23,7 @@ interface FilaDemo {
   styleUrl: './newton-raphson-teoria.scss',
 })
 export class NewtonRaphsonTeoria {
+  readonly formulaTex = String.raw`$x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}$`;
   readonly tolerancia = signal(0.001);
   readonly paso = signal(0);
   readonly semilla = signal(2.4);

@@ -9,6 +9,7 @@ import { PASOS_REGLA_FALSA } from '../regla-falsa-pasos';
   styleUrls: ['./regla-falsa-teoria.scss', '../../shared/pasos-criterios.scss'],
 })
 export class ReglaFalsaTeoria {
+  readonly formulaTex = String.raw`$c=b-\frac{f(b)(b-a)}{f(b)-f(a)}$`;
   readonly tolerancia = signal(0.001);
   readonly paso = signal(0);
   readonly funcion = (x: number) => x ** 3 - x - 2;

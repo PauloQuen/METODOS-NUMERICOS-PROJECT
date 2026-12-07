@@ -9,6 +9,7 @@ import { CardanoDemo } from '../cardano-demo';
   styleUrls: ['../../../abiertos/newton-raphson/tabs/newton-raphson-teoria.scss'],
 })
 export class CardanoTeoria {
+  readonly formulaTex = String.raw`$t=\sqrt[3]{-\frac q2+\sqrt\Delta}+\sqrt[3]{-\frac q2-\sqrt\Delta}$`;
   readonly teoria = TEORIA_CARDANO;
   readonly caso = signal(0);
   readonly casos = [

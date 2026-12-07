@@ -59,6 +59,7 @@ interface PuntoRaiz {
   styleUrl: './punto-fijo-teoria.scss',
 })
 export class PuntoFijoTeoria {
+  readonly formulaTex = String.raw`$x_{n+1}=g(x_n)$`;
   readonly despejes: Despeje[] = [
     {
       etiqueta: '① (x² + 2) / 4',

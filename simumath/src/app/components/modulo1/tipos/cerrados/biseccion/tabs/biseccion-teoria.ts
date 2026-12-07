@@ -14,6 +14,7 @@ import {
   styleUrls: ['./biseccion-teoria.scss', '../../shared/pasos-criterios.scss'],
 })
 export class BiseccionTeoria {
+  readonly formulaTex = String.raw`$c = \frac{a+b}{2}$`;
   readonly tolerancia = signal(0.001);
   readonly paso = signal(0);
   readonly funcion = (x: number) => x ** 3 - x - 2;
