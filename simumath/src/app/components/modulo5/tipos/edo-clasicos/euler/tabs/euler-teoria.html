@@ -1,40 +1,422 @@
-<app-teoria-contenido
-  [teoria]="teoria"
-  [formulaTex]="teoria.algoritmo.formulaTex ?? ''"
-  [terceraTexto]="teoria.precision"
-  terceraTitulo="¿Qué precisión y estabilidad tiene?"
-  terceraIcono="straighten"
-  videoEtiqueta="Video · método explicado"
-  videoTitulo="Ver «Método de Euler»"
-  videoDescripcion="La idea de la tangente, la tabla paso a paso y la comparación con la solución exacta."
->
-  <section class="teoria-m3__seccion">
-    <h2 class="teoria-m3__titulo">Ejemplo numérico resuelto</h2>
-    <app-bloque-ejemplo-edo
-      [ejemplo]="teoria.ejemploNormal"
-      [estado]="estadoNormal"
-      [columnas]="columnas"
-      [exacta]="exactaNormal"
-      [rango]="rangoNormal"
-      [rangoY]="rangoYNormal"
-      [dibujo]="dibujo.despues"
-      leyenda="y′ = y: la poligonal de Euler frente a eᵗ"
-      tituloTabla="Tabla de pasos de Euler"
-    />
+<article class="teoria">
+  <header class="introduccion">
+    <div>
+      <p class="etiqueta">La idea del método</p>
+      <h2>Método de Euler explícito</h2>
+      <p><app-math-texto [texto]="introTexto" /></p>
+    </div>
+    <div class="formula">
+      <app-math class="formula__tex" [display]="true" [tex]="texFormulaPrincipal" />
+      <span><app-math-texto [texto]="formulaDescripcion" /></span>
+      <small><app-math-texto [texto]="formulaNota" /></small>
+    </div>
+  </header>
+
+  <section aria-labelledby="flujo-titulo">
+    <h2 id="flujo-titulo">Cómo avanza en cada paso</h2>
+    <div class="flujo">
+      <div class="tarjeta">
+        <h3>1 · Punto actual</h3>
+        <div class="ecuacion">
+          <app-math [display]="true" tex="(t_n, y_n)" />
+        </div>
+        <p class="aclaracion"><app-math-texto [texto]="flujoTexto1" /></p>
+      </div>
+
+      <p class="flecha" aria-hidden="true">evaluar<br />pendiente ➜</p>
+
+      <div class="tarjeta">
+        <h3>2 · Pendiente local</h3>
+        <div class="ecuacion">
+          <app-math [display]="true" tex="k_1 = f(t_n, y_n)" />
+        </div>
+        <p class="aclaracion"><app-math-texto [texto]="flujoTexto2" /></p>
+      </div>
+
+      <p class="flecha" aria-hidden="true">avanzar<br />paso ➜</p>
+
+      <div class="tarjeta">
+        <h3>3 · Salto tangente</h3>
+        <div class="ecuacion">
+          <app-math [display]="true" tex="y_{n+1} = y_n + h\,k_1" />
+        </div>
+        <p class="aclaracion"><app-math-texto [texto]="flujoTexto3" /></p>
+      </div>
+    </div>
   </section>
 
-  <section class="teoria-m3__seccion">
-    <h2 class="teoria-m3__titulo">Ejemplo desde una casuística real</h2>
-    <app-bloque-ejemplo-edo
-      [ejemplo]="teoria.ejemploCasuistica"
-      [estado]="estadoCasuistica"
-      [columnas]="columnas"
-      [exacta]="exactaCasuistica"
-      [rango]="rangoCasuistica"
-      [rangoY]="rangoYCasuistica"
-      [dibujo]="dibujo.despues"
-      leyenda="T′ = -2T: el enfriamiento aproximado frente a e^(−2t)"
-      tituloTabla="Tabla de pasos del enfriamiento"
-    />
+  <aside class="fundamento" aria-labelledby="fundamento-titulo">
+    <h3 id="fundamento-titulo">Fundamento: serie de Taylor, error y estabilidad</h3>
+    <div class="ecuacion-bloque">
+      <app-math [display]="true" [tex]="texTaylor" />
+    </div>
+    <p><app-math-texto [texto]="fundamentoTaylorTexto" /></p>
+    <p><app-math-texto [texto]="fundamentoEstabilidadTexto" /></p>
+    <div class="ecuacion-bloque">
+      <app-math [display]="true" [tex]="texEstabilidad" />
+    </div>
+  </aside>
+
+  <section aria-labelledby="demo-titulo">
+    <h2 id="demo-titulo">Pruébalo paso a paso</h2>
+    <p class="subtitulo"><app-math-texto [texto]="casoActivo().descripcion" /></p>
+
+    <div class="tarjeta demo">
+      <div class="controles">
+        <div class="segmentos" role="group" aria-label="Seleccionar problema de valor inicial">
+          @for (caso of casos; track caso.id) {
+            <button
+              type="button"
+              [attr.aria-pressed]="casoActivo().id === caso.id"
+              (click)="seleccionarCaso(caso.id)"
+            >
+              {{ caso.etiqueta }} (<app-math [tex]="caso.formulaEtiquetaTex" />)
+            </button>
+          }
+        </div>
+
+        <div class="acciones">
+          <label for="euler-teoria-h">Paso <app-math tex="h" /></label>
+          <select id="euler-teoria-h" [value]="pasoH()" (change)="cambiarH($event)">
+            @for (opt of casoActivo().pasosDisponibles; track opt) {
+              <option [value]="opt" [selected]="opt === pasoH()">{{ fmt(opt, 2) }}</option>
+            }
+          </select>
+
+          <button type="button" class="secundario" (click)="anterior()" [disabled]="paso() <= 0">
+            Paso anterior
+          </button>
+          <button type="button" (click)="siguiente()" [disabled]="terminado()">
+            Siguiente paso
+          </button>
+          <button type="button" class="secundario" (click)="verTodo()" [disabled]="terminado()">
+            Ver todo
+          </button>
+          <button type="button" class="secundario" (click)="reiniciar()" [disabled]="paso() === 0">
+            Reiniciar
+          </button>
+        </div>
+      </div>
+
+      <svg
+        class="grafica"
+        viewBox="0 0 600 300"
+        role="img"
+        aria-labelledby="euler-grafica-titulo euler-grafica-desc"
+      >
+        <title id="euler-grafica-titulo">Simulación gráfica del método de Euler explícito</title>
+        <desc id="euler-grafica-desc">
+          Campo de direcciones, solución exacta y poligonal de Euler hasta el paso {{ paso() }} de {{ totalPasos() }}.
+        </desc>
+
+        <defs>
+          <clipPath id="euler-clip">
+            <rect x="54" y="20" width="518" height="236" />
+          </clipPath>
+        </defs>
+
+        @for (marcaT of escala().marcasT; track marcaT) {
+          <line
+            class="rejilla"
+            [attr.x1]="escala().pt(marcaT)"
+            [attr.x2]="escala().pt(marcaT)"
+            [attr.y1]="vista.arriba"
+            [attr.y2]="vista.abajo"
+          />
+          <text [attr.x]="escala().pt(marcaT)" y="274" text-anchor="middle">
+            {{ fmt(marcaT, 2) }}
+          </text>
+        }
+
+        @for (marcaY of escala().marcasY; track marcaY) {
+          <line
+            class="rejilla"
+            [attr.x1]="vista.izq"
+            [attr.x2]="vista.der"
+            [attr.y1]="escala().py(marcaY)"
+            [attr.y2]="escala().py(marcaY)"
+          />
+          <text x="48" [attr.y]="escala().py(marcaY) + 4" text-anchor="end">
+            {{ fmt(marcaY, 2) }}
+          </text>
+        }
+
+        <line
+          class="eje"
+          [attr.x1]="vista.izq"
+          [attr.x2]="vista.izq"
+          [attr.y1]="vista.arriba"
+          [attr.y2]="vista.abajo"
+        />
+        <line
+          class="eje"
+          [attr.x1]="vista.izq"
+          [attr.x2]="vista.der"
+          [attr.y1]="vista.abajo"
+          [attr.y2]="vista.abajo"
+        />
+        @if (etiquetaEjeY(); as ejeY0) {
+          <line
+            class="eje"
+            [attr.x1]="vista.izq"
+            [attr.x2]="vista.der"
+            [attr.y1]="ejeY0"
+            [attr.y2]="ejeY0"
+          />
+        }
+
+        <text x="582" y="260" text-anchor="start">t</text>
+        <text x="54" y="13" text-anchor="start">y(t)</text>
+
+        <g clip-path="url(#euler-clip)">
+          @for (seg of campo(); track $index) {
+            <line
+              class="campo-pendiente"
+              [attr.x1]="seg.x1"
+              [attr.y1]="seg.y1"
+              [attr.x2]="seg.x2"
+              [attr.y2]="seg.y2"
+            />
+          }
+
+          <path class="curva-exacta" [attr.d]="curvaExacta()" />
+
+          @if (paso() > 0) {
+            <path class="poligonal-metodo" [attr.d]="poligonal()" />
+          }
+
+          @if (saltoGeometria(); as salto) {
+            <polygon class="paso-triangulo" [attr.points]="salto.trianguloPoints" />
+            <line
+              class="paso-tangente"
+              [attr.x1]="salto.x1"
+              [attr.y1]="salto.y1"
+              [attr.x2]="salto.x2"
+              [attr.y2]="salto.y2"
+            />
+            <line
+              class="linea-error"
+              [attr.x1]="salto.x2"
+              [attr.y1]="salto.y2"
+              [attr.x2]="salto.x2"
+              [attr.y2]="salto.yExactaPx"
+            />
+            <circle class="nodo-exacto" [attr.cx]="salto.x2" [attr.cy]="salto.yExactaPx" r="4.5" />
+          }
+
+          @for (nodo of nodosVisibles(); track nodo.n; let esActivo = $last) {
+            <circle
+              [class.nodo]="!esActivo"
+              [class.nodo-activo]="esActivo"
+              [attr.cx]="nodo.cx"
+              [attr.cy]="nodo.cy"
+              [attr.r]="esActivo ? 5.5 : 4"
+            />
+          }
+        </g>
+      </svg>
+
+      <div class="leyenda-svg" aria-label="Leyenda de la gráfica">
+        <span class="leyenda-item">
+          <span class="muestra muestra--exacta" aria-hidden="true"></span>
+          Exacta (<app-math [tex]="casoActivo().exactaTex" />)
+        </span>
+        <span class="leyenda-item">
+          <span class="muestra muestra--metodo" aria-hidden="true"></span>
+          Poligonal de Euler
+        </span>
+        <span class="leyenda-item">
+          <span class="muestra muestra--campo" aria-hidden="true"></span>
+          Campo de direcciones
+        </span>
+        <span class="leyenda-item">
+          <span class="muestra muestra--error" aria-hidden="true"></span>
+          Error <app-math tex="|y_n - y(t_n)|" />
+        </span>
+      </div>
+
+      <div class="operacion-actual">
+        <div class="operacion-actual__etapa">
+          <span class="insignia">
+            @if (paso() === 0) {
+              Condición inicial · <app-math [tex]="casoActivo().ecuacionTex" />
+            } @else {
+              Paso {{ paso() }} de {{ totalPasos() }} · <app-math [tex]="casoActivo().ecuacionTex" />
+            }
+          </span>
+          @if (estabilidadChipTexto(); as chipTexto) {
+            <span class="chip" [class.chip-ok]="esEstable()" [class.chip-error]="!esEstable()">
+              <app-math-texto [texto]="chipTexto" />
+            </span>
+          }
+        </div>
+
+        <div class="operacion-actual__formula">
+          <app-math [display]="true" [tex]="formulaPasoTex()" />
+        </div>
+      </div>
+
+      <dl class="indicadores">
+        <div>
+          <dt>Paso <app-math tex="n" /></dt>
+          <dd>{{ paso() }} de {{ totalPasos() }}</dd>
+        </div>
+        <div>
+          <dt>Punto <app-math tex="(t_n, y_n)" /></dt>
+          <dd>({{ fmt(actual()?.t, 3) }}, {{ fmt(actual()?.y, 4) }})</dd>
+        </div>
+        <div>
+          <dt>Pendiente <app-math tex="k_1" /></dt>
+          <dd>{{ pendienteIndicador() }}</dd>
+        </div>
+        <div>
+          <dt>Error <app-math tex="|y_n - y(t_n)|" /></dt>
+          <dd>{{ fmt(actual()?.error, 5) }}</dd>
+        </div>
+      </dl>
+
+      <div class="grafica-error">
+        <h3>Error absoluto por paso</h3>
+        <svg viewBox="0 0 600 130" role="img" aria-label="Barras de error absoluto por cada paso">
+          <line class="rejilla" x1="54" x2="580" y1="20" y2="20" />
+          <line class="rejilla" x1="54" x2="580" y1="62" y2="62" />
+          <line class="eje" x1="54" x2="580" y1="104" y2="104" />
+          <text x="48" y="24" text-anchor="end">{{ fmt(maxErrorSerie(), 3) }}</text>
+          <text x="48" y="108" text-anchor="end">0</text>
+          @for (barra of barrasError(); track barra.n) {
+            <rect
+              class="barra-error"
+              [class.barra-error--activa]="barra.activa"
+              [attr.x]="barra.x"
+              [attr.y]="barra.y"
+              [attr.width]="barra.ancho"
+              [attr.height]="barra.alto"
+            >
+              <title>Paso {{ barra.n }}: error {{ fmt(barra.error, 5) }}</title>
+            </rect>
+            <text [attr.x]="barra.labelX" y="121" text-anchor="middle">{{ barra.n }}</text>
+          }
+        </svg>
+        <p class="cap">
+          Cada barra mide <app-math tex="|y_k - y(t_k)|" />; la barra roja marca el nodo activo.
+        </p>
+      </div>
+
+      <p
+        class="mensaje"
+        [class.completado]="terminado() && esEstable()"
+        [class.fallido]="!esEstable()"
+        role="status"
+      >
+        <app-math-texto [texto]="mensaje()" />
+      </p>
+
+      <p class="ayuda-tabla">Historial de pasos. En pantallas pequeñas, desliza la tabla horizontalmente.</p>
+      <div
+        class="tabla-scroll"
+        tabindex="0"
+        role="region"
+        aria-label="Historial de pasos del método de Euler explícito"
+      >
+        <table>
+          <caption>Valores aproximados, pendiente y comparación con la solución exacta</caption>
+          <thead>
+            <tr>
+              <th scope="col"><app-math tex="n" /></th>
+              <th scope="col"><app-math tex="t_n" /></th>
+              <th scope="col"><app-math tex="y_n" /></th>
+              <th scope="col"><app-math tex="k_1" /></th>
+              <th scope="col">Exacta</th>
+              <th scope="col">Error</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (fila of filasVisibles(); track fila.n) {
+              <tr [class.ultima]="esFilaActiva(fila.n)">
+                <th scope="row">{{ fila.n }}</th>
+                <td>{{ fmt(fila.t, 3) }}</td>
+                <td>{{ fmt(fila.y, 5) }}</td>
+                <td>{{ fmt(fila.k1, 5) }}</td>
+                <td>{{ fmt(fila.exacta, 5) }}</td>
+                <td>{{ fmt(fila.error, 5) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
   </section>
-</app-teoria-contenido>
+
+  <section aria-labelledby="pasos-titulo">
+    <h2 id="pasos-titulo">Los pasos del algoritmo</h2>
+    <p class="subtitulo">
+      <app-math-texto
+        texto="Cinco pasos; los pasos $2$ y $3$ se repiten hasta alcanzar el instante final $t_f$."
+      />
+    </p>
+    <ol class="pasos">
+      @for (pasoItem of pasosAlgoritmo; track $index) {
+        <li [class]="pasoItem.clase">
+          <span class="numero" aria-hidden="true">{{ $index + 1 }}</span>
+          <div>
+            <h3>{{ pasoItem.titulo }}</h3>
+            <p><app-math-texto [texto]="pasoItem.texto" /></p>
+          </div>
+        </li>
+      }
+    </ol>
+  </section>
+
+  <section aria-labelledby="precision-titulo">
+    <h2 id="precision-titulo">Precisión y estabilidad</h2>
+    <p class="subtitulo">
+      <app-math-texto
+        texto="Comprende por qué el orden $1$ exige pasos pequeños y qué ocurre en problemas rígidos cuando $h > \frac{2}{|\lambda|}$."
+      />
+    </p>
+    @for (criterio of criterios; track criterio.titulo) {
+      <details [class.criterio-principal]="criterio.principal" [open]="criterio.principal">
+        <summary>
+          {{ criterio.titulo }}
+          <span [class]="'chip ' + criterio.chipClase">{{ criterio.etiqueta }}</span>
+        </summary>
+        <p><app-math-texto [texto]="criterio.texto" /></p>
+      </details>
+    }
+    <aside class="fundamento convergencia">
+      <h3>¿Cuándo conviene cambiar de paso o de método?</h3>
+      <p><app-math-texto [texto]="convergenciaTexto" /></p>
+    </aside>
+  </section>
+
+  <section aria-labelledby="balance-titulo">
+    <h2 id="balance-titulo">Ventajas y limitaciones</h2>
+    <div class="balance">
+      <div class="tarjeta ventajas">
+        <h3>✓ Ventajas</h3>
+        <ul>
+          @for (ventaja of teoria.algoritmo.ventajas; track $index) {
+            <li><app-math-texto [texto]="ventaja" /></li>
+          }
+        </ul>
+      </div>
+      <div class="tarjeta limitaciones">
+        <h3>! Limitaciones</h3>
+        <ul>
+          @for (limitacion of teoria.algoritmo.limitaciones; track $index) {
+            <li><app-math-texto [texto]="limitacion" /></li>
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="tarjeta consejos" aria-labelledby="consejos-titulo">
+    <h2 id="consejos-titulo">Recomendaciones</h2>
+    <ol>
+      @for (recomendacion of teoria.algoritmo.recomendaciones; track $index) {
+        <li><app-math-texto [texto]="recomendacion" /></li>
+      }
+    </ol>
+  </section>
+</article>

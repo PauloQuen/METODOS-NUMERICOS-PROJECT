@@ -1,0 +1,142 @@
+@use '../../../../shared/estilos/teoria-modulo5';
+
+.diferencia {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--e-5);
+  align-items: center;
+  padding: var(--e-5);
+  border: 2px solid var(--c-acento);
+  border-left: 6px solid var(--c-acento);
+  border-radius: var(--r-lg);
+  background: linear-gradient(120deg, var(--c-acento-suave), var(--c-superficie));
+}
+
+.diferencia-numero {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 108px;
+  height: 108px;
+  padding: var(--e-2);
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--c-acento);
+  color: var(--c-sobre-primario);
+  line-height: 1.1;
+  text-align: center;
+}
+
+.diferencia-numero strong {
+  font-size: var(--t-lg);
+  font-weight: 800;
+}
+
+.diferencia-numero span {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.diferencia-texto h3 {
+  color: var(--c-acento-oscuro);
+  margin-bottom: var(--e-2);
+}
+
+.diferencia-texto p + p {
+  margin-top: var(--e-2);
+}
+
+.diferencia-badge {
+  display: grid;
+  gap: var(--e-1);
+  justify-items: center;
+  padding: var(--e-3) var(--e-4);
+  border-radius: var(--r-md);
+  background: var(--c-superficie);
+  border: 1px solid var(--c-acento);
+  color: var(--c-acento-oscuro);
+  font-size: var(--t-xs);
+  font-weight: 700;
+  text-align: center;
+}
+
+.cuatro {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--e-3);
+}
+
+.pendiente-card {
+  display: grid;
+  align-content: start;
+  gap: var(--e-2);
+  border-top: 4px solid var(--c-primario);
+}
+
+.pendiente-card--k1 { border-top-color: #1b6b93; }
+.pendiente-card--k2 { border-top-color: #0e7c86; }
+.pendiente-card--k3 { border-top-color: #8a5a00; }
+.pendiente-card--k4 { border-top-color: #a4201a; }
+
+.operacion-actual__formula {
+  display: grid;
+  gap: var(--e-2);
+}
+
+.fundamento .ecuacion-bloque {
+  margin-block: var(--e-3);
+}
+
+.poligonal-euler-comp {
+  fill: none;
+  stroke: #7c8599;
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+.nodo-euler-comp {
+  fill: var(--c-superficie);
+  stroke: #7c8599;
+  stroke-width: 1.8;
+}
+
+.guia-paso {
+  stroke: var(--c-acento);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 4;
+  opacity: 0.7;
+}
+
+.pendiente-k1, .pendiente-k2, .pendiente-k3, .pendiente-k4 {
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.pendiente-k1 { stroke: #1b6b93; }
+.pendiente-k2 { stroke: #0e7c86; }
+.pendiente-k3 { stroke: #8a5a00; }
+.pendiente-k4 { stroke: #a4201a; }
+
+.punto-k1, .muestra--k1 { fill: #1b6b93; background: #1b6b93; }
+.punto-k2, .muestra--k2 { fill: #0e7c86; background: #0e7c86; }
+.punto-k3, .muestra--k3 { fill: #8a5a00; background: #8a5a00; }
+.punto-k4, .muestra--k4 { fill: #a4201a; background: #a4201a; }
+.muestra--euler { background: #7c8599; }
+
+@media (max-width: 720px) {
+  .diferencia, .cuatro {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .diferencia {
+    justify-items: center;
+    text-align: center;
+    gap: var(--e-4);
+  }
+
+  .diferencia-texto {
+    text-align: left;
+  }
+}

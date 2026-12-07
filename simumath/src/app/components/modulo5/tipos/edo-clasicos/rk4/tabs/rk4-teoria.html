@@ -1,40 +1,538 @@
-<app-teoria-contenido
-  [teoria]="teoria"
-  [formulaTex]="teoria.algoritmo.formulaTex ?? ''"
-  [terceraTexto]="teoria.precision"
-  terceraTitulo="¿Qué precisión y estabilidad tiene?"
-  terceraIcono="straighten"
-  videoEtiqueta="Video · método explicado"
-  videoTitulo="Ver «Runge-Kutta de orden 4»"
-  videoDescripcion="Las cuatro pendientes, la tabla con k₁…k₄ y la comparación con Euler."
->
-  <section class="teoria-m3__seccion">
-    <h2 class="teoria-m3__titulo">Ejemplo numérico resuelto</h2>
-    <app-bloque-ejemplo-edo
-      [ejemplo]="teoria.ejemploNormal"
-      [estado]="estadoNormal"
-      [columnas]="columnas"
-      [exacta]="exactaNormal"
-      [rango]="rangoNormal"
-      [rangoY]="rangoYNormal"
-      [dibujo]="dibujo.despues"
-      leyenda="y′ = y: la poligonal de RK4 frente a eᵗ"
-      tituloTabla="Tabla de pasos de RK4"
-    />
+<article class="teoria">
+  <!-- 1. Cabecera -->
+  <header class="introduccion">
+    <div>
+      <p class="etiqueta">La idea del método</p>
+      <h2>Runge-Kutta de orden 4 (RK4)</h2>
+      <p>
+        <app-math-texto
+          [texto]="'Para resolver el problema de valor inicial $y′ = f(t, y)$, $y(t_0) = y_0$, el método de Euler avanza siguiendo una sola tangente al inicio del paso. RK4 evalúa cuatro pendientes dentro de $[t_n, t_{n+1}]$ —una al comienzo, dos corregidas en el punto medio y una al final— y las combina con pesos $1$-$2$-$2$-$1$ para seguir la curvatura con precisión de cuarto orden.'"
+        />
+      </p>
+    </div>
+    <div class="formula">
+      <app-math class="formula__tex" [display]="true" [tex]="formulaPrincipalTex" />
+      <span>
+        Promedio ponderado 1-2-2-1 de cuatro pendientes dentro del paso <app-math tex="h" />
+      </span>
+      <small>
+        Orden global 4 · cuatro evaluaciones de <app-math tex="f" /> por paso
+      </small>
+    </div>
+  </header>
+
+  <!-- 2. Banner de diferencia clave frente a Euler -->
+  <aside class="diferencia" aria-label="Diferencia clave frente a Euler">
+    <div class="diferencia-numero" aria-hidden="true">
+      <strong>O(h⁴)</strong>
+      <span>orden 4</span>
+    </div>
+    <div class="diferencia-texto">
+      <p class="etiqueta">Diferencia clave frente a Euler</p>
+      <h3>Cuarto orden de precisión frente a primer orden</h3>
+      <p>
+        <app-math-texto
+          [texto]="'Al dividir el paso $h$ a $\\frac{h}{2}$, el método de Euler (orden $1$) apenas reduce su error global a $\\frac{1}{2}$. RK4 tiene error local $O(h^5)$ y error global $O(h^4)$, de modo que al dividir $h$ a $\\frac{h}{2}$ su error global cae a $\\frac{1}{16} = \\left(\\frac{1}{2}\\right)^4$.'"
+        />
+      </p>
+    </div>
+    <div class="diferencia-badge" aria-label="Pesos 1-2-2-1 tipo Simpson">
+      <strong>1-2-2-1</strong>
+      <span>pesos tipo Simpson</span>
+    </div>
+  </aside>
+
+  <!-- 3. Las cuatro pendientes dentro de un paso -->
+  <section aria-labelledby="pendientes-titulo">
+    <h2 id="pendientes-titulo">Las cuatro pendientes dentro de un paso</h2>
+    <p class="subtitulo">
+      <app-math-texto
+        [texto]="'En cada intervalo $[t_n, t_{n+1}]$ de longitud $h$, RK4 calcula cuatro pendientes encadenadas para muestrear cómo cambia la dirección del campo.'"
+      />
+    </p>
+    <div class="cuatro">
+      @for (card of tarjetasPendientes; track card.modificador) {
+        <article [class]="'tarjeta pendiente-card pendiente-card--' + card.modificador">
+          <h3><app-math [tex]="card.tituloTex" /> · {{ card.subtitulo }}</h3>
+          <div class="ecuacion-bloque">
+            <app-math [display]="true" [tex]="card.formulaTex" />
+          </div>
+          <p>
+            <app-math-texto [texto]="card.explicacion" />
+          </p>
+        </article>
+      }
+    </div>
   </section>
 
-  <section class="teoria-m3__seccion">
-    <h2 class="teoria-m3__titulo">Ejemplo desde una casuística real</h2>
-    <app-bloque-ejemplo-edo
-      [ejemplo]="teoria.ejemploCasuistica"
-      [estado]="estadoCasuistica"
-      [columnas]="columnas"
-      [exacta]="exactaCasuistica"
-      [rango]="rangoCasuistica"
-      [rangoY]="rangoYCasuistica"
-      [dibujo]="dibujo.despues"
-      leyenda="T′ = -2T: el enfriamiento aproximado frente a e^(−2t)"
-      tituloTabla="Tabla de pasos del enfriamiento"
-    />
+  <!-- 4. Laboratorio interactivo SVG -->
+  <section aria-labelledby="demo-titulo">
+    <h2 id="demo-titulo">Pruébalo paso a paso</h2>
+    <p class="subtitulo">
+      <app-math-texto [texto]="presetActual().descripcion" />
+    </p>
+
+    <div class="tarjeta demo">
+      <div class="controles">
+        <div class="segmentos" role="group" aria-label="Problemas de valor inicial de ejemplo">
+          @for (preset of presets; track preset.id) {
+            <button
+              type="button"
+              [attr.aria-pressed]="presetIndex() === $index"
+              (click)="elegirPreset($index)"
+            >
+              {{ preset.etiqueta }}
+            </button>
+          }
+        </div>
+
+        <div class="acciones">
+          <label for="rk4-paso-h">Paso <app-math tex="h" /></label>
+          <select id="rk4-paso-h" [value]="h()" (change)="cambiarH($event)">
+            @for (opcion of presetActual().pasosDisponibles; track opcion) {
+              <option [value]="opcion" [selected]="opcion === h()">{{ fmtEdo(opcion, 2) }}</option>
+            }
+          </select>
+
+          <label class="comparar-toggle">
+            <input
+              type="checkbox"
+              [checked]="compararEuler()"
+              (change)="toggleCompararEuler($event)"
+            />
+            Comparar con Euler
+          </label>
+        </div>
+      </div>
+
+      <div class="acciones">
+        <button
+          type="button"
+          class="secundario"
+          (click)="anterior()"
+          [disabled]="paso() === 0"
+        >
+          Paso anterior
+        </button>
+        <button type="button" (click)="siguiente()" [disabled]="terminado()">
+          Siguiente paso
+        </button>
+        <button
+          type="button"
+          class="secundario"
+          (click)="verTodo()"
+          [disabled]="terminado()"
+        >
+          Ver todo
+        </button>
+        <button
+          type="button"
+          class="secundario"
+          (click)="reiniciar()"
+          [disabled]="paso() === 0"
+        >
+          Reiniciar
+        </button>
+      </div>
+
+      <svg
+        class="grafica"
+        viewBox="0 0 600 300"
+        role="img"
+        aria-labelledby="grafica-rk4-titulo grafica-rk4-desc"
+      >
+        <title id="grafica-rk4-titulo">
+          Simulación SVG de Runge-Kutta de orden 4 para {{ presetActual().etiqueta }}
+        </title>
+        <desc id="grafica-rk4-desc">
+          Campo de direcciones, solución exacta, poligonal de RK4, comparación opcional con Euler y las cuatro pendientes coloreadas k₁ a k₄ en sus posiciones reales dentro del paso.
+        </desc>
+
+        <defs>
+          <clipPath id="rk4-clip">
+            <rect x="54" y="20" width="518" height="236" />
+          </clipPath>
+        </defs>
+
+        <!-- Rejilla y marcas -->
+        @for (mt of escala().marcasT; track mt) {
+          <line
+            class="rejilla"
+            [attr.x1]="escala().pt(mt)"
+            [attr.x2]="escala().pt(mt)"
+            y1="20"
+            y2="256"
+          />
+          <text [attr.x]="escala().pt(mt)" y="274" text-anchor="middle">
+            {{ fmtEdo(mt, 2) }}
+          </text>
+        }
+        @for (my of escala().marcasY; track my) {
+          <line
+            class="rejilla"
+            x1="54"
+            x2="572"
+            [attr.y1]="escala().py(my)"
+            [attr.y2]="escala().py(my)"
+          />
+          <text x="46" [attr.y]="escala().py(my) + 4" text-anchor="end">
+            {{ fmtEdo(my, 2) }}
+          </text>
+        }
+
+        <!-- Ejes -->
+        <line class="eje" x1="54" x2="54" y1="20" y2="256" />
+        <line class="eje" x1="54" x2="572" y1="256" y2="256" />
+        @if (escala().ymin < 0 && escala().ymax > 0) {
+          <line
+            class="eje"
+            x1="54"
+            x2="572"
+            [attr.y1]="escala().py(0)"
+            [attr.y2]="escala().py(0)"
+          />
+        }
+        <text x="582" y="260">t</text>
+        <text x="54" y="14" text-anchor="middle">y</text>
+
+        <!-- Contenido recortado al área de trazado -->
+        <g clip-path="url(#rk4-clip)">
+          @for (seg of campoDirecciones(); track $index) {
+            <line
+              class="campo-pendiente"
+              [attr.x1]="seg.x1"
+              [attr.y1]="seg.y1"
+              [attr.x2]="seg.x2"
+              [attr.y2]="seg.y2"
+            />
+          }
+
+          <path class="curva-exacta" [attr.d]="curvaExacta()" />
+
+          @if (compararEuler()) {
+            <path class="poligonal-euler-comp" [attr.d]="poligonalEuler()" />
+            @for (punto of puntosEulerVisibles(); track $index) {
+              <circle
+                class="nodo-euler-comp"
+                [attr.cx]="escala().pt(punto.t)"
+                [attr.cy]="escala().py(punto.y)"
+                r="4"
+              />
+            }
+          }
+
+          <path class="poligonal-metodo" [attr.d]="poligonalRk4()" />
+          @for (punto of puntosRk4Visibles(); track $index) {
+            <circle
+              [class]="$last ? 'nodo-activo' : 'nodo'"
+              [attr.cx]="escala().pt(punto.t)"
+              [attr.cy]="escala().py(punto.y)"
+              [attr.r]="$last ? 5.5 : 4.2"
+            />
+          }
+
+          @if (detallePasoActivo(); as det) {
+            <line
+              class="guia-paso"
+              [attr.x1]="escala().pt(det.tMedio)"
+              [attr.x2]="escala().pt(det.tMedio)"
+              y1="20"
+              y2="256"
+            />
+            <line
+              class="guia-paso"
+              [attr.x1]="escala().pt(det.tCurr)"
+              [attr.x2]="escala().pt(det.tCurr)"
+              y1="20"
+              y2="256"
+            />
+
+            <line
+              class="pendiente-k1"
+              [attr.x1]="det.seg1.x1"
+              [attr.y1]="det.seg1.y1"
+              [attr.x2]="det.seg1.x2"
+              [attr.y2]="det.seg1.y2"
+            />
+            <line
+              class="pendiente-k2"
+              [attr.x1]="det.seg2.x1"
+              [attr.y1]="det.seg2.y1"
+              [attr.x2]="det.seg2.x2"
+              [attr.y2]="det.seg2.y2"
+            />
+            <line
+              class="pendiente-k3"
+              [attr.x1]="det.seg3.x1"
+              [attr.y1]="det.seg3.y1"
+              [attr.x2]="det.seg3.x2"
+              [attr.y2]="det.seg3.y2"
+            />
+            <line
+              class="pendiente-k4"
+              [attr.x1]="det.seg4.x1"
+              [attr.y1]="det.seg4.y1"
+              [attr.x2]="det.seg4.x2"
+              [attr.y2]="det.seg4.y2"
+            />
+
+            <circle
+              class="punto-k1"
+              [attr.cx]="escala().pt(det.p1.t)"
+              [attr.cy]="escala().py(det.p1.y)"
+              r="4.5"
+            />
+            <circle
+              class="punto-k2"
+              [attr.cx]="escala().pt(det.p2.t)"
+              [attr.cy]="escala().py(det.p2.y)"
+              r="4.5"
+            />
+            <circle
+              class="punto-k3"
+              [attr.cx]="escala().pt(det.p3.t)"
+              [attr.cy]="escala().py(det.p3.y)"
+              r="4.5"
+            />
+            <circle
+              class="punto-k4"
+              [attr.cx]="escala().pt(det.p4.t)"
+              [attr.cy]="escala().py(det.p4.y)"
+              r="4.5"
+            />
+          }
+        </g>
+      </svg>
+
+      <div class="leyenda-svg" aria-label="Leyenda de la gráfica">
+        <span class="leyenda-item">
+          <span class="muestra muestra--exacta" aria-hidden="true"></span> Curva exacta
+        </span>
+        <span class="leyenda-item">
+          <span class="muestra muestra--metodo" aria-hidden="true"></span> RK4
+        </span>
+        @if (compararEuler()) {
+          <span class="leyenda-item">
+            <span class="muestra muestra--euler" aria-hidden="true"></span> Euler (mismo <app-math tex="h" />)
+          </span>
+        }
+        <span class="leyenda-item">
+          <span class="muestra muestra--k1" aria-hidden="true"></span> <app-math tex="k_1" /> inicio
+        </span>
+        <span class="leyenda-item">
+          <span class="muestra muestra--k2" aria-hidden="true"></span> <app-math tex="k_2" /> medio 1
+        </span>
+        <span class="leyenda-item">
+          <span class="muestra muestra--k3" aria-hidden="true"></span> <app-math tex="k_3" /> medio 2
+        </span>
+        <span class="leyenda-item">
+          <span class="muestra muestra--k4" aria-hidden="true"></span> <app-math tex="k_4" /> final
+        </span>
+      </div>
+
+      <div class="operacion-actual">
+        @if (detallePasoActivo(); as det) {
+          <div class="operacion-actual__etapa">
+            <span>Pendientes y combinación del paso {{ paso() }} de {{ totalPasos() }}</span>
+            <span class="insignia">
+              <app-math [tex]="det.intervaloTex" />
+            </span>
+          </div>
+          <div class="operacion-actual__formula">
+            <app-math [display]="true" [tex]="det.pendientesTex" />
+            <app-math [display]="true" [tex]="det.combinacionTex" />
+          </div>
+        } @else {
+          <div class="operacion-actual__etapa">
+            <span>Punto inicial · listo para evaluar el primer paso</span>
+            <span class="insignia"><app-math tex="n = 0" /></span>
+          </div>
+          <div class="operacion-actual__formula">
+            <app-math [display]="true" [tex]="formulaInicialTex()" />
+          </div>
+        }
+      </div>
+
+      <dl class="indicadores">
+        <div>
+          <dt>Paso <app-math tex="n" /></dt>
+          <dd>{{ paso() }} de {{ totalPasos() }}</dd>
+        </div>
+        <div>
+          <dt>Aproximación <app-math tex="y_n" /></dt>
+          <dd>{{ fmtEdo(filaActualRk4()?.y, 5) }}</dd>
+        </div>
+        <div>
+          <dt>Error RK4</dt>
+          <dd>{{ fmtEdo(filaActualRk4()?.error, 6) }}</dd>
+        </div>
+        <div>
+          <dt>Error Euler (mismo <app-math tex="h" />)</dt>
+          <dd>{{ fmtEdo(filaActualEuler()?.error, 6) }}</dd>
+        </div>
+      </dl>
+
+      <p class="mensaje" [class.completado]="terminado()" role="status">
+        {{ mensajeEstado() }}
+      </p>
+
+      <p class="ayuda-tabla">
+        Tabla acumulada de pasos. En pantallas pequeñas, deslizá la tabla horizontalmente.
+      </p>
+      <div
+        class="tabla-scroll"
+        tabindex="0"
+        role="region"
+        aria-label="Tabla de pasos de Runge-Kutta de orden 4"
+      >
+        <table>
+          <caption>Valores calculados de <app-math tex="k_1, k_2, k_3, k_4" />, solución exacta y error</caption>
+          <thead>
+            <tr>
+              <th scope="col"><app-math tex="n" /></th>
+              <th scope="col"><app-math tex="t_n" /></th>
+              <th scope="col"><app-math tex="y_n" /></th>
+              <th scope="col"><app-math tex="k_1" /></th>
+              <th scope="col"><app-math tex="k_2" /></th>
+              <th scope="col"><app-math tex="k_3" /></th>
+              <th scope="col"><app-math tex="k_4" /></th>
+              <th scope="col">Exacta</th>
+              <th scope="col">Error</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (fila of filasVisibles(); track fila.n) {
+              <tr [class.ultima]="$last">
+                <th scope="row">{{ fila.n }}</th>
+                <td>{{ fmtEdo(fila.t, 4) }}</td>
+                <td>{{ fmtEdo(fila.y, 5) }}</td>
+                <td>{{ fmtEdo(fila.k1, 5) }}</td>
+                <td>{{ fmtEdo(fila.k2, 5) }}</td>
+                <td>{{ fmtEdo(fila.k3, 5) }}</td>
+                <td>{{ fmtEdo(fila.k4, 5) }}</td>
+                <td>{{ fmtEdo(fila.exacta, 5) }}</td>
+                <td>{{ fmtEdo(fila.error, 6) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
   </section>
-</app-teoria-contenido>
+
+  <!-- 5. Fundamento -->
+  <section aria-labelledby="fundamento-titulo">
+    <h2 id="fundamento-titulo">Fundamento: conexión con la cuadratura de Simpson</h2>
+    <div class="fundamento">
+      <h3>De la integral exacta al promedio ponderado 1-2-2-1</h3>
+      <p>
+        <app-math-texto
+          [texto]="'Al integrar ambos miembros de $y′ = f(t, y)$ en el subintervalo $[t_n, t_{n+1}]$ se obtiene la identidad integral exacta:'"
+        />
+      </p>
+      <div class="ecuacion-bloque">
+        <app-math [display]="true" [tex]="formulaIntegralTex" />
+      </div>
+      <p>
+        <app-math-texto
+          [texto]="'Cuando $f$ depende solo de $t$, la regla de Simpson $\\frac{1}{3}$ aproxima esa integral con pesos $1$-$4$-$1$ usando los extremos y el punto medio $t_n + \\frac{h}{2}$:'"
+        />
+      </p>
+      <div class="ecuacion-bloque">
+        <app-math [display]="true" [tex]="formulaSimpsonTex" />
+      </div>
+      <p>
+        <app-math-texto
+          [texto]="'Como en una EDO $f$ también depende de la incógnita $y(t)$, RK4 reparte el peso central $4$ en dos evaluaciones sucesivas ($2k_2 + 2k_3$) en $t_n + \\frac{h}{2}$ y mantiene $\\frac{h}{6}$ como factor común. Si $f$ es polinómica de grado a lo sumo $3$, la solución es polinómica de grado a lo sumo $4$ y RK4 la reproduce sin error; en general logra un error local $O(h^5)$.'"
+        />
+      </p>
+    </div>
+  </section>
+
+  <!-- 6. Pasos del algoritmo -->
+  <section aria-labelledby="pasos-titulo">
+    <h2 id="pasos-titulo">El algoritmo paso a paso</h2>
+    <p class="subtitulo">
+      <app-math-texto
+        [texto]="'Seis operaciones elementales que se repiten en cada subintervalo de tamaño $h$.'"
+      />
+    </p>
+    <ol class="pasos">
+      @for (item of pasosAlgoritmo; track $index) {
+        <li [class]="'paso-' + item.tipo">
+          <span class="numero" aria-hidden="true">{{ $index + 1 }}</span>
+          <div>
+            <h3><app-math-texto [texto]="item.titulo" /></h3>
+            <p><app-math-texto [texto]="item.detalle" /></p>
+          </div>
+        </li>
+      }
+    </ol>
+  </section>
+
+  <!-- 7. Precisión, costo y estabilidad -->
+  <section aria-labelledby="criterios-titulo">
+    <h2 id="criterios-titulo">Precisión, costo y estabilidad</h2>
+    <p class="subtitulo">
+      <app-math-texto
+        [texto]="'Qué garantías ofrece RK4, cuántas evaluaciones cuesta por paso y cuándo conviene ajustar $h$.'"
+      />
+    </p>
+
+    @for (criterio of criteriosDetalle; track $index) {
+      <details [class.criterio-principal]="$index === 0" [open]="$index === 0">
+        <summary>
+          <app-math-texto [texto]="criterio.titulo" />
+          <span [class]="'chip chip-' + criterio.chipTipo">{{ criterio.chip }}</span>
+        </summary>
+        <p><app-math-texto [texto]="criterio.explicacion" /></p>
+      </details>
+    }
+
+    <div class="fundamento convergencia">
+      <h3>Convergencia y región de estabilidad</h3>
+      <p>
+        <app-math-texto
+          [texto]="'Para ecuaciones suficientemente suaves, RK4 converge con orden global $O(h^4)$ siempre que el paso respete la región de estabilidad $|h\\lambda| \\lesssim 2.78$ en el problema lineal de prueba $y′ = \\lambda y$ (más amplia que $|h\\lambda| \\le 2$ en Euler).'"
+        />
+      </p>
+      <p>
+        <app-math-texto
+          [texto]="'Si $f$ presenta discontinuidades dentro del intervalo o la solución exacta explota hacia una singularidad, el orden $O(h^4)$ se pierde y se requiere reducir $h$ o cambiar de estrategia.'"
+        />
+      </p>
+    </div>
+  </section>
+
+  <!-- 8. Ventajas, limitaciones y recomendaciones -->
+  <section aria-labelledby="balance-titulo">
+    <h2 id="balance-titulo">Ventajas y limitaciones</h2>
+    <div class="balance">
+      <div class="tarjeta ventajas">
+        <h3>✓ Ventajas</h3>
+        <ul>
+          @for (ventaja of teoria.algoritmo.ventajas; track $index) {
+            <li><app-math-texto [texto]="ventaja" /></li>
+          }
+        </ul>
+      </div>
+      <div class="tarjeta limitaciones">
+        <h3>! Limitaciones</h3>
+        <ul>
+          @for (limitacion of teoria.algoritmo.limitaciones; track $index) {
+            <li><app-math-texto [texto]="limitacion" /></li>
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="tarjeta consejos" aria-labelledby="consejos-titulo">
+    <h2 id="consejos-titulo">Recomendaciones</h2>
+    <ol>
+      @for (recomendacion of teoria.algoritmo.recomendaciones; track $index) {
+        <li><app-math-texto [texto]="recomendacion" /></li>
+      }
+    </ol>
+  </section>
+</article>

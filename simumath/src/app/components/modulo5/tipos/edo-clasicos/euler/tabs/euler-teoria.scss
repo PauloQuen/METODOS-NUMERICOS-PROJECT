@@ -1,0 +1,75 @@
+@use '../../../../shared/estilos/teoria-modulo5';
+
+.muestra--campo {
+  background: #94a3b8;
+}
+
+.muestra--error {
+  background: var(--c-error-texto);
+}
+
+.paso-triangulo {
+  fill: var(--c-primario-suave);
+  fill-opacity: 0.55;
+  stroke: var(--c-primario);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 3;
+}
+
+.paso-tangente {
+  stroke: var(--c-primario);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.linea-error {
+  stroke: var(--c-error-texto);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.nodo-exacto {
+  fill: var(--c-error-texto);
+}
+
+.grafica-error {
+  padding: var(--e-4);
+  border: 1px solid var(--c-borde-suave);
+  border-radius: var(--r-md);
+  background: var(--c-fondo);
+  display: grid;
+  gap: var(--e-2);
+}
+
+.grafica-error h3 {
+  font-size: var(--t-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--c-acento-oscuro);
+}
+
+.grafica-error svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.grafica-error text {
+  fill: var(--c-texto-suave);
+  font-size: 11px;
+  font-family: var(--c-fuente);
+}
+
+.barra-error {
+  fill: var(--c-primario);
+  rx: 3;
+}
+
+.barra-error--activa {
+  fill: var(--c-error-texto);
+}
+
+.grafica-error .cap {
+  font-size: var(--t-xs);
+  color: var(--c-texto-suave);
+}
