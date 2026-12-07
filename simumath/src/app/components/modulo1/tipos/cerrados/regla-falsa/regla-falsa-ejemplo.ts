@@ -2,7 +2,6 @@ import { Component, computed, input, signal } from '@angular/core';
 import type { Ejemplo } from '../../../../../shared/models/metodo.model';
 import { escalaGrafico, VIEW_GRAFICO } from '../../../../../shared/domain/escala-grafico';
 import { reglaFalsa } from './regla-falsa.algoritmo';
-import { PASOS_REGLA_FALSA } from './regla-falsa-pasos';
 
 @Component({
   selector: 'app-regla-falsa-ejemplo',
@@ -16,7 +15,6 @@ export class ReglaFalsaEjemplo {
   readonly rango = input.required<{ min: number; max: number }>();
   readonly paso = signal(0);
   readonly tolerancia = computed(() => this.ejemplo().calculo.tol ?? 0.00001);
-  readonly pasos = PASOS_REGLA_FALSA;
   readonly vista = VIEW_GRAFICO;
   readonly escala = computed(() => escalaGrafico(this.funcion(), this.rango()));
   readonly resultado = computed(() => {

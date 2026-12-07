@@ -114,12 +114,5 @@
       }
     </div>
   </section>
-  <section><h2>Los pasos del algoritmo</h2>
-    <p class="subtitulo">Del paso 2 al 7 se repite hasta cumplir el criterio de parada o alcanzar el máximo.</p>
-    <ol class="pasos">@for (item of pasos; track $index) {
-      <li><span class="numero" aria-hidden="true">{{ $index + 1 }}</span><div><h3>{{ item[0] }}</h3><p>{{ item[1] }}</p></div></li>
-    }</ol>
-    <aside class="fundamento aplicado"><h3>Aplicado a este ejemplo</h3><p>{{ ejemplo().algoritmo }}</p></aside>
-  </section>
   <section class="tarjeta"><h2>Conclusión y respuesta</h2><p>{{ ejemplo().conclusion }}</p></section>
 </article>

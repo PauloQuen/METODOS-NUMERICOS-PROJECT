@@ -1,7 +1,6 @@
 import { Component, computed, input, signal } from '@angular/core';
 import type { Ejemplo } from '../../../../../shared/models/metodo.model';
 import { newtonRaphson } from './newton-raphson.algoritmo';
-import { PASOS_NEWTON } from './newton-raphson-pasos';
 import { DemoIteracion, type ResumenIteracion } from '../shared/demo-iteracion';
 import { DemoEjes } from '../shared/demo-ejes';
 import { graficaDemo } from '../shared/demo-grafica';
@@ -18,7 +17,6 @@ export class NewtonRaphsonEjemplo {
   readonly ejemplo = input.required<Ejemplo>();
   readonly funcion = input.required<(x: number) => number>();
   readonly paso = signal(0);
-  readonly pasos = PASOS_NEWTON;
   readonly semilla = computed(() => this.ejemplo().calculo.x0 ?? 1);
   readonly tolerancia = computed(() => this.ejemplo().calculo.tol ?? 0.00001);
   readonly clipId = computed(() => `${this.ejemplo().id}-tangentes-clip`);

@@ -3,9 +3,6 @@ import type { Ejemplo } from '../../../../../shared/models/metodo.model';
 import { UiCard } from '../../../../../shared/ui/ui-card/ui-card';
 import type { BiseccionEstado } from './biseccion.service';
 import { BiseccionGraficoSvg } from './biseccion-grafico-svg';
-import {
-  PASOS_ALGORITMO_BISECCION,
-} from './biseccion-explicacion';
 
 interface FilaVista {
   [clave: string]: string | number;
@@ -39,7 +36,6 @@ export class BiseccionEjemplo {
   readonly rango = input.required<{ min: number; max: number }>();
   readonly indice = input(0);
 
-  readonly pasosAlgoritmo = PASOS_ALGORITMO_BISECCION;
 
   /** Número de iteraciones reveladas, igual que en Teoría. */
   readonly paso = signal(0);

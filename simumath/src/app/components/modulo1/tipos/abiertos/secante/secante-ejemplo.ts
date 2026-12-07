@@ -1,7 +1,6 @@
 import { Component, computed, input, signal } from '@angular/core';
 import type { Ejemplo } from '../../../../../shared/models/metodo.model';
 import { ejecutarSecante } from './secante.algoritmo';
-import { PASOS_SECANTE } from './secante-pasos';
 import { DemoIteracion, type ResumenIteracion } from '../shared/demo-iteracion';
 import { DemoEjes } from '../shared/demo-ejes';
 import { graficaDemo } from '../shared/demo-grafica';
@@ -29,7 +28,6 @@ export class SecanteEjemplo {
   readonly ejemplo = input.required<Ejemplo>();
   readonly funcion = input.required<(x: number) => number>();
   readonly paso = signal(0);
-  readonly pasos = PASOS_SECANTE;
   readonly semilla0 = computed(() => this.ejemplo().calculo.x0 ?? 0);
   readonly semilla1 = computed(() => this.ejemplo().calculo.x1 ?? 1);
   readonly tolerancia = computed(() => this.ejemplo().calculo.tol ?? 0.00001);

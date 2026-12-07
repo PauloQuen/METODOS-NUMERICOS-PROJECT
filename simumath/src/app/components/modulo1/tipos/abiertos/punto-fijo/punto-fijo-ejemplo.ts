@@ -1,7 +1,6 @@
 import { Component, computed, input, signal } from '@angular/core';
 import type { EjemploPuntoFijo } from './punto-fijo.contenido';
 import { ejecutarPuntoFijo } from './punto-fijo.algoritmo';
-import { PASOS_PUNTO_FIJO } from './punto-fijo-pasos';
 import { DemoIteracion, type ResumenIteracion } from '../shared/demo-iteracion';
 import { marcas } from '../shared/demo-grafica';
 
@@ -16,7 +15,6 @@ export class PuntoFijoEjemplo {
   readonly ejemplo = input.required<EjemploPuntoFijo>();
   readonly g = input.required<(x: number) => number>();
   readonly paso = signal(0);
-  readonly pasos = PASOS_PUNTO_FIJO;
   readonly semilla = computed(() => this.ejemplo().calculo.x0 ?? 1);
   readonly tolerancia = computed(() => this.ejemplo().calculo.tol ?? 0.00001);
   readonly clipId = computed(() => `${this.ejemplo().id}-clip`);

@@ -104,15 +104,5 @@
       }
     </div>
   </section>
-  <section>
-    <h2>Los pasos del algoritmo</h2>
-    <p class="subtitulo">Avanza la pareja de puntos y repite hasta cumplir el criterio o alcanzar el máximo de iteraciones.</p>
-    <ol class="pasos">@for (item of pasos; track $index) {
-      <li [class]="'paso-' + item[0]"><span class="numero" aria-hidden="true">{{ $index + 1 }}</span>
-        <div><h3>{{ item[1] }}</h3><p>{{ item[2] }}</p></div>
-      </li>
-    }</ol>
-    <aside class="tarjeta aplicado"><h3>Aplicado a este ejemplo</h3><p>{{ ejemplo().algoritmo }}</p></aside>
-  </section>
   <section class="tarjeta"><h2>Conclusión y respuesta</h2><p>{{ ejemplo().conclusion }}</p></section>
 </article>
