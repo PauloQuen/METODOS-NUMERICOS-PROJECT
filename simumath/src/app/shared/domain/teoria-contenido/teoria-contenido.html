@@ -1,24 +1,67 @@
 <div class="teoria-m3">
-  <!-- 1. Concepto -->
-  <section class="teoria-m3__seccion">
-    <h2 class="teoria-m3__titulo">¿Qué es y para qué sirve?</h2>
-    <p class="teoria-m3__parrafo"><app-math-texto [texto]="teoria().concepto" /></p>
-
-    @if (teoria().videoUrl; as videoUrl) {
-      <a class="recurso" [href]="videoUrl" target="_blank" rel="noopener noreferrer">
-        <span class="recurso__tope">
-          <span class="material-symbols-outlined recurso__tipo-icono" aria-hidden="true">
-            play_circle
-          </span>
-          {{ videoEtiqueta() }}
-        </span>
-        <span class="recurso__titulo">{{ videoTitulo() }}</span>
-        @if (videoDescripcion()) {
-          <span class="recurso__descripcion">{{ videoDescripcion() }}</span>
+  @if (mostrarIntro()) {
+    <header class="teoria-m3__intro">
+      <div class="teoria-m3__intro-texto">
+        @if (introEtiqueta()) {
+          <p class="teoria-m3__intro-etiqueta">{{ introEtiqueta() }}</p>
         }
-      </a>
-    }
-  </section>
+        @if (introTitulo()) {
+          <h2 class="teoria-m3__intro-titulo">{{ introTitulo() }}</h2>
+        }
+        <p class="teoria-m3__intro-bajada">
+          <app-math-texto [texto]="teoria().concepto" />
+        </p>
+
+        @if (teoria().videoUrl; as videoUrl) {
+          <a class="recurso" [href]="videoUrl" target="_blank" rel="noopener noreferrer">
+            <span class="recurso__tope">
+              <span class="material-symbols-outlined recurso__tipo-icono" aria-hidden="true">
+                play_circle
+              </span>
+              {{ videoEtiqueta() }}
+            </span>
+            <span class="recurso__titulo">{{ videoTitulo() }}</span>
+            @if (videoDescripcion()) {
+              <span class="recurso__descripcion">{{ videoDescripcion() }}</span>
+            }
+          </a>
+        }
+      </div>
+
+      <div class="teoria-m3__intro-formula">
+        <strong>{{ introFormula() }}</strong>
+        @if (introFormulaDetalle()) {
+          <span>{{ introFormulaDetalle() }}</span>
+        }
+        @if (introFormulaNota()) {
+          <small>{{ introFormulaNota() }}</small>
+        }
+      </div>
+    </header>
+  }
+
+  @if (!mostrarIntro()) {
+    <!-- 1. Concepto -->
+    <section class="teoria-m3__seccion">
+      <h2 class="teoria-m3__titulo">¿Qué es y para qué sirve?</h2>
+      <p class="teoria-m3__parrafo"><app-math-texto [texto]="teoria().concepto" /></p>
+
+      @if (teoria().videoUrl; as videoUrl) {
+        <a class="recurso" [href]="videoUrl" target="_blank" rel="noopener noreferrer">
+          <span class="recurso__tope">
+            <span class="material-symbols-outlined recurso__tipo-icono" aria-hidden="true">
+              play_circle
+            </span>
+            {{ videoEtiqueta() }}
+          </span>
+          <span class="recurso__titulo">{{ videoTitulo() }}</span>
+          @if (videoDescripcion()) {
+            <span class="recurso__descripcion">{{ videoDescripcion() }}</span>
+          }
+        </a>
+      }
+    </section>
+  }
 
   <!-- 2. Las tres ideas -->
   <section class="teoria-m3__seccion">

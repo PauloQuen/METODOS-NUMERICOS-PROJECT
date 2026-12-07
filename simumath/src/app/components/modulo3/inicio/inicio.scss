@@ -254,12 +254,14 @@
 
 .inicio__link-formula {
   align-self: flex-start;
+  max-width: 100%;
   padding: 0.15rem var(--space-xs);
   background: var(--surface-container-high);
   border-radius: var(--radius-sm);
   font-family: var(--font-code, "JetBrains Mono", monospace);
   font-size: var(--text-code, 0.85rem);
   color: var(--c-acento-oscuro);
+  overflow-wrap: anywhere;
 }
 
 .inicio__link-criterio {

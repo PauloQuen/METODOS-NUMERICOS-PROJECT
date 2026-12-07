@@ -34,6 +34,17 @@ import type { RecursoTeoria, TeoriaPlantillaVista } from '../../models/metodo.mo
 export class TeoriaContenido {
   readonly teoria = input.required<TeoriaPlantillaVista>();
 
+  /**
+   * Presentación de introducción del Módulo 1 (etiqueta, título, idea y
+   * fórmula destacada). Es opt-in para no alterar M0, M1, M2, M4 ni M5.
+   */
+  readonly mostrarIntro = input(false);
+  readonly introEtiqueta = input('La idea del método');
+  readonly introTitulo = input('');
+  readonly introFormula = input('');
+  readonly introFormulaDetalle = input('');
+  readonly introFormulaNota = input('');
+
   /** Texto de la tercera idea (orden, error, precisión, etc.). */
   readonly terceraTexto = input.required<string>();
   readonly terceraTitulo = input('¿Qué precisión se puede esperar?');
