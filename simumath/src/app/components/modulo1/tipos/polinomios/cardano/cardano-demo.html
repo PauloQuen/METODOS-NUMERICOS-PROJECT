@@ -1,0 +1,47 @@
+<div class="tarjeta demo">
+  <div class="controles">
+    <span class="insignia">Cardano · desarrollo algebraico</span>
+    <div class="acciones">
+      <button type="button" (click)="siguiente()" [disabled]="terminado()">Siguiente paso</button>
+      <button type="button" class="secundario" (click)="paso.set(0)">Reiniciar</button>
+    </div>
+  </div>
+  <svg class="grafica" viewBox="0 0 600 300" role="img" [attr.aria-label]="'Raíces de ' + ejemplo().ecuacion">
+    <title>{{ ejemplo().ecuacion }}</title>
+    <line x1="48" x2="550" [attr.y1]="escala().py(0)" [attr.y2]="escala().py(0)" stroke="var(--c-borde)" />
+    @if (escala().xmin <= 0 && escala().xmax >= 0) {
+      <line [attr.x1]="escala().px(0)" [attr.x2]="escala().px(0)" y1="20" y2="250" stroke="var(--c-borde)" />
+      <text [attr.x]="escala().px(0) + 8" y="14">y</text>
+    }
+    @for (x of escala().marcasX; track x) {
+      <text [attr.x]="escala().px(x)" y="277" text-anchor="middle">{{ formato(x) }}</text>
+    }
+    @for (y of escala().marcasY; track y) {
+      <text x="40" [attr.y]="escala().py(y) + 4" text-anchor="end">{{ formato(y) }}</text>
+    }
+    <path class="curva" [attr.d]="escala().curva" />
+    <text x="570" [attr.y]="escala().py(0) + 4">x</text>
+    @for (raiz of raices(); track $index) {
+      <circle [attr.cx]="escala().px(raiz)" [attr.cy]="escala().py(0)" r="5" fill="var(--c-ok-texto)" />
+      <text [attr.x]="escala().px(raiz)" [attr.y]="escala().py(0) + 22" text-anchor="middle">{{ formato(raiz) }}</text>
+    }
+  </svg>
+  <dl class="indicadores">
+    <div><dt>Paso algebraico</dt><dd>{{ paso() }}</dd></div>
+    <div><dt>Etapa</dt><dd>{{ actual()?.['etapa'] ?? 'Antes de empezar' }}</dd></div>
+    <div><dt>Raíces reveladas</dt><dd>{{ raices().length }}</dd></div>
+    <div><dt>Iteraciones</dt><dd>0 · método directo</dd></div>
+  </dl>
+  <p class="mensaje" role="status">{{ actual()?.['detalle'] ?? resultado().mensaje ?? 'Pulsa «Siguiente paso» para comenzar el desarrollo.' }}</p>
+  @if (filas().length) {
+    <div class="tabla-scroll" role="region" tabindex="0" aria-label="Historial del desarrollo de Cardano">
+      <table><caption>Desarrollo algebraico de Cardano</caption>
+        <thead><tr><th>Paso</th><th>Etapa</th><th>Detalle</th><th>Raíz real</th></tr></thead>
+        <tbody>@for (fila of filas(); track $index; let ultima = $last) {
+          <tr [class.ultima]="ultima"><th scope="row">{{ fila['paso'] }}</th><td>{{ fila['etapa'] }}</td>
+            <td style="white-space: normal; min-width: 15rem">{{ fila['detalle'] }}</td><td>{{ fila['valor'] === '—' ? '—' : formato(+fila['valor']) }}</td></tr>
+        }</tbody>
+      </table>
+    </div>
+  }
+</div>

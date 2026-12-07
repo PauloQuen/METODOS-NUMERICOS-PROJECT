@@ -1,48 +1,23 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { TEORIA_CARDANO } from '../cardano.contenido';
-import { COLUMNAS_CARDANO } from '../cardano.config';
-import { CardanoService } from '../cardano.service';
-import { BloqueEjemplo } from '../../../../../../shared/domain/bloque-ejemplo/bloque-ejemplo';
-import { TeoriaContenido } from '../../../../../../shared/domain/teoria-contenido/teoria-contenido';
-import { dibujarCardano } from '../cardano.grafico';
-
+import { CardanoDemo } from '../cardano-demo';
 @Component({
   selector: 'app-cardano-teoria',
   standalone: true,
-  imports: [BloqueEjemplo, TeoriaContenido],
+  imports: [CardanoDemo],
   templateUrl: './cardano-teoria.html',
-  styleUrl: './cardano-teoria.scss',
+  styleUrls: ['../../../abiertos/newton-raphson/tabs/newton-raphson-teoria.scss'],
 })
 export class CardanoTeoria {
   readonly teoria = TEORIA_CARDANO;
-  readonly columnas = COLUMNAS_CARDANO;
-  readonly dibujar = dibujarCardano;
-
-  private readonly servicio = inject(CardanoService);
-
-  readonly ejemploNumerico = signal(this.servicio.calcularEjemplo(TEORIA_CARDANO.ejemploNormal));
-
-  readonly ejemploCasuistica = signal(
-    this.servicio.calcularEjemplo(TEORIA_CARDANO.ejemploCasuistica),
-  );
-
-  protected readonly funcionNumerico = this.servicio.funcionDeEjemplo(TEORIA_CARDANO.ejemploNormal);
-
-  protected readonly funcionCasuistica = this.servicio.funcionDeEjemplo(
-    TEORIA_CARDANO.ejemploCasuistica,
-  );
-
-  protected readonly rangoNumerico = computed(() =>
-    this.servicio.rangoPara(this.ejemploNumerico().raices),
-  );
-
-  protected readonly rangoCasuistica = computed(() =>
-    this.servicio.rangoPara(this.ejemploCasuistica().raices),
-  );
-
-  protected readonly abierta = signal<'fundamento' | 'falla' | 'orden' | null>(null);
-
-  protected alternar(que: 'fundamento' | 'falla' | 'orden'): void {
-    this.abierta.update((actual) => (actual === que ? null : que));
-  }
+  readonly caso = signal(0);
+  readonly casos = [
+    { nombre: 'Δ > 0 · una raíz real', funcion: 'x^3 - x - 2', ecuacion: 'x³ − x − 2 = 0' },
+    { nombre: 'Δ = 0 · raíces múltiples', funcion: 'x^3 - 3*x + 2', ecuacion: 'x³ − 3x + 2 = 0' },
+    { nombre: 'Δ < 0 · tres raíces reales', funcion: 'x^3 - 3*x + 1', ecuacion: 'x³ − 3x + 1 = 0' },
+  ];
+  readonly demostracion = computed(() => ({
+    ...TEORIA_CARDANO.ejemploNormal, ecuacion: this.casos[this.caso()].ecuacion,
+    calculo: { funcion: this.casos[this.caso()].funcion },
+  }));
 }

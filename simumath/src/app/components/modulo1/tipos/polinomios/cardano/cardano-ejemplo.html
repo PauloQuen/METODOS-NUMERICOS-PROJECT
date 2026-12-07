@@ -1,0 +1,21 @@
+<article class="teoria">
+  <header><p class="etiqueta">Ejemplo resuelto · Cardano</p><h2>{{ ejemplo().titulo }}</h2></header>
+  @if (ejemplo().tipo === 'casuistica') {
+    <section><h3>Enunciado</h3><p>{{ ejemplo().enunciado }}</p></section>
+    @if (ejemplo().extraccion; as datos) {
+      <section><h3>Extracción de datos</h3><p>{{ datos.busqueda }}</p>
+        <ul>@for (dato of datos.datos; track $index) { <li>{{ dato.simbolo }}: {{ dato.valor }} · {{ dato.queEs }}</li> }</ul>
+        <p>{{ datos.formulacion }}</p>
+      </section>
+    }
+  }
+  <div class="contexto">
+    <section class="tarjeta"><h3>Planteamiento</h3><p>{{ ejemplo().ecuacion }}</p>
+      <ul>@for (p of ejemplo().parametros; track $index) { <li>{{ p.etiqueta }}: {{ p.valor }}</li> }</ul>
+    </section>
+    <section class="tarjeta"><h3>Interpretación</h3><p>{{ ejemplo().interpretacion }}</p></section>
+  </div>
+  <section><h2>Explora el desarrollo</h2><app-cardano-demo [ejemplo]="ejemplo()" /></section>
+  <section class="algoritmo-ejemplo"><h2>Los pasos del algoritmo</h2><p>{{ ejemplo().algoritmo }}</p></section>
+  <section class="tarjeta"><h2>Conclusión y respuesta</h2><p>{{ ejemplo().conclusion }}</p></section>
+</article>

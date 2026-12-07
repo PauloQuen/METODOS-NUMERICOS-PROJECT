@@ -1,41 +1,35 @@
-<app-teoria-contenido
-  [teoria]="teoria"
-  [terceraTexto]="teoria.ordenConvergencia"
-  terceraTitulo="Cómo se obtiene el resultado"
-  terceraIcono="functions"
-  tituloMetodo="El algoritmo"
-  tituloCriterios="Criterios"
-  tituloRecomendaciones="Recomendaciones"
->
-  <section class="teoria-m3__seccion">
-    <h2 class="teoria-m3__titulo">Ejemplo numérico resuelto</h2>
-    <app-bloque-ejemplo
-      [ejemplo]="teoria.ejemploNormal"
-      [columnas]="columnas"
-      [filas]="ejemploNumerico().filas"
-      [filaFinal]="undefined"
-      [funcion]="funcionNumerico"
-      [rango]="rangoNumerico()"
-      [dibujarMetodo]="dibujar"
-      tituloPasos="Pasos (resolución paso a paso)"
-      etiquetaPaso="Paso"
-      tituloCriterio="Discriminante y casos"
-    />
+<article class="teoria">
+  <header class="introduccion">
+    <div><p class="etiqueta">La idea del método</p><h2>Fórmula de Cardano</h2><p>{{ teoria.concepto }}</p></div>
+    <div class="formula"><strong>t = ∛(−q/2 + √Δ) + ∛(−q/2 − √Δ)</strong><span>Para Δ ≥ 0, usando raíces cúbicas reales</span><small>Una resolución algebraica, sin iteraciones.</small></div>
+  </header>
+  <section class="tarjeta"><h2>¿Por qué funciona?</h2><p>{{ teoria.fundamento }}</p></section>
+  <section>
+    <h2>Explora los tres casos</h2>
+    <p class="subtitulo">El signo de Δ decide el desarrollo. Los botones revelan etapas algebraicas, no iteraciones.</p>
+    <div class="acciones" style="margin-bottom: 1rem">
+      @for (op of casos; track $index) {
+        <button type="button" [class.secundario]="caso() !== $index" [attr.aria-pressed]="caso() === $index" (click)="caso.set($index)">{{ op.nombre }}</button>
+      }
+    </div>
+    @for (op of [caso()]; track op) { <app-cardano-demo [ejemplo]="demostracion()" /> }
   </section>
-
-  <section class="teoria-m3__seccion">
-    <h2 class="teoria-m3__titulo">Ejemplo desde una casuística real</h2>
-    <app-bloque-ejemplo
-      [ejemplo]="teoria.ejemploCasuistica"
-      [columnas]="columnas"
-      [filas]="ejemploCasuistica().filas"
-      [filaFinal]="undefined"
-      [funcion]="funcionCasuistica"
-      [rango]="rangoCasuistica()"
-      [dibujarMetodo]="dibujar"
-      tituloPasos="Pasos (resolución paso a paso)"
-      etiquetaPaso="Paso"
-      tituloCriterio="Discriminante y casos"
-    />
+  <section><h2>Los pasos del algoritmo</h2>
+    <ol class="pasos">@for (paso of teoria.algoritmo.pasos; track $index) {
+      <li [class.paso-error]="$index === 0" [class.paso-ok]="$index === 3" [class.paso-neutro]="$last"><span class="numero">{{ $index + 1 }}</span><p>{{ paso }}</p></li>
+    }</ol>
   </section>
-</app-teoria-contenido>
+  <section><h2>Discriminante y condiciones de aplicación</h2>
+    @for (criterio of teoria.algoritmo.criterios; track $index) {
+      <details [open]="$index === 0" [class.criterio-principal]="$index === 1">
+        <summary>{{ criterio.nombre }} <span class="chip" [class.chip-error]="$index === 0" [class.chip-ok]="$index === 1" [class.chip-primario]="$index === 2">{{ $index === 0 ? 'Requisito' : $index === 1 ? 'Tres casos' : 'Precisión numérica' }}</span></summary>
+        <p>{{ criterio.explicacion }}</p>
+      </details>
+    }
+  </section>
+  <section><h2>Ventajas y limitaciones</h2><div class="balance">
+    <div class="tarjeta ventajas"><h3>Ventajas</h3><ul>@for (texto of teoria.algoritmo.ventajas; track $index) { <li>{{ texto }}</li> }</ul></div>
+    <div class="tarjeta limitaciones"><h3>Limitaciones</h3><ul>@for (texto of teoria.algoritmo.limitaciones; track $index) { <li>{{ texto }}</li> }</ul></div>
+  </div></section>
+  <section class="tarjeta consejos"><h2>Recomendaciones</h2><ul>@for (texto of teoria.algoritmo.recomendaciones; track $index) { <li>{{ texto }}</li> }</ul></section>
+</article>
