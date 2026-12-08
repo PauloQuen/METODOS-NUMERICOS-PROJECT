@@ -53,6 +53,7 @@
     @if (e.filas.length > 0) {
       <ui-card padding="lg">
         <h3 class="seccion__titulo">Iteraciones</h3>
+        <p class="ayuda-tabla">{{ leyendaValores }}</p>
         <app-iteration-table
           [columns]="columnas"
           [rows]="e.filas"

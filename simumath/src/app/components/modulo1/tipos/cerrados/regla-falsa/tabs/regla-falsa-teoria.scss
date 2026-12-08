@@ -1,7 +1,8 @@
 @use '../../../../shared/derivacion-triangulos';
+@use '../../shared/marca-intervalo';
 
 :host { display: block; min-width: 0; }
-.teoria { display: grid; gap: var(--e-7); color: var(--c-texto); line-height: var(--t-linea-libre); }
+.teoria { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-7); color: var(--c-texto); line-height: var(--t-linea-libre); }
 h2, h3, p { margin: 0; }
 h2 { font-size: clamp(1.3rem, 3vw, 1.75rem); line-height: var(--t-linea-titulo); margin-bottom: var(--e-3); }
 h3 { font-size: var(--t-base); line-height: 1.5; }
@@ -52,6 +53,9 @@ dd { margin: var(--e-1) 0 0; font-weight: 700; font-variant-numeric: tabular-num
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: var(--t-xs); }
 caption { padding: var(--e-3); text-align: left; color: var(--c-texto-suave); }
 th, td { text-align: right; padding: var(--e-2) var(--e-3); white-space: nowrap; border-bottom: 1px solid var(--c-borde-suave); }
+.tabla-regla-falsa th, .tabla-regla-falsa td { padding-inline: clamp(0.3rem, 1vw, 0.8rem); }
+.tabla-regla-falsa tr > :first-child { width: 6%; }
+.tabla-regla-falsa .signo-conservado { padding-inline: 0.25em; }
 thead, tbody th { background: var(--c-fondo); }tbody th { position: sticky; left: 0; }.ultima { background: var(--c-acento-suave); }
 .triangulo-grande { fill: var(--c-error-fondo); stroke: var(--c-error-texto); stroke-width: 2.5; }
 .triangulo-pequeno { fill: var(--c-ok-fondo); stroke: var(--c-ok-texto); stroke-width: 3; }.punto-grande { fill: var(--c-error-texto); }.punto-pequeno { fill: var(--c-ok-texto); }.punto-c { fill: var(--c-primario); }

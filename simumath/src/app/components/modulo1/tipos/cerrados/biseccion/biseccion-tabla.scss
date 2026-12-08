@@ -1,20 +1,7 @@
+@use '../shared/marca-intervalo';
+
 .tabla-biseccion {
   th, td { padding-inline: clamp(0.3rem, 1vw, 0.8rem); }
   tr > :first-child { width: 7%; }
   .columna-signo { width: 9%; text-align: center; }
-}
-
-.signo-conservado {
-  display: inline-block;
-  min-width: 1.5em;
-  border: 1px solid currentColor;
-  border-radius: var(--r-sm);
-  background: var(--c-error-fondo);
-  color: var(--c-error-texto);
-  font-weight: 700;
-}
-
-.signo-conservado.signo-positivo {
-  background: var(--c-ok-fondo);
-  color: var(--c-ok-texto);
 }

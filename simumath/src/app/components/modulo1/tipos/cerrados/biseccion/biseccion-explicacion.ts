@@ -1,4 +1,5 @@
 import type { FilaBiseccion } from './biseccion.algoritmo';
+import { extremoConCambio } from '../shared/extremo-con-cambio';
 
 /**
  * Textos explicativos que comparten la teoría y los ejemplos de Bisección.
@@ -89,7 +90,6 @@ export function signosDeFila({ fa, fb, fc }: FilaBiseccion) {
   const signoFa = signo(fa);
   const signoFb = signo(fb);
   const signoFc = signo(fc);
-  const opuesto = signoFc === '+' ? '−' : signoFc === '−' ? '+' : '';
-  const extremoConservado = signoFa === opuesto ? 'a' : signoFb === opuesto ? 'b' : '';
+  const extremoConservado = extremoConCambio(fa, fb, fc);
   return { signoFa, signoFb, signoFc, extremoConservado };
 }

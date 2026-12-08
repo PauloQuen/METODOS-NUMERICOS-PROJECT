@@ -1,6 +1,7 @@
 import { Component, computed, signal } from '@angular/core';
 import { reglaFalsa } from '../regla-falsa.algoritmo';
 import { FORMULA_REGLA_FALSA, PASOS_REGLA_FALSA } from '../regla-falsa-pasos';
+import { formatoDecimalTabla, LEYENDA_VALORES_REGLA_FALSA } from '../regla-falsa-tabla';
 
 @Component({
   selector: 'app-regla-falsa-teoria',
@@ -9,6 +10,8 @@ import { FORMULA_REGLA_FALSA, PASOS_REGLA_FALSA } from '../regla-falsa-pasos';
   styleUrls: ['./regla-falsa-teoria.scss', '../../shared/pasos-criterios.scss'],
 })
 export class ReglaFalsaTeoria {
+  readonly leyendaValores = LEYENDA_VALORES_REGLA_FALSA;
+  readonly formatoDecimalTabla = formatoDecimalTabla;
   readonly formulaTex = FORMULA_REGLA_FALSA;
   readonly proporcionTex = String.raw`$\dfrac{b-c}{b-a}=\dfrac{f(b)}{f(b)-f(a)}$`;
   readonly tolerancia = signal(0.001);
@@ -92,7 +95,7 @@ export class ReglaFalsaTeoria {
       if (fila.fc === 0) return `f(c) = 0: raíz encontrada en c = ${this.formato(fila.c)}.`;
       return `Criterio cumplido: raíz aproximada ≈ ${this.formato(fila.c)}; cambio absoluto ${this.formato(fila.delta)}.`;
     }
-    const mitad = this.funcion(fila.a) * fila.fc < 0 ? '[a, c]' : '[c, b]';
+    const mitad = fila.extremoConservado === 'a' ? '[a, c]' : '[c, b]';
     return `Paso ${fila.n}: f(c) = ${this.formato(fila.fc)}. Conservamos ${mitad} en la siguiente iteración.${fila.delta === undefined ? ' Aún no hay una aproximación anterior para comparar.' : ''}`;
   });
   readonly pasos = PASOS_REGLA_FALSA;

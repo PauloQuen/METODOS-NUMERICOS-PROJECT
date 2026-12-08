@@ -7,6 +7,7 @@ import {
   esRaizExacta,
   razonDeParada,
 } from '../../../../../shared/domain/numerico/criterio';
+import { extremoConCambio } from '../shared/extremo-con-cambio';
 
 /**
  * ALGORITMO DE REGLA FALSA (regula falsi) — método cerrado por interpolación.
@@ -57,10 +58,15 @@ export interface FilaReglaFalsa {
   a: number;
   /** Extremo derecho del intervalo en esta iteración. */
   b: number;
+  /** Valores de la función en los extremos evaluados. */
+  fa: number;
+  fb: number;
   /** El corte de la cuerda con el eje x, que es la aproximación nueva. */
   c: number;
   /** f(c). */
   fc: number;
+  /** Extremo que se conserva junto con c por el cambio de signo. */
+  extremoConservado: 'a' | 'b' | '';
   /** |cₙ − cₙ₋₁|: cuánto se desplazó el corte respecto de la iteración anterior. */
   delta: number | undefined;
 }
@@ -172,7 +178,8 @@ export function reglaFalsa(entrada: EntradaReglaFalsa): ResultadoReglaFalsa {
     const delta =
       filas.length >= 1 ? Math.abs(c - filas[filas.length - 1].c) : undefined;
 
-    filas.push({ n, a, b, c, fc, delta });
+    const extremoConservado = extremoConCambio(fa, fb, fc);
+    filas.push({ n, a, b, fa, fb, c, fc, delta, extremoConservado });
 
     // Se decide si ya terminó, mirando el criterio (por defecto |Δc|) y
     // el residuo.
@@ -197,7 +204,7 @@ export function reglaFalsa(entrada: EntradaReglaFalsa): ResultadoReglaFalsa {
     // descarta la derecha; si no, está en [c, b]. A diferencia de la
     // bisección, acá hay que actualizar el VALOR de fa o fb, no solo el
     // extremo: la cuerda de la próxima iteración se apoya en ellos.
-    if (fa * fc < 0) {
+    if (extremoConservado === 'a') {
       b = c;
       fb = fc;
     } else {

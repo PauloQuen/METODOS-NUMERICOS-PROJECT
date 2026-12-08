@@ -2,6 +2,7 @@ import { Component, computed, input, signal } from '@angular/core';
 import type { Ejemplo } from '../../../../../shared/models/metodo.model';
 import { escalaGrafico, VIEW_GRAFICO } from '../../../../../shared/domain/escala-grafico';
 import { reglaFalsa } from './regla-falsa.algoritmo';
+import { formatoDecimalTabla, LEYENDA_VALORES_REGLA_FALSA } from './regla-falsa-tabla';
 
 @Component({
   selector: 'app-regla-falsa-ejemplo',
@@ -10,6 +11,8 @@ import { reglaFalsa } from './regla-falsa.algoritmo';
   styleUrls: ['./tabs/regla-falsa-teoria.scss', './regla-falsa-ejemplo.scss', '../shared/pasos-criterios.scss'],
 })
 export class ReglaFalsaEjemplo {
+  readonly leyendaValores = LEYENDA_VALORES_REGLA_FALSA;
+  readonly formatoDecimalTabla = formatoDecimalTabla;
   readonly ejemplo = input.required<Ejemplo>();
   readonly funcion = input.required<(x: number) => number>();
   readonly rango = input.required<{ min: number; max: number }>();
@@ -43,7 +46,7 @@ export class ReglaFalsaEjemplo {
       if (fila.fc === 0) return `f(c) = 0: raíz encontrada en c = ${this.formato(fila.c)}.`;
       return `Criterio cumplido: raíz aproximada ≈ ${this.formato(fila.c)}; cambio absoluto ${this.formato(fila.delta)}.`;
     }
-    const mitad = this.funcion()(fila.a) * fila.fc < 0 ? '[a, c]' : '[c, b]';
+    const mitad = fila.extremoConservado === 'a' ? '[a, c]' : '[c, b]';
     return `Paso ${fila.n}: f(c) = ${this.formato(fila.fc)}. Conservamos ${mitad} en la siguiente iteración.${fila.delta === undefined ? ' Aún no hay una aproximación anterior para comparar.' : ''}`;
   });
   readonly errores = computed(() => this.filas().flatMap(fila =>

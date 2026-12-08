@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ReglaFalsaService } from '../regla-falsa.service';
 import { CAMPOS_CALCULADORA, COLUMNAS_REGLA_FALSA, DATOS_POR_DEFECTO } from '../regla-falsa.config';
+import { LEYENDA_VALORES_REGLA_FALSA } from '../regla-falsa-tabla';
 import { dibujarReglaFalsa } from '../regla-falsa.grafico';
 import { CalculadoraShell } from '../../../../../../shared/domain/calculadora-shell/calculadora-shell';
 import { IterationTable } from '../../../../../../shared/domain/iteration-table/iteration-table';
@@ -20,6 +21,7 @@ export class ReglaFalsaCalculadora {
 
   readonly campos = CAMPOS_CALCULADORA;
   readonly columnas = COLUMNAS_REGLA_FALSA;
+  readonly leyendaValores = LEYENDA_VALORES_REGLA_FALSA;
   readonly dibujar = dibujarReglaFalsa;
 
   protected readonly estado = this.servicio.resultado;
