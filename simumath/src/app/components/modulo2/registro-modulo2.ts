@@ -52,7 +52,7 @@ export const FAMILIAS_MODULO2: readonly FamiliaModulo2[] = [
       'cambian la solución, y después despejan por sustitución hacia atrás. ' +
       'El número de operaciones es fijo y se conoce de antemano: no hay ' +
       'criterio de parada porque no hay iteración. Son los que se usan en la ' +
-      'práctica, y su límite es el costo: O(n³) para la eliminación.',
+      'práctica, y su límite es el costo: $O(n^3)$ para la eliminación.',
   },
   {
     key: 'iterativos',
@@ -61,10 +61,11 @@ export const FAMILIAS_MODULO2: readonly FamiliaModulo2[] = [
       'Repiten un paso: van armando una aproximación de la solución.',
     descripcion:
       'Calculan nuevas aproximaciones a partir de un vector inicial. Cada barrida ' +
-      'cuesta O(n²) para una matriz densa y puede aprovechar los elementos no nulos ' +
-      'de una matriz dispersa. La dominancia diagonal estricta por filas garantiza ' +
-      'la convergencia de Jacobi y Gauss-Seidel. Se necesita comprobar el cambio, ' +
-      'el residuo y el límite de iteraciones; un buen condicionamiento por sí solo no garantiza convergencia.',
+      'cuesta $O(n^2)$ para una matriz densa y puede aprovechar los elementos no nulos ' +
+      'de una matriz dispersa. La dominancia diagonal estricta por filas ' +
+      '($|a_{ii}| > \\sum_{j \\neq i} |a_{ij}|$) garantiza la convergencia de Jacobi y ' +
+      'Gauss-Seidel. Se necesita comprobar el cambio, el residuo y el límite de ' +
+      'iteraciones; un buen condicionamiento por sí solo no garantiza convergencia.',
   },
 ] as const;
 
@@ -91,6 +92,8 @@ export interface MetodoModulo2 {
 
   /** La recurrencia o la operación central, para mostrarla al lado del nombre. */
   formula: string;
+  /** Expresión TeX de la fórmula para renderizar con KaTeX (sin `/`). */
+  formulaTex: string;
   /** La idea en una frase, sin jerga. */
   idea: string;
   /** Qué tiene que mirar el alumno para elegir este método y no otro. */
@@ -122,6 +125,7 @@ export const REGISTRO_MODULO2: readonly MetodoModulo2[] = [
     familia: 'directos',
     estado: 'implementado',
     formula: 'mᵢₖ = aᵢₖ / aₖₖ   ·   Rᵢ ← Rᵢ − mᵢₖ · Rₖ',
+    formulaTex: String.raw`m_{ik} = \frac{a_{ik}}{a_{kk}}, \quad R_i \leftarrow R_i - m_{ik}\,R_k`,
     idea:
       'Triangulariza el sistema con operaciones que no cambian la solución, y después despeja por sustitución hacia atrás.',
     cuandoUsarlo:
@@ -135,10 +139,11 @@ export const REGISTRO_MODULO2: readonly MetodoModulo2[] = [
     familia: 'directos',
     estado: 'implementado',
     formula: 'A = L · U   ·   L·y = b   →   U·x = y',
+    formulaTex: String.raw`A = L \cdot U \;\; (A = L \cdot L^{\top}), \quad L\mathbf{y} = \mathbf{b} \to U\mathbf{x} = \mathbf{y}`,
     idea:
-      'La eliminación gaussiana, pero guardada: la triangularización se hace una sola vez y cada sistema nuevo se resuelve con dos sustituciones.',
+      'La eliminación gaussiana, pero guardada: la triangularización se hace una sola vez (en variantes Doolittle, Crout o Cholesky) y cada sistema nuevo se resuelve con dos sustituciones.',
     cuandoUsarlo:
-      'Cuando el mismo sistema (o la misma matriz A) se va a resolver muchas veces con distintos lados derechos. Es la base de los resolutores reales.',
+      'Cuando el mismo sistema (o la misma matriz A) se va a resolver muchas veces con distintos lados derechos. Incluye Doolittle, Crout y, para matrices simétricas definidas positivas, Cholesky.',
     iterativo: false,
   },
   {
@@ -148,6 +153,7 @@ export const REGISTRO_MODULO2: readonly MetodoModulo2[] = [
     familia: 'iterativos',
     estado: 'implementado',
     formula: 'xᵢ⁽ᵏ⁺¹⁾ = (bᵢ − Σⱼ≠ᵢ aᵢⱼ xⱼ⁽ᵏ⁾) / aᵢᵢ',
+    formulaTex: String.raw`x_i^{(k+1)} = \frac{b_i - \sum_{j \neq i} a_{ij}\,x_j^{(k)}}{a_{ii}}`,
     idea:
       'Despeja cada incógnita usando el valor VIEJO de las demás, todas a la vez.',
     cuandoUsarlo:
@@ -161,6 +167,7 @@ export const REGISTRO_MODULO2: readonly MetodoModulo2[] = [
     familia: 'iterativos',
     estado: 'implementado',
     formula: 'xᵢ⁽ᵏ⁺¹⁾ = (bᵢ − Σⱼ<ᵢ aᵢⱼ xⱼ⁽ᵏ⁺¹⁾ − Σⱼ>ᵢ aᵢⱼ xⱼ⁽ᵏ⁾) / aᵢᵢ',
+    formulaTex: String.raw`x_i^{(k+1)} = \frac{b_i - \sum_{j < i} a_{ij}\,x_j^{(k+1)} - \sum_{j > i} a_{ij}\,x_j^{(k)}}{a_{ii}}`,
     idea:
       'Igual que Jacobi, pero usa el valor NUEVO de las incógnitas que ya resolvió.',
     cuandoUsarlo:

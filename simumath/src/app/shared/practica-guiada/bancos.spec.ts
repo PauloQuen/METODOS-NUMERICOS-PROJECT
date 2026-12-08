@@ -13,8 +13,8 @@ describe('Bancos de los módulos 1 y 2',()=>{
   it('ofrece 24 ejercicios por cada uno de los ocho métodos con preguntas válidas y soluciones finitas',()=>{
     const bancos:ConGuia<EjercicioBase>[][]=[...CATALOGO_MODULO1.map(g=>g.banco),...sistemas.map(g=>g.banco)];
     for(const banco of bancos){
-      expect(banco.length).toBe(24);
-      expect(new Set(banco.map(e=>e.id)).size).toBe(24);
+      expect(banco.length).toBeGreaterThanOrEqual(24);
+      expect(new Set(banco.map(e=>e.id)).size).toBe(banco.length);
       expect(banco.filter(e=>e.tipo==='casuistica').length).toBeGreaterThanOrEqual(6);
       for(const e of banco){
         expect(e.guia.length).toBeGreaterThanOrEqual(4);
@@ -38,7 +38,8 @@ describe('Bancos de los módulos 1 y 2',()=>{
       if(!e.resolucion){expect(e.id).toBe('gauss-ex-3');expect(e.conclusion).toBe('Infinitas soluciones.');continue;}
       const x=e.resolucion.valorCorrecto as number[];
       A.forEach((fila,i)=>expect(fila.reduce((s,a,j)=>s+a*x[j],0)).withContext(e.id).toBeCloseTo(b[i],7));
-      const motor=grupo.metodo==='gauss'?ejecutarGauss(e.calculo):ejecutarLu(e.calculo);
+      const variante=grupo.metodo==='lu'?(e.varianteLu??'doolittle'):undefined;
+      const motor=grupo.metodo==='gauss'?ejecutarGauss(e.calculo):ejecutarLu(e.calculo,variante);
       x.forEach((v,i)=>expect(v).toBeCloseTo(motor.solucion![i],8));
       for(let i=0;i<x.length;i++){
         const paso=e.guia.find(p=>p.titulo===`Sustitución atrás · x${i+1}`)!;
@@ -73,5 +74,11 @@ describe('Bancos de los módulos 1 y 2',()=>{
     const segunda = recarga.tanda('modulo1:biseccion', banco)();
     expect(segunda.map(e => e.id)).not.toEqual(primera.map(e => e.id));
     expect(recarga.paso(primera[0].id)).toBe(0);
+  });
+  it('el banco de LU incluye ejercicios para Doolittle, Crout y Cholesky',()=>{
+    const bancoLu=sistemas.find(g=>g.metodo==='lu')!.banco;
+    for(const variante of ['doolittle','crout','cholesky'] as const){
+      expect(bancoLu.filter(e=>(e.varianteLu??'doolittle')===variante).length).toBeGreaterThanOrEqual(8);
+    }
   });
 });

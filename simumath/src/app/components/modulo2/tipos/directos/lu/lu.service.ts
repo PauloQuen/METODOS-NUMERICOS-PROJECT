@@ -157,7 +157,7 @@ export class LuService {
    */
   calcularEjemplo(ejemplo: EjemploSistema): LuEstado {
     const { A, b } = ejemplo.calculo;
-    const resultado = ejecutarLu({ A, b });
+    const resultado = ejecutarLu({ A, b }, ejemplo.varianteLu ?? 'doolittle');
 
     return {
       sistema: { A, b },

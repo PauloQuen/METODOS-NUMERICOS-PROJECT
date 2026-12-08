@@ -83,32 +83,44 @@
         </div>
       </div>
 
-      <div class="escenario-matricial">
-        <div class="matriz-panel">
-          <p class="matriz-panel__titulo">Sistema aumentado y vectores de la barrida</p>
-          <app-grupo-matrices [matrices]="matricesPaso()" [compacta]="true" etiqueta="Matriz aumentada y vectores de aproximación" />
+      <div class="contexto-sistema">
+        <div class="contexto-card">
+          <p class="contexto-card__titulo">Sistema algebraico</p>
+          <div class="contexto-card__tex">
+            <app-math [display]="true" [tex]="sistemaEcuacionesTex()" />
+          </div>
         </div>
+        <div class="contexto-card">
+          <p class="contexto-card__titulo">Estado de la aproximación</p>
+          <div class="contexto-card__tex">
+            <app-math [display]="true" [tex]="resumenVectorPaso()" />
+          </div>
+        </div>
+      </div>
 
-        <div class="operacion-actual">
-          <div class="operacion-actual__etapa">
-            <h3>{{ paso() === 0 ? 'Despejes iniciales del sistema' : 'Desglose de la barrida ' + paso() }}</h3>
-            <span class="insignia">{{ esJacobi ? 'Solo vector anterior' : 'Reutiliza valores nuevos' }}</span>
-          </div>
-          <div class="operacion-actual__lista">
-            @for (ecuacion of despejesPaso(); track $index) {
-              <div class="operacion-actual__item">
-                <app-math [display]="true" [tex]="ecuacion" />
-              </div>
-            }
-          </div>
-          <p class="operacion-actual__nota">
-            @if (paso() === 0) {
-              <app-math-texto [texto]="esJacobi ? 'En el paso inicial todas las variables del numerador usan el superíndice $(k)$.' : 'Observa cómo a partir de la segunda fila ya intervienen componentes con superíndice $(k+1)$.'" />
-            } @else {
-              <app-math-texto [texto]="esJacobi ? 'Todas las sustituciones del numerador provienen de $\\mathbf{x}^{(' + (paso() - 1) + ')}$.' : 'En cada fila $i$, los términos con $j < i$ ya usan el valor recién obtenido de $\\mathbf{x}^{(' + paso() + ')}$.'" />
-            }
-          </p>
+      <div class="operacion-actual">
+        <div class="operacion-actual__etapa">
+          <h3>{{ paso() === 0 ? 'Despejes iniciales del sistema' : 'Desglose de la barrida ' + paso() }}</h3>
+          <span class="insignia">{{ esJacobi ? 'Solo vector anterior' : 'Reutiliza valores nuevos' }}</span>
         </div>
+        <div class="operacion-actual__lista">
+          @for (fila of desgloseBarrida(); track fila.indice) {
+            <div class="operacion-actual__item">
+              <div class="operacion-actual__cabecera">
+                <span>Ecuación {{ fila.indice }}</span>
+                <span class="operacion-actual__origen">{{ fila.origenTexto }}</span>
+              </div>
+              <app-math [display]="true" [tex]="fila.formulaTex" />
+            </div>
+          }
+        </div>
+        <p class="operacion-actual__nota">
+          @if (paso() === 0) {
+            <app-math-texto [texto]="esJacobi ? 'Lectura simultánea: en el paso inicial todas las variables del numerador usan el superíndice $(k)$.' : 'Actualización sucesiva en línea: a partir de la segunda ecuación ya intervienen componentes con superíndice $(k+1)$.'" />
+          } @else {
+            <app-math-texto [texto]="esJacobi ? 'Lectura simultánea: todas las sustituciones del numerador provienen de $\\mathbf{x}^{(' + (paso() - 1) + ')}$.' : 'Actualización sucesiva en línea: en cada fila $i$, los términos con $j < i$ usan el valor recién obtenido de $\\mathbf{x}^{(' + paso() + ')}$.'" />
+          }
+        </p>
       </div>
 
       <div class="grafica-panel">
@@ -267,4 +279,6 @@
       }
     </ol>
   </section>
+
+  <app-recursos-teoria [recursos]="recursos" />
 </article>

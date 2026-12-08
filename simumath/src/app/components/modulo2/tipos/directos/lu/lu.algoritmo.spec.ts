@@ -207,4 +207,35 @@ describe('ejecutarLu', () => {
     expect(formatearSolucion([2, 1])).toBe('(2, 1)');
     expect(formatearSolucion(undefined)).toBe('—');
   });
+
+  it('soporta variante Crout con U unitaria en la diagonal y detecta pivote nulo', () => {
+    const r = ejecutarLu({ A: [[4, 1], [2, 2]], b: [10, 8] }, 'crout');
+    expect(r.exito).toBeTrue();
+    expect(r.U![0][0]).toBeCloseTo(1, 10);
+    expect(r.U![1][1]).toBeCloseTo(1, 10);
+    expect(r.L![0][0]).toBeCloseTo(4, 10);
+    expect(r.L![1][1]).toBeCloseTo(1.5, 10);
+    expect(r.solucion![0]).toBeCloseTo(2, 10);
+    expect(r.solucion![1]).toBeCloseTo(2, 10);
+    expect(r.residuo!).toBeLessThan(1e-12);
+
+    const fallo = ejecutarLu({ A: [[0, 1], [2, 3]], b: [1, 5] }, 'crout');
+    expect(fallo.exito).toBeFalse();
+  });
+
+  it('soporta variante Cholesky (A = L·Lᵀ) y rechaza matrices no definidas positivas', () => {
+    const r = ejecutarLu({ A: [[4, 2, -4], [2, 10, 1], [-4, 1, 9]], b: [12, 21, -11] }, 'cholesky');
+    expect(r.exito).toBeTrue();
+    expect(r.L![0][0]).toBeCloseTo(2, 10);
+    expect(r.L![1][1]).toBeCloseTo(3, 10);
+    expect(r.L![2][2]).toBeCloseTo(2, 10);
+    expect(r.solucion![0]).toBeCloseTo(1, 9);
+    expect(r.solucion![1]).toBeCloseTo(2, 9);
+    expect(r.solucion![2]).toBeCloseTo(-1, 9);
+    expect(r.residuo!).toBeLessThan(1e-10);
+
+    const noSdp = ejecutarLu({ A: [[4, 6], [6, 5]], b: [10, 11] }, 'cholesky');
+    expect(noSdp.exito).toBeFalse();
+    expect(noSdp.mensaje ?? '').toMatch(/definida positiva|simétrica/i);
+  });
 });

@@ -46,4 +46,19 @@ describe('registro del Módulo 2', () => {
     );
     expect(rutaDeMetodoModulo2(metodoModulo2('gaussSeidel'))).toBe('/modulo2/tipos/iterativos/gauss-seidel/teoria');
   });
+
+  it('asigna formulaTex válida (no vacía, sin / y con llaves balanceadas) a todos los métodos', () => {
+    for (const m of REGISTRO_MODULO2) {
+      expect(m.formulaTex.trim().length).toBeGreaterThan(0);
+      expect(m.formulaTex).not.toContain('/');
+
+      let balance = 0;
+      for (const ch of m.formulaTex) {
+        if (ch === '{') balance++;
+        else if (ch === '}') balance--;
+        expect(balance).toBeGreaterThanOrEqual(0);
+      }
+      expect(balance).toBe(0);
+    }
+  });
 });

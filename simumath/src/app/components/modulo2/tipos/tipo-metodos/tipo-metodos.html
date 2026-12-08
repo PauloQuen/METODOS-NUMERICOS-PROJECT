@@ -1,45 +1,105 @@
-<div class="tipo-metodos">
-  <header class="tipo-metodos__encabezado">
-    <p class="tipo-metodos__etiqueta">Familia de métodos</p>
-    <h1 class="tipo-metodos__titulo">{{ familia().nombre }}</h1>
-    <p class="tipo-metodos__principio">{{ familia().principio }}</p>
-    <p class="tipo-metodos__descripcion">{{ familia().descripcion }}</p>
+<div class="tipo">
+  <header class="tipo__cabecera">
+    <app-breadcrumb [tramos]="miga()" />
 
-    <nav class="tipo-metodos__salto" aria-label="Cambiar de familia">
-      <a class="tipo-metodos__enlace" [routerLink]="rutaInicio">Inicio del módulo</a>
-      <span class="tipo-metodos__separador" aria-hidden="true">·</span>
-      <a class="tipo-metodos__enlace" [routerLink]="rutaOtraFamilia()">
-        Ver {{ otraFamilia().nombre.toLowerCase() }}
-      </a>
-    </nav>
+    <div class="tipo__acciones">
+      <app-btn
+        variant="secondary"
+        label="Volver a elegir tipo"
+        icon="arrow_back"
+        routerLink="/modulo2/inicio"
+      />
+      <app-btn
+        variant="secondary"
+        [label]="'Ver ' + otraFamilia().nombre.toLowerCase()"
+        icon="swap_horiz"
+        [routerLink]="rutaOtraFamilia()"
+      />
+    </div>
+
+    <div class="tipo__fila">
+      <app-badge [text]="'Módulo 2 · ' + familia().nombre" variant="navy" />
+      <span class="tipo__situacion">
+        {{ disponibles() }} de {{ metodos().length }} métodos disponibles
+      </span>
+    </div>
+
+    <h1 class="tipo__nombre">{{ familia().nombre }}</h1>
+    <p class="tipo__principio">{{ familia().principio }}</p>
+    <p class="tipo__descripcion">
+      <app-math-texto [texto]="familia().descripcion" />
+    </p>
   </header>
 
-  <ul class="tipo-metodos__lista">
-    @for (item of metodos(); track item.metodo.key) {
-      <li>
+  <section class="tipo__lista" aria-labelledby="tipo-lista-t">
+    <h2 id="tipo-lista-t" class="tipo__lista-titulo">Métodos de esta familia</h2>
+
+    <div class="tipo__grid">
+      @for (item of metodos(); track item.metodo.key) {
         @if (item.metodo.estado === 'implementado') {
-          <a class="ficha" [routerLink]="item.ruta">
-            <h2 class="ficha__nombre">{{ item.metodo.nombre }}</h2>
-            <p class="ficha__idea">{{ item.metodo.idea }}</p>
-            <p class="ficha__cuando">
-              <strong>Cuándo usarlo:</strong> {{ item.metodo.cuandoUsarlo }}
+          <a class="metodo ficha" [routerLink]="item.ruta">
+            <div class="metodo__tope">
+              <span class="metodo__orden">
+                {{ item.metodo.iterativo ? 'Iterativo · Por barridas' : 'Directo · Sin iteración' }}
+              </span>
+            </div>
+
+            <h3 class="metodo__nombre">
+              <span class="material-symbols-outlined metodo__chevron" aria-hidden="true">
+                chevron_right
+              </span>
+              {{ item.metodo.nombre }}
+            </h3>
+
+            <p class="metodo__idea">{{ item.metodo.idea }}</p>
+
+            @if (item.metodo.formulaTex; as tex) {
+              <div class="metodo__formula">
+                <app-math [tex]="tex" [ariaLabel]="item.metodo.formula" />
+              </div>
+            } @else {
+              <code class="metodo__formula">{{ item.metodo.formula }}</code>
+            }
+
+            <p class="metodo__cuando">
+              <strong>Cuándo usarlo:</strong>
+              <app-math-texto [texto]="item.metodo.cuandoUsarlo" />
             </p>
-            <code class="ficha__formula">{{ item.metodo.formula }}</code>
+
+            <span class="metodo__cta">
+              Entrar
+              <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+            </span>
           </a>
         } @else {
-          <div class="ficha ficha--pendiente">
-            <h2 class="ficha__nombre">
-              {{ item.metodo.nombre }}
-              <span class="ficha__estado">En construcción</span>
-            </h2>
-            <p class="ficha__idea">{{ item.metodo.idea }}</p>
-            <p class="ficha__cuando">
-              <strong>Cuándo usarlo:</strong> {{ item.metodo.cuandoUsarlo }}
+          <div class="metodo metodo--planificado ficha ficha--pendiente" role="note">
+            <div class="metodo__tope">
+              <span class="metodo__orden">
+                {{ item.metodo.iterativo ? 'Iterativo · Por barridas' : 'Directo · Sin iteración' }}
+              </span>
+              <app-badge text="Próximamente" variant="outline" />
+            </div>
+
+            <h3 class="metodo__nombre">{{ item.metodo.nombre }}</h3>
+            <p class="metodo__idea">{{ item.metodo.idea }}</p>
+
+            @if (item.metodo.formulaTex; as tex) {
+              <div class="metodo__formula">
+                <app-math [tex]="tex" [ariaLabel]="item.metodo.formula" />
+              </div>
+            } @else {
+              <code class="metodo__formula">{{ item.metodo.formula }}</code>
+            }
+
+            <p class="metodo__cuando">
+              <strong>Cuándo usarlo:</strong>
+              <app-math-texto [texto]="item.metodo.cuandoUsarlo" />
             </p>
-            <code class="ficha__formula">{{ item.metodo.formula }}</code>
+
+            <span class="metodo__sin-cta">Todavía no está disponible</span>
           </div>
         }
-      </li>
-    }
-  </ul>
+      }
+    </div>
+  </section>
 </div>

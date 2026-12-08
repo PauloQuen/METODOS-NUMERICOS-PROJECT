@@ -1,30 +1,223 @@
 <div class="ejemplos">
-  @for (ejemplo of ejemplos; track ejemplo.id; let i = $index) {
-    <app-bloque-ejemplo
-      [formatoMatricial]="true"
-      [ejemplo]="ejemplo"
-      [columnas]="columnas"
-      [filas]="estados()[i].filas"
-      [filaFinal]="estados()[i].filaFinal"
-      [highlightBadge]="'Solución hallada'"
-      [textosPasos]="estados()[i].textosPasos"
-      [rango]="rangos()[i]"
-      tituloPasos="Pasos (descomposición y sustituciones)"
-      etiquetaPaso="Paso"
-      tituloCriterio="Descomposición y sustituciones"
-      (pasoCambiado)="alCambiarPaso(i, $event)"
-    >
-      <app-grafico-sistema
-        slot="grafico"
-        [sistema]="estados()[i].sistema"
-        [solucion]="estados()[i].solucion"
-        [iteraciones]="estados()[i].filas"
-        [pasoActual]="pasoDe(i)"
-        [rango]="rangos()[i]"
-        [sistemasExtra]="extras()[i]"
-        [dibujarSistema]="dibujar"
-        leyenda="Rectas del sistema, sistema triangular y construcción de la solución"
-      />
-    </app-bloque-ejemplo>
+  <header class="ejemplos__encabezado">
+    <h2>Ejemplos resueltos de Factorización LU</h2>
+    <div class="ejemplos__filtros">
+      <p>
+        Explora ejemplos numéricos y aplicados resueltos con las tres variantes
+        del método: Doolittle (<app-math [tex]="'L_{ii} = 1'" />), Crout
+        (<app-math [tex]="'U_{ii} = 1'" />) y Cholesky
+        (<app-math [tex]="'A = L \\cdot L^{\\top}'" />).
+      </p>
+      <div class="segmentos" role="group" aria-label="Filtrar ejemplos por variante LU">
+        @for (opcion of opcionesFiltro; track opcion.id) {
+          <button
+            type="button"
+            [attr.aria-pressed]="filtro() === opcion.id"
+            (click)="elegirFiltro(opcion.id)"
+          >
+            {{ opcion.etiqueta }}
+          </button>
+        }
+      </div>
+    </div>
+  </header>
+
+  @for (ejemplo of ejemplosVisibles(); track ejemplo.id; let i = $index) {
+    @let sim = simulacionDe(ejemplo.id);
+    @let paso = pasoDe(ejemplo.id);
+    @let total = totalPasosDe(ejemplo.id);
+    @let actual = pasoActualDe(ejemplo.id);
+    @let historial = historialDe(ejemplo.id);
+
+    <section class="ejemplos__bloque">
+      <article class="ejemplo-card">
+        <header class="ejemplo-card__cabecera">
+          <p class="etiqueta">
+            Ejemplo {{ i + 1 }} de {{ ejemplosVisibles().length }} · {{ etiquetaVariante(ejemplo) }}
+          </p>
+          <h3 class="ejemplo-card__titulo">{{ ejemplo.titulo }}</h3>
+        </header>
+
+        @if (ejemplo.tipo === 'casuistica' && ejemplo.enunciado) {
+          <section>
+            <h4 class="ejemplo-card__h4">Enunciado</h4>
+            <p><app-math-texto [texto]="ejemplo.enunciado" /></p>
+          </section>
+        }
+
+        @if (ejemplo.tipo === 'casuistica' && ejemplo.extraccion) {
+          <section class="extraccion">
+            <h4 class="ejemplo-card__h4">Extracción de datos</h4>
+            <p>{{ ejemplo.extraccion.busqueda }}</p>
+            <div
+              class="tabla-scroll"
+              tabindex="0"
+              role="region"
+              aria-label="Datos extraídos del enunciado"
+            >
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Símbolo</th>
+                    <th scope="col">Valor</th>
+                    <th scope="col">¿Qué es?</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (d of ejemplo.extraccion.datos; track d.simbolo) {
+                    <tr>
+                      <td>{{ d.simbolo }}</td>
+                      <td>{{ d.valor }}</td>
+                      <td>{{ d.queEs }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <p>{{ ejemplo.extraccion.formulacion }}</p>
+          </section>
+        }
+
+        <section class="contexto">
+          <div>
+            <h4 class="ejemplo-card__h4">Planteamiento</h4>
+            <div class="contexto__sistema">
+              <app-math [display]="true" [tex]="sim.sistemaTex" />
+            </div>
+            <app-parametros-matriciales [parametros]="ejemplo.parametros" />
+          </div>
+          <div>
+            <h4 class="ejemplo-card__h4">Interpretación</h4>
+            <p><app-texto-matricial [texto]="ejemplo.interpretacion" /></p>
+          </div>
+        </section>
+
+        <section class="tarjeta demo">
+          <div class="controles">
+            <h4 class="ejemplo-card__h4">Pruébalo paso a paso</h4>
+            <div class="acciones">
+              <button
+                type="button"
+                class="secundario"
+                (click)="anterior(ejemplo.id)"
+                [disabled]="paso === 0"
+              >
+                Paso anterior
+              </button>
+              <button
+                type="button"
+                (click)="siguiente(ejemplo.id)"
+                [disabled]="paso >= total"
+              >
+                Siguiente paso
+              </button>
+              <button
+                type="button"
+                class="secundario"
+                (click)="reiniciar(ejemplo.id)"
+                [disabled]="paso === 0"
+              >
+                Reiniciar
+              </button>
+            </div>
+          </div>
+
+          <div class="escenario-matricial">
+            <div class="matriz-panel">
+              <span class="matriz-panel__titulo">
+                Estado matricial · {{ actual.etapa }}
+              </span>
+              <app-grupo-matrices
+                [matrices]="actual.matrices"
+                etiqueta="Matrices del paso actual en el ejemplo"
+              />
+            </div>
+
+            <div class="operacion-actual">
+              <div class="operacion-actual__etapa">
+                <span class="matriz-panel__titulo">Operación del paso</span>
+                <span class="insignia">{{ actual.etapa }}</span>
+              </div>
+              <div class="operacion-actual__formula">
+                <app-math [display]="true" [tex]="actual.ecuacionTex" />
+              </div>
+              @if (actual.apoyoTex; as apoyo) {
+                <div class="operacion-actual__lista">
+                  <div class="operacion-actual__item">
+                    <app-math [display]="true" [tex]="apoyo" />
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+
+          <dl class="indicadores">
+            <div>
+              <dt>Paso</dt>
+              <dd>{{ paso }} de {{ total }}</dd>
+            </div>
+            <div>
+              <dt>Etapa</dt>
+              <dd>{{ actual.etapa }}</dd>
+            </div>
+            <div>
+              <dt>Pivote / Variable</dt>
+              <dd><app-math [tex]="actual.pivoteOVariableTex" /></dd>
+            </div>
+            <div>
+              <dt>Residuo</dt>
+              <dd>{{ actual.residuoTexto }}</dd>
+            </div>
+          </dl>
+
+          <p
+            class="mensaje"
+            [class.completado]="actual.completado"
+            [class.fallido]="actual.fallido"
+            role="status"
+          >
+            {{ actual.mensaje }}
+          </p>
+
+          @if (historial.length > 0) {
+            <div
+              class="tabla-scroll"
+              tabindex="0"
+              role="region"
+              aria-label="Historial de pasos del ejemplo"
+            >
+              <table>
+                <caption>Secuencia de descomposición y sustituciones triangulares</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Paso</th>
+                    <th scope="col" class="col-texto">Etapa</th>
+                    <th scope="col" class="col-formula">Operación</th>
+                    <th scope="col" class="col-formula">Resultado</th>
+                    <th scope="col" class="col-texto">Detalle</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (fila of historial; track fila.paso) {
+                    <tr [class.ultima]="$last">
+                      <th scope="row">{{ fila.paso }}</th>
+                      <td class="col-texto">{{ fila.etapa }}</td>
+                      <td class="col-formula"><app-math [tex]="fila.ecuacionTex" /></td>
+                      <td class="col-formula"><app-math [tex]="fila.resultadoTex" /></td>
+                      <td class="col-texto">{{ fila.detalle }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </section>
+
+        <section class="tarjeta conclusion-card">
+          <h4 class="ejemplo-card__h4">Conclusión y respuesta</h4>
+          <app-texto-matricial [texto]="ejemplo.conclusion" />
+        </section>
+      </article>
+    </section>
   }
 </div>

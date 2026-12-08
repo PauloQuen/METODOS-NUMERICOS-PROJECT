@@ -41,7 +41,9 @@ describe('Métodos iterativos integrados en el módulo 2', () => {
       expect(TestBed.inject(Router).url).toBe(ruta(metodo, 'teoria'));
       expect(dom().querySelectorAll('h1').length).toBe(1);
       expect(dom().querySelectorAll('.gauss__pestana').length).toBe(4);
-      expect(dom().querySelectorAll('app-grupo-matrices app-matriz-vista .katex').length).toBeGreaterThanOrEqual(2);
+      expect(dom().querySelector('app-grupo-matrices')).toBeNull();
+      expect(dom().querySelectorAll('.operacion-actual__item app-math .katex').length).toBeGreaterThanOrEqual(2);
+      expect(dom().querySelector('app-recursos-teoria a.recurso')).not.toBeNull();
       expect(dom().querySelectorAll('app-math .katex').length).toBeGreaterThan(5);
       expect(dom().querySelector('app-grafico-iterativo svg')).not.toBeNull();
       expect(dom().querySelector('.formula')?.textContent).not.toContain('/');
@@ -81,7 +83,8 @@ describe('Métodos iterativos integrados en el módulo 2', () => {
       boton(dom(), 'Comparar ambos métodos').click(); harness.detectChanges();
       expect(servicio.comparacion()!.convergio).toBeTrue();
       expect(dom().querySelectorAll('.comparacion tbody tr').length).toBe(2);
-      expect(dom().querySelectorAll('app-grafico-iterativo .curva').length).toBe(2);
+      expect(dom().querySelectorAll('app-grafico-iterativo .barra-error').length).toBeGreaterThan(0);
+      expect(dom().querySelectorAll('app-grafico-iterativo .barra-otra').length).toBeGreaterThan(0);
       await ir(ruta(metodo, 'teoria'));
       await ir(ruta(metodo, 'calculadora'));
       const regreso = harness.fixture.debugElement.query(By.directive(IterativoCalculadora)).componentInstance as IterativoCalculadora;
@@ -159,14 +162,28 @@ describe('Métodos iterativos integrados en el módulo 2', () => {
     c.servicio.calcular({ matriz: '1 0\n0 1', ladoDerecho: '0 0', x0: '', tol: '0.000001', maxIter: '10' });
     harness.detectChanges(); await harness.fixture.whenStable();
     let grafico = harness.fixture.debugElement.query(By.directive(GraficoIterativo)).componentInstance as GraficoIterativo;
-    expect(grafico.plano().principal).not.toMatch(/NaN|Infinity/);
+    expect(grafico.plano().barrasPrincipal.length).toBeGreaterThan(0);
+    grafico.plano().barrasPrincipal.forEach((b) => {
+      expect(Number.isFinite(b.x)).toBeTrue();
+      expect(Number.isFinite(b.y)).toBeTrue();
+      expect(Number.isFinite(b.width)).toBeTrue();
+      expect(Number.isFinite(b.height)).toBeTrue();
+    });
+    expect(dom().querySelector('app-grafico-iterativo svg')!.innerHTML).not.toMatch(/NaN|Infinity/);
     expect(dom().textContent).toContain('no fue necesario iterar');
     boton(dom(), 'Probar un caso no convergente').click(); harness.detectChanges(); await harness.fixture.whenStable();
     expect(c.servicio.resultado()!.convergio).toBeFalse();
     expect(dom().textContent).toContain('Última aproximación');
     expect(dom().querySelector('.it-table-row--highlight')).toBeNull();
     grafico = harness.fixture.debugElement.query(By.directive(GraficoIterativo)).componentInstance as GraficoIterativo;
-    expect(grafico.plano().principal).not.toMatch(/NaN|Infinity/);
+    expect(grafico.plano().barrasPrincipal.length).toBeGreaterThan(0);
+    grafico.plano().barrasPrincipal.forEach((b) => {
+      expect(Number.isFinite(b.x)).toBeTrue();
+      expect(Number.isFinite(b.y)).toBeTrue();
+      expect(Number.isFinite(b.width)).toBeTrue();
+      expect(Number.isFinite(b.height)).toBeTrue();
+    });
+    expect(dom().querySelector('app-grafico-iterativo svg')!.innerHTML).not.toMatch(/NaN|Infinity/);
     boton(dom(), 'Limpiar').click(); harness.detectChanges();
     expect(c.servicio.resultado()).toBeNull();
     expect(dom().querySelector('app-grafico-iterativo')).toBeNull();

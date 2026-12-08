@@ -3,10 +3,10 @@
   <header class="introduccion">
     <div>
       <p class="etiqueta">La idea del método</p>
-      <h2>Factorización LU (Doolittle)</h2>
+      <h2>Factorización LU</h2>
       <p>
         <app-math-texto
-          [texto]="'En lugar de descartar los multiplicadores de la eliminación gaussiana, la factorización LU los guarda en una matriz triangular inferior $L$ mientras la matriz reducida forma la triangular superior $U$. Así, $A = L \\cdot U$ permite resolver $A\\mathbf{x} = \\mathbf{b}$ mediante dos sustituciones triangulares rápidas.'"
+          [texto]="'En lugar de descartar las operaciones de eliminación, la familia LU descompone la matriz $A$ en dos factores triangulares ($A = L \\cdot U$, o $A = L \\cdot L^{\\top}$ en matrices simétricas definidas positivas). Sus tres variantes clásicas —Doolittle, Crout y Cholesky— permiten resolver $A\\mathbf{x} = \\mathbf{b}$ mediante dos sustituciones triangulares rápidas.'"
         />
       </p>
     </div>
@@ -16,7 +16,9 @@
         <app-math [display]="true" [tex]="formulaSustituciones" />
       </span>
       <small>
-        <app-math-texto [texto]="'Los multiplicadores $m_{ik}$ quedan guardados debajo de la diagonal unitaria de $L$'" />
+        <app-math-texto
+          [texto]="'Doolittle fija $L_{ii} = 1$, Crout fija $U_{ii} = 1$ y Cholesky aprovecha $A = L \\cdot L^{\\top}$ cuando $A$ es SDP'"
+        />
       </small>
     </div>
   </header>
@@ -45,7 +47,7 @@
     <h2 id="flujo-titulo">El método en tres tiempos</h2>
     <p class="subtitulo">
       <app-math-texto
-        [texto]="'Descomponer $A$ separa la parte dependiente de los coeficientes ($L$ y $U$) de la parte que depende del lado derecho ($\\mathbf{b}$).'"
+        [texto]="'Descomponer $A$ separa la parte dependiente de los coeficientes ($L$ y $U$, o $L$ y $L^{\\top}$) de la parte que depende del lado derecho ($\\mathbf{b}$).'"
       />
     </p>
     <div class="flujo">
@@ -56,7 +58,7 @@
         </div>
         <p class="aclaracion">
           <app-math-texto
-            [texto]="'$L$ tiene diagonal unitaria ($L_{ii} = 1$) y guarda $m_{ik}$; $U$ queda triangular superior.'"
+            [texto]="'Doolittle ($L_{ii}=1$), Crout ($U_{ii}=1$) o Cholesky ($A = L \\cdot L^{\\top}$ si $A$ es SDP).'"
           />
         </p>
       </div>
@@ -68,7 +70,7 @@
         </div>
         <p class="aclaracion">
           <app-math-texto
-            [texto]="'Despeje de arriba abajo; al ser $L_{ii} = 1$, no requiere divisiones.'"
+            [texto]="'Despeje de arriba abajo; en Doolittle no divide porque $L_{ii} = 1$.'"
           />
         </p>
       </div>
@@ -80,7 +82,7 @@
         </div>
         <p class="aclaracion">
           <app-math-texto
-            [texto]="'Despeje de abajo arriba dividiendo por cada pivote $U_{ii}$.'"
+            [texto]="'Despeje de abajo arriba; en Crout no divide ($U_{ii}=1$) y en Cholesky usa $U = L^{\\top}$.'"
           />
         </p>
       </div>
@@ -91,21 +93,34 @@
   <section aria-labelledby="demo-titulo">
     <h2 id="demo-titulo">Pruébalo paso a paso</h2>
     <p class="subtitulo">
-      <app-math-texto [texto]="presets[presetIndex()].descripcion" />
+      <app-math-texto [texto]="presets()[presetIndex()].descripcion" />
     </p>
 
     <div class="tarjeta demo">
       <div class="controles">
-        <div class="segmentos" role="group" aria-label="Sistemas de ejemplo para factorización LU">
-          @for (preset of presets; track preset.id) {
-            <button
-              type="button"
-              [attr.aria-pressed]="presetIndex() === $index"
-              (click)="elegirPreset($index)"
-            >
-              {{ preset.etiqueta }}
-            </button>
-          }
+        <div class="controles-grupos">
+          <div class="segmentos" role="group" aria-label="Variante de factorización LU">
+            @for (opcion of variantes; track opcion.id) {
+              <button
+                type="button"
+                [attr.aria-pressed]="variante() === opcion.id"
+                (click)="elegirVariante(opcion.id)"
+              >
+                {{ opcion.etiqueta }}
+              </button>
+            }
+          </div>
+          <div class="segmentos" role="group" aria-label="Sistemas de ejemplo para factorización LU">
+            @for (preset of presets(); track preset.id) {
+              <button
+                type="button"
+                [attr.aria-pressed]="presetIndex() === $index"
+                (click)="elegirPreset($index)"
+              >
+                {{ preset.etiqueta }}
+              </button>
+            }
+          </div>
         </div>
         <div class="acciones">
           <button
@@ -225,9 +240,9 @@
     </div>
   </section>
 
-  <!-- 5. Fundamento algebraico -->
+  <!-- 5. Fundamento algebraico y verificaciones -->
   <section aria-labelledby="fundamento-titulo">
-    <h2 id="fundamento-titulo">Fundamento algebraico</h2>
+    <h2 id="fundamento-titulo">Fundamento algebraico y verificaciones</h2>
     <div class="fundamento">
       <h3>Matrices elementales y descomposición <app-math [tex]="'A = L \\cdot U'" /></h3>
       <p>
@@ -245,66 +260,165 @@
       </div>
       <p>
         <app-math-texto
-          [texto]="'En la convención de Doolittle se fija $L_{ii} = 1$; en la de Crout ocurre el espejo ($U_{ii} = 1$). Cuando aparece un pivote nulo $U_{kk} = 0$, la factorización pura falla y se requiere permutar filas mediante una matriz de permutación $P$, obteniendo $PA = LU$.'"
+          [texto]="'Para garantizar unicidad de $A = L \\cdot U$ se fija una diagonal unitaria: Doolittle impone $L_{ii} = 1$ y Crout impone $U_{ii} = 1$. Si $A$ además es simétrica definida positiva, Cholesky simplifica a $A = L \\cdot L^{\\top}$ con $L_{ii} > 0$.'"
         />
       </p>
     </div>
-  </section>
 
-  <!-- 6. Pasos del algoritmo -->
-  <section aria-labelledby="pasos-titulo">
-    <h2 id="pasos-titulo">El algoritmo paso a paso</h2>
-    <p class="subtitulo">
-      <app-math-texto
-        [texto]="'Siete pasos directos: los pasos 2 al 4 recorren las columnas $k = 1, \\dots, n - 1$ y luego se ejecutan las dos sustituciones.'"
-      />
-    </p>
-    <ol class="pasos">
-      @for (item of pasosAlgoritmo; track $index) {
-        <li [class]="'paso-' + item.tipo + (item.ancho ? ' paso-ancho' : '')">
-          <span class="numero" aria-hidden="true">{{ $index + 1 }}</span>
-          <div>
-            <h3><app-math-texto [texto]="item.titulo" /></h3>
-            <p><app-math-texto [texto]="item.detalle" /></p>
-          </div>
-        </li>
+    <div class="verificaciones">
+      @for (criterio of criterios; track $index) {
+        <details [class.criterio-principal]="$index === 0" [open]="$index === 0">
+          <summary>
+            <app-math-texto [texto]="criterio.titulo" />
+            <span [class]="'chip chip-' + criterio.chipTipo">{{ criterio.chip }}</span>
+          </summary>
+          <p><app-math-texto [texto]="criterio.explicacion" /></p>
+        </details>
       }
-    </ol>
-  </section>
-
-  <!-- 7. Qué se verifica y costo/error -->
-  <section aria-labelledby="criterios-titulo">
-    <h2 id="criterios-titulo">Qué se verifica en cada etapa</h2>
-    <p class="subtitulo">
-      Al ser un método directo no hay criterio de convergencia iterativa, pero sí cuatro verificaciones esenciales.
-    </p>
-
-    @for (criterio of criterios; track $index) {
-      <details [class.criterio-principal]="$index === 0" [open]="$index === 0">
-        <summary>
-          <app-math-texto [texto]="criterio.titulo" />
-          <span [class]="'chip chip-' + criterio.chipTipo">{{ criterio.chip }}</span>
-        </summary>
-        <p><app-math-texto [texto]="criterio.explicacion" /></p>
-      </details>
-    }
+    </div>
 
     <div class="fundamento convergencia">
       <h3>Costo computacional y error de redondeo</h3>
       <p>
         <app-math-texto
-          [texto]="'Un método directo no tiene orden de convergencia porque termina en un número finito de pasos. La descomposición $A = L \\cdot U$ requiere aproximadamente $\\frac{n^3}{3}$ operaciones ($O(n^3)$), mientras que cada par de sustituciones triangulares cuesta $O(n^2)$. Así, resolver $m$ sistemas con la misma matriz $A$ cuesta $O(n^3 + m \\cdot n^2)$ frente a $O(m \\cdot n^3)$ con Gauss.'"
+          [texto]="'Un método directo no tiene orden de convergencia porque termina en un número finito de pasos. La descomposición $A = L \\cdot U$ en Doolittle o Crout requiere aproximadamente $\\frac{n^3}{3}$ operaciones ($O(n^3)$), mientras que Cholesky aprovecha la simetría y reduce el trabajo a $\\approx \\frac{n^3}{6}$ operaciones. Cada par de sustituciones triangulares posteriores cuesta solo $O(n^2)$.'"
         />
       </p>
       <p>
         <app-math-texto
-          [texto]="'La precisión numérica depende del condicionamiento $\\kappa(A)$ y de la magnitud de los pivotes $U_{kk}$. Si $A$ está mal condicionada o un pivote es muy pequeño, los errores de redondeo se amplifican y se detectan mediante un residuo $\\|A\\mathbf{x} - \\mathbf{b}\\|_{\\infty}$ elevado.'"
+          [texto]="'La precisión numérica depende del condicionamiento $\\kappa(A)$ y de la magnitud de los pivotes. Si $A$ está mal condicionada o un pivote es muy pequeño, los errores de redondeo se amplifican y se detectan mediante un residuo $\\|A\\mathbf{x} - \\mathbf{b}\\|_{\\infty}$ elevado.'"
         />
       </p>
     </div>
   </section>
 
-  <!-- 8. Ventajas, limitaciones y recomendaciones -->
+  <!-- 6. Métodos de factorización LU -->
+  <section aria-labelledby="metodos-titulo">
+    <h2 id="metodos-titulo">Métodos de factorización LU</h2>
+    <p class="subtitulo">
+      <app-math-texto
+        [texto]="'Aunque los tres métodos factorizan $A$ en producto de matrices triangulares para resolver $A\\mathbf{x} = \\mathbf{b}$, cada uno fija una estructura distinta y exige hipótesis específicas sobre $A$.'"
+      />
+    </p>
+
+    <div
+      class="tabla-scroll"
+      tabindex="0"
+      role="region"
+      aria-label="Comparativa entre Doolittle, Crout y Cholesky"
+    >
+      <table class="tabla-comparativa">
+        <caption>Comparación directa entre las tres variantes de factorización LU</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="col-texto">Método</th>
+            <th scope="col" class="col-texto">Factorización</th>
+            <th scope="col" class="col-texto">Diagonal fija</th>
+            <th scope="col" class="col-texto">Requisito sobre A</th>
+            <th scope="col" class="col-texto">Divisiones en sustituciones</th>
+            <th scope="col" class="col-texto">Costo aproximado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (fila of comparativaMetodos; track fila.metodo) {
+            <tr>
+              <th scope="row" class="col-texto">{{ fila.metodo }}</th>
+              <td class="col-texto"><app-math-texto [texto]="fila.factorizacion" /></td>
+              <td class="col-texto"><app-math-texto [texto]="fila.diagonal" /></td>
+              <td class="col-texto"><app-math-texto [texto]="fila.requisito" /></td>
+              <td class="col-texto"><app-math-texto [texto]="fila.sustituciones" /></td>
+              <td class="col-texto"><app-math-texto [texto]="fila.costo" /></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="metodos-lu">
+      <!-- 1. Doolittle -->
+      <article class="tarjeta metodo-lu metodo-lu--doolittle">
+        <header class="metodo-lu__cabecera">
+          <h3>1 · Método de Doolittle</h3>
+          <span class="insignia">A = L·U · L unitaria</span>
+        </header>
+        <p>
+          <app-math-texto
+            [texto]="'Fija la diagonal unitaria en la matriz triangular inferior ($L_{ii} = 1$) y almacena directamente en $L$ los multiplicadores $m_{ik}$ de la eliminación gaussiana. Es la forma más habitual de guardar la eliminación de Gauss sin descartar sus pasos.'"
+          />
+        </p>
+        <div class="ecuacion-bloque">
+          <app-math [display]="true" [tex]="doolittleMatriz" />
+        </div>
+        <div class="metodo-lu__formulas">
+          <app-math [display]="true" [tex]="doolittleU" />
+          <app-math [display]="true" [tex]="doolittleL" />
+          <app-math [display]="true" [tex]="doolittleSust" />
+        </div>
+        <ol class="metodo-lu__pasos">
+          @for (pasoTexto of pasosDoolittle; track $index) {
+            <li><app-math-texto [texto]="pasoTexto" /></li>
+          }
+        </ol>
+      </article>
+
+      <!-- 2. Crout -->
+      <article class="tarjeta metodo-lu metodo-lu--crout">
+        <header class="metodo-lu__cabecera">
+          <h3>2 · Método de Crout</h3>
+          <span class="insignia">A = L·U · U unitaria</span>
+        </header>
+        <p>
+          <app-math-texto
+            [texto]="'Invierte la convención diagonal: fija $U_{ii} = 1$ en la triangular superior y deja los pivotes en la diagonal de $L$. Calcula alternadamente una columna de $L$ y una fila de $U$, permitiendo que la sustitución hacia atrás ($U\\mathbf{x} = \\mathbf{y}$) no haga divisiones.'"
+          />
+        </p>
+        <div class="ecuacion-bloque">
+          <app-math [display]="true" [tex]="croutMatriz" />
+        </div>
+        <div class="metodo-lu__formulas">
+          <app-math [display]="true" [tex]="croutL" />
+          <app-math [display]="true" [tex]="croutU" />
+          <app-math [display]="true" [tex]="croutSust" />
+        </div>
+        <ol class="metodo-lu__pasos">
+          @for (pasoTexto of pasosCrout; track $index) {
+            <li><app-math-texto [texto]="pasoTexto" /></li>
+          }
+        </ol>
+      </article>
+
+      <!-- 3. Cholesky -->
+      <article class="tarjeta metodo-lu metodo-lu--cholesky">
+        <header class="metodo-lu__cabecera">
+          <h3>3 · Método de Cholesky</h3>
+          <span class="insignia">A = L·Lᵀ · Matriz SDP</span>
+        </header>
+        <p>
+          <app-math-texto
+            [texto]="'Cuando la matriz $A$ es simétrica definida positiva (SDP), el factor superior coincide con la traspuesta del inferior ($U = L^{\\top}$), obteniendo $A = L \\cdot L^{\\top}$ con $L_{ii} > 0$. Al aprovechar la simetría reduce el cómputo a la mitad ($\\approx \\frac{n^3}{6}$ operaciones) y no necesita pivoteo.'"
+          />
+        </p>
+        <div class="metodo-lu__requisito">
+          <app-math [display]="true" [tex]="choleskyRequisito" />
+        </div>
+        <div class="ecuacion-bloque">
+          <app-math [display]="true" [tex]="choleskyMatriz" />
+        </div>
+        <div class="metodo-lu__formulas">
+          <app-math [display]="true" [tex]="choleskyDiag" />
+          <app-math [display]="true" [tex]="choleskySub" />
+          <app-math [display]="true" [tex]="choleskySust" />
+        </div>
+        <ol class="metodo-lu__pasos">
+          @for (pasoTexto of pasosCholesky; track $index) {
+            <li><app-math-texto [texto]="pasoTexto" /></li>
+          }
+        </ol>
+      </article>
+    </div>
+  </section>
+
+  <!-- 7. Ventajas y limitaciones -->
   <section aria-labelledby="balance-titulo">
     <h2 id="balance-titulo">Ventajas y limitaciones</h2>
     <div class="balance">
@@ -327,6 +441,7 @@
     </div>
   </section>
 
+  <!-- 8. Recomendaciones -->
   <section class="tarjeta consejos" aria-labelledby="consejos-titulo">
     <h2 id="consejos-titulo">Recomendaciones</h2>
     <ol>
@@ -335,4 +450,7 @@
       }
     </ol>
   </section>
+
+  <!-- 9. Para ampliar -->
+  <app-recursos-teoria [recursos]="recursos" />
 </article>
