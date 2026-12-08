@@ -37,9 +37,13 @@ export function parsearPuntos(texto: string): { puntos: Punto[]; error?: string 
     return { puntos: [], error: 'Escribí al menos 2 puntos con el formato x, y.' };
   }
 
-  // Se sacan los paréntesis de los extremos para no depender de ellos.
-  const normalizado = limpio.replace(/[()]/g, '').replace(/\s+/g, ' ').trim();
-  const partes = normalizado.split(SEPARADOR_PARES).map((p) => p.trim()).filter((p) => p !== '');
+  // Solo se normaliza el espacio horizontal: los saltos de línea son un
+  // separador válido y tienen que llegar intactos al `split`.
+  const normalizado = limpio.replace(/[ \t\f\v]+/g, ' ').trim();
+  const partes = normalizado
+    .split(SEPARADOR_PARES)
+    .map((p) => p.trim().replace(/^\(|\)$/g, '').trim())
+    .filter((p) => p !== '');
 
   const puntos: Punto[] = [];
   for (const parte of partes) {

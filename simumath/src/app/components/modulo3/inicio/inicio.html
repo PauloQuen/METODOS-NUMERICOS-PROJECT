@@ -14,7 +14,7 @@
 
       <app-badge text="Módulo 3 · Interpolación y Ajuste de Curvas" variant="amber" />
 
-      <h1 class="inicio__titulo">Interpolación y ajuste de curvas</h1>
+      <h1 class="inicio__titulo">¿Qué quieres estudiar hoy?</h1>
       <p class="inicio__bajada">
         Con una tabla de datos hay dos preguntas posibles: ¿qué curva pasa exactamente por todos
         los puntos? o ¿qué curva representa mejor la tendencia cuando los datos traen error?
@@ -27,7 +27,7 @@
     <!-- ── Las dos familias ──────────────────────────────────────── -->
     <section aria-labelledby="inicio-familias-t">
       <h2 id="inicio-familias-t" class="inicio__seccion-titulo">
-        Elegí por tipo de problema
+        Elegí por tipo de método
       </h2>
 
       <div class="inicio__grid">
@@ -35,7 +35,8 @@
           <a class="familia" [routerLink]="rutaFamilia(f.key)">
             <div class="familia__tope">
               <span class="familia__conteo">
-                {{ f.metodos.length }} {{ f.metodos.length === 1 ? 'método' : 'métodos' }}
+                {{ f.metodos.length }} de {{ f.metodos.length }}
+                {{ f.metodos.length === 1 ? 'disponible' : 'disponibles' }}
               </span>
             </div>
 

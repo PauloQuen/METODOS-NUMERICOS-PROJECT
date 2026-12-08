@@ -7,7 +7,7 @@
 .panel__titulo {
   margin: 0 0 1rem;
   font-family: var(--font-display);
-  font-size: 1.1rem;
+  font-size: var(--text-headline-sm);
   color: var(--on-surface);
 }
 
@@ -34,72 +34,144 @@
   display: flex;
   gap: 0.6rem;
   flex-wrap: wrap;
+  margin-top: var(--e-1);
 }
 
 .panel__boton {
-  padding: 0.6rem 1.1rem;
-  font-size: var(--text-label-lg);
+  min-height: 44px;
+  padding: var(--e-2) var(--e-4);
+  font-family: var(--font-body);
+  font-size: var(--text-label-md);
   font-weight: 600;
-  border-radius: var(--radius-md);
-  transition: background var(--transition-smooth);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-smooth),
+    border-color var(--transition-smooth);
 }
 
 .panel__boton--calcular {
   color: var(--on-primary);
   background: var(--primary);
+  border-color: var(--primary);
 }
 
 .panel__boton--calcular:hover {
   background: var(--primary-container);
+  border-color: var(--primary-container);
 }
 
 .panel__boton--limpiar {
   color: var(--on-surface);
-  background: var(--surface-container);
+  background: var(--surface-container-lowest);
 }
 
 .panel__boton--limpiar:hover {
-  background: var(--surface-container-high);
+  background: var(--surface-container-low);
+  border-color: var(--primary);
 }
 
 .panel__boton:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
+  outline: 3px solid var(--c-acento);
+  outline-offset: 3px;
+}
+
+.panel__respuesta-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-3);
+  margin-bottom: var(--e-4);
+}
+
+.panel__respuesta-encabezado .panel__titulo {
+  margin-bottom: 0;
+}
+
+.panel__copiar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e-1);
+  min-height: 44px;
+  padding: var(--e-2) var(--e-3);
+  color: var(--primary);
+  font-family: var(--font-body);
+  font-size: var(--text-label-md);
+  font-weight: 600;
+  background: var(--surface-container-lowest);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-smooth),
+    border-color var(--transition-smooth);
+}
+
+.panel__copiar:hover {
+  background: var(--surface-container-low);
+  border-color: var(--primary);
+}
+
+.panel__copiar .material-symbols-outlined {
+  font-size: 18px;
+}
+
+.panel__copiar:focus-visible {
+  outline: 3px solid var(--c-acento);
+  outline-offset: 3px;
+}
+
+.panel__copia-estado {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  line-height: 1.5;
+  color: var(--c-ok-texto);
+}
+
+.panel__copia-estado:not(:empty) {
+  margin: 0 0 var(--e-3);
+}
+
+.panel__copia-estado--error {
+  color: var(--c-error-texto);
 }
 
 .panel__resultados {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--e-3);
 }
 
 .panel__dato {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
-  padding: 0.6rem 0.75rem;
-  background: var(--surface-container-low);
-  border-radius: var(--radius-md);
+  gap: var(--e-1);
+  min-width: 0;
+  padding: var(--e-3) var(--e-4);
+  background: var(--c-fondo);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-sm);
 }
 
 .panel__dato-label {
   font-size: var(--text-label-sm);
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  line-height: 1.4;
   color: var(--on-surface-variant);
 }
 
 .panel__dato-valor {
-  font-family: var(--font-display);
-  font-size: 1.05rem;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-body-md);
+  font-weight: 600;
   color: var(--on-surface);
-  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .panel__dato-valor--destacado {
-  font-size: 1.5rem;
-  font-weight: 700;
+  font-size: var(--t-lg);
   color: var(--primary);
 }
 
@@ -115,5 +187,25 @@
   font-weight: 500;
   color: var(--on-error-container);
   background: var(--error-container);
-  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, var(--c-error-texto) 30%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+@media (max-width: 480px) {
+  .panel__acciones {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .panel__boton {
+    width: 100%;
+    padding-inline: var(--e-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel__boton,
+  .panel__copiar {
+    transition: none;
+  }
 }

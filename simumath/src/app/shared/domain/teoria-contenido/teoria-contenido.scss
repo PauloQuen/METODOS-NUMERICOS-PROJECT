@@ -11,6 +11,102 @@
   min-width: 0;
 }
 
+/* Introducción al estilo del Módulo 1: idea + fórmula destacada. */
+.teoria-m3__intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(280px, 1fr);
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: center;
+  min-width: 0;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  background: linear-gradient(135deg, var(--surface-container-lowest), var(--surface-container-low));
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--radius-lg);
+}
+
+.teoria-m3__intro-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.teoria-m3__intro-etiqueta {
+  margin: 0;
+  color: var(--c-acento);
+  font-size: var(--text-label-sm);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.teoria-m3__intro-titulo {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--on-surface);
+}
+
+.teoria-m3__intro-bajada {
+  margin: 0;
+  max-width: 65ch;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--on-surface-variant);
+}
+
+.teoria-m3__intro-formula {
+  display: grid;
+  gap: var(--e-2);
+  align-content: center;
+  min-width: 0;
+  padding: clamp(1.1rem, 3vw, 1.6rem);
+  text-align: center;
+  background: var(--surface-container-lowest);
+  border: 2px solid var(--primary);
+  border-radius: var(--radius-lg);
+}
+
+.teoria-m3__intro-formula strong {
+  color: var(--primary);
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2.5vw, 1.6rem);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.teoria-m3__intro-formula span {
+  color: var(--on-surface-variant);
+  font-size: var(--text-label-md);
+  line-height: 1.5;
+}
+
+.teoria-m3__intro-formula small {
+  color: var(--c-acento-oscuro);
+  font-size: var(--text-label-md);
+  font-style: italic;
+  line-height: 1.5;
+}
+
+@media (max-width: 860px) {
+  .teoria-m3__intro {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+}
+
+@media (max-width: 480px) {
+  .teoria-m3__intro {
+    padding: 1rem;
+  }
+
+  .teoria-m3__intro-formula {
+    padding: 1rem;
+  }
+}
+
 .teoria-m3__seccion {
   display: flex;
   flex-direction: column;

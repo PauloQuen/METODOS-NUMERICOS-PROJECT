@@ -35,6 +35,26 @@ export class BloqueEjemploDatos {
   /** El ejemplo a mostrar, con su texto y sus datos. */
   readonly ejemplo = input.required<EjemploModulo3>();
 
+  /** Posición del ejemplo dentro de la pestaña (empieza en cero). */
+  readonly indice = input<number | undefined>(undefined);
+
+  /** Cuántos ejemplos tiene la pestaña. */
+  readonly total = input<number | undefined>(undefined);
+
+  /** Nombre corto del método para el encabezado del ejemplo. */
+  readonly metodo = input('');
+
+  /** Encabezado "Ejemplo N de M · Método", igual que en el Módulo 1. */
+  readonly etiqueta = computed(() => {
+    const indice = this.indice();
+    if (indice === undefined) return '';
+
+    const total = this.total();
+    const posicion =
+      total === undefined ? `Ejemplo ${indice + 1}` : `Ejemplo ${indice + 1} de ${total}`;
+    return this.metodo() ? `${posicion} · ${this.metodo()}` : posicion;
+  });
+
   /** Las filas ya calculadas por el algoritmo del método. */
   readonly filas = input<Record<string, number | string>[]>([]);
 

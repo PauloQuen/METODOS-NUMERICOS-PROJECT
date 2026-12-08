@@ -12,6 +12,9 @@
     <section class="lista-m3-tab__bloque">
       <app-bloque-ejemplo-datos
         [ejemplo]="ejemplo"
+        [indice]="$index"
+        [total]="ejemplos.length"
+        metodo="Interpolación de Lagrange (mejorado)"
         [filas]="calculoDe($index).filas"
         [columnas]="columnas"
         [funcion]="funcionDe($index)"

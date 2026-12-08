@@ -8,6 +8,8 @@
           [label]="campo.etiqueta"
           [placeholder]="campo.placeholder ?? ''"
           [type]="campo.tipo"
+          [multilinea]="campo.multilinea ?? false"
+          [filas]="campo.filas ?? 4"
           [hint]="campo.ayuda"
           [value]="valorDe(campo.key)"
           (valueChange)="alCambiar(campo.key, $event)"
@@ -31,7 +33,30 @@
 
 @if (respuesta(); as r) {
   <ui-card>
-    <h3 class="panel__titulo">Respuesta</h3>
+    <div class="panel__respuesta-encabezado">
+      <h3 class="panel__titulo">Respuesta</h3>
+
+      @if (puedeCopiar(r)) {
+        <button
+          type="button"
+          class="panel__copiar"
+          [attr.aria-label]="'Copiar resultado' + (metodo() ? ' de ' + metodo() : '')"
+          (click)="copiar(r)"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+          <span>Copiar</span>
+        </button>
+      }
+    </div>
+
+    <p
+      class="panel__copia-estado"
+      [class.panel__copia-estado--error]="estadoCopia() === 'error'"
+      role="status"
+      aria-live="polite"
+    >
+      {{ mensajeCopia() }}
+    </p>
 
     @if (r.exito) {
       <div class="panel__resultados">

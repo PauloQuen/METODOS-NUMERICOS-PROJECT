@@ -54,6 +54,8 @@ export const CAMPOS_CALCULADORA_MINIMOS_CUADRADOS: CampoCalculadoraM3[] = [
     valorInicial: '2, 1.4; 4, 2.9; 6, 4.3; 8, 5.8; 10, 7.2',
     tipo: 'text',
     placeholder: '2, 1.4; 4, 2.9; 6, 4.3',
+    multilinea: true,
+    filas: 4,
   },
   {
     key: 'evaluarEn',

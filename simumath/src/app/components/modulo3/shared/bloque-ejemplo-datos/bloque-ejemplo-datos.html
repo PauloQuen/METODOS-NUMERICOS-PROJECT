@@ -3,7 +3,12 @@
     <div class="bloque-datos__grilla">
       <!-- Columna 1: texto, datos y pasos -->
       <div class="bloque-datos__texto">
-        <h3 class="bloque-datos__titulo">{{ ejemplo().titulo }}</h3>
+        <div class="bloque-datos__encabezado">
+          @if (etiqueta()) {
+            <p class="bloque-datos__etiqueta">{{ etiqueta() }}</p>
+          }
+          <h3 class="bloque-datos__titulo">{{ ejemplo().titulo }}</h3>
+        </div>
 
         <!-- Enunciado (solo casuísticas) -->
         @if (esCasuistica() && ejemplo().enunciado) {
