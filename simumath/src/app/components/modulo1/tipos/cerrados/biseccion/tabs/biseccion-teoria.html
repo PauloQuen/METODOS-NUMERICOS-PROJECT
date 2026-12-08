@@ -7,7 +7,7 @@
         Repite: cada intervalo encierra una raíz con mayor precisión.</p>
     </div>
     <div class="formula">
-      <strong>c = (a + b) / 2</strong>
+      <strong>{{ formulaTex }}</strong>
       <span>El punto medio del intervalo [a, b]</span>
       <small>La mitad del intervalo, en cada paso.</small>
     </div>
@@ -71,14 +71,28 @@
       </dl>
       <p class="mensaje" [class.completado]="terminado()" role="status">{{ mensaje() }}</p>
       @if (filas().length) {
-        <p class="ayuda-tabla">Historial de pasos. En pantallas pequeñas, desliza la tabla horizontalmente.</p>
+        <p class="ayuda-tabla">{{ leyendaSignos }}</p>
         <div class="tabla-scroll" tabindex="0" role="region" aria-label="Historial de iteraciones de bisección">
-          <table>
+          <table class="tabla-biseccion">
             <caption>Intervalo y cota de error de cada punto medio</caption>
-            <thead><tr><th scope="col">n</th><th scope="col">a</th><th scope="col">b</th><th scope="col">c</th><th scope="col">f(c)</th><th scope="col">(b − a)/2</th></tr></thead>
+            <thead>
+              <tr>
+                <th scope="col">n</th><th scope="col">a</th><th scope="col">b</th>
+                <th scope="col" class="columna-signo">f(a)</th><th scope="col" class="columna-signo">f(b)</th>
+                <th scope="col">c</th><th scope="col" class="columna-signo">f(c)</th><th scope="col">(b − a)/2</th>
+              </tr>
+            </thead>
             <tbody>
               @for (fila of filas(); track fila.n) {
-                <tr [class.ultima]="fila.n === paso()"><th scope="row">{{ fila.n }}</th><td>{{ formato(fila.a) }}</td><td>{{ formato(fila.b) }}</td><td>{{ formato(fila.c) }}</td><td>{{ formato(fila.fc) }}</td><td>{{ formato(fila.error) }}</td></tr>
+                <tr [class.ultima]="fila.n === paso()">
+                  <th scope="row">{{ fila.n }}</th>
+                  <td>{{ formato(fila.a) }}</td><td>{{ formato(fila.b) }}</td>
+                  <td class="columna-signo"><span [class.signo-conservado]="fila.extremoConservado === 'a'" [class.signo-positivo]="fila.signoFa === '+'">{{ fila.signoFa }}</span></td>
+                  <td class="columna-signo"><span [class.signo-conservado]="fila.extremoConservado === 'b'" [class.signo-positivo]="fila.signoFb === '+'">{{ fila.signoFb }}</span></td>
+                  <td>{{ formato(fila.c) }}</td>
+                  <td class="columna-signo"><span [class.signo-conservado]="fila.extremoConservado !== ''" [class.signo-positivo]="fila.signoFc === '+'">{{ fila.signoFc }}</span></td>
+                  <td>{{ formato(fila.error) }}</td>
+                </tr>
               }
             </tbody>
           </table>
@@ -113,7 +127,27 @@
     }
     <aside class="fundamento convergencia">
       <h3>¿Qué tan rápido converge?</h3>
-      <p>{{ convergencia }}</p>
+      <p>La convergencia es lineal: cada paso reduce a la mitad la cota del error.</p>
+      <div class="convergencia__cuentas">
+        <div class="tarjeta">
+          <h4>Ancho del intervalo</h4>
+          <app-math [tex]="anchoTex" [display]="true" ariaLabel="Ancho después de k reducciones: b inicial menos a inicial, dividido por dos elevado a k." />
+          <p>Después de k reducciones, el intervalo mide una fracción de su ancho inicial.</p>
+        </div>
+        <div class="tarjeta">
+          <h4>Cota en la iteración n</h4>
+          <app-math [tex]="cotaTex" [display]="true" ariaLabel="El error absoluto del punto medio en la iteración n es menor o igual que el ancho inicial dividido por dos elevado a n." />
+          <p>El primer punto medio corresponde a n = 1. La raíz r queda a lo sumo a medio intervalo de ese punto.</p>
+        </div>
+        <div class="tarjeta convergencia__objetivo">
+          <h4>¿Cuántas iteraciones necesito?</h4>
+          <p>Para que la cota no supere la tolerancia ε, toma el logaritmo en base 2 y redondea hacia arriba. Cuenta al menos una iteración.</p>
+          <app-math [tex]="iteracionesTex" [display]="true" ariaLabel="n debe ser mayor o igual que el logaritmo en base dos del ancho inicial dividido por la tolerancia, redondeado hacia arriba." />
+          <p><strong>Ejemplo del simulador:</strong> intervalo inicial [1, 2] y tolerancia seleccionada.</p>
+          <app-math [tex]="plan().tex" [display]="true" [ariaLabel]="plan().etiqueta" />
+          <p>Ese número garantiza la cota; el cálculo puede terminar antes si encuentra la raíz exacta.</p>
+        </div>
+      </div>
     </aside>
   </section>
 

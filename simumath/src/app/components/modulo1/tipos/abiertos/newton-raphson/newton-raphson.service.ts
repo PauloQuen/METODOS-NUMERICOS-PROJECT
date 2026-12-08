@@ -61,6 +61,8 @@ export class NewtonRaphsonService {
 
     const filas = r.filas.map((fila: FilaNewton) => ({
       n: fila.n,
+      xActual: formatear(fila.xActual),
+      fxActual: formatear(fila.fxActual),
       x: formatear(fila.x),
       fx: formatear(fila.fx),
       fpx: formatear(fila.fpx),

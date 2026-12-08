@@ -1,0 +1,7 @@
+@use '../shared/marca-intervalo';
+
+.tabla-biseccion {
+  th, td { padding-inline: clamp(0.3rem, 1vw, 0.8rem); }
+  tr > :first-child { width: 7%; }
+  .columna-signo { width: 9%; text-align: center; }
+}

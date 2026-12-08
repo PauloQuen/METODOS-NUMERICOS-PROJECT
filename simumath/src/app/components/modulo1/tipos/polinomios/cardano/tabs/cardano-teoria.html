@@ -1,41 +1,81 @@
-<app-teoria-contenido
-  [teoria]="teoria"
-  [terceraTexto]="teoria.ordenConvergencia"
-  terceraTitulo="Cómo se obtiene el resultado"
-  terceraIcono="functions"
-  tituloMetodo="El algoritmo"
-  tituloCriterios="Criterios"
-  tituloRecomendaciones="Recomendaciones"
->
-  <section class="teoria-m3__seccion">
-    <h2 class="teoria-m3__titulo">Ejemplo numérico resuelto</h2>
-    <app-bloque-ejemplo
-      [ejemplo]="teoria.ejemploNormal"
-      [columnas]="columnas"
-      [filas]="ejemploNumerico().filas"
-      [filaFinal]="undefined"
-      [funcion]="funcionNumerico"
-      [rango]="rangoNumerico()"
-      [dibujarMetodo]="dibujar"
-      tituloPasos="Pasos (resolución paso a paso)"
-      etiquetaPaso="Paso"
-      tituloCriterio="Discriminante y casos"
-    />
+<article class="teoria cardano-teoria">
+  <header class="introduccion">
+    <div>
+      <p class="etiqueta">Método algebraico · sin iteraciones</p>
+      <h2>Fórmula de Cardano</h2>
+      <p>{{ teoria.concepto }}</p>
+    </div>
+    <div class="formula">
+      <app-math [tex]="formulaTex" [display]="true" ariaLabel="Fórmula de Cardano para la cúbica deprimida y cambio de variable" />
+      <span>El discriminante Δ determina la naturaleza y cantidad de raíces reales.</span>
+      <small>Las raíces se calculan directamente; el desarrollo que se recorre es algebraico.</small>
+    </div>
+  </header>
+
+  <section aria-labelledby="casos-cardano-titulo">
+    <h2 id="casos-cardano-titulo">Los tres casos del discriminante</h2>
+    <p class="subtitulo">Elige un caso</p>
+    <div class="acciones cardano-casos" role="group" aria-label="Seleccionar caso del discriminante">
+      @for (op of casos; track $index) {
+        <button type="button" [class.secundario]="caso() !== $index"
+          [attr.aria-pressed]="caso() === $index" (click)="caso.set($index)">{{ op.nombre }}</button>
+      }
+    </div>
+    <app-cardano-demo [ejemplo]="demostracion()" />
   </section>
 
-  <section class="teoria-m3__seccion">
-    <h2 class="teoria-m3__titulo">Ejemplo desde una casuística real</h2>
-    <app-bloque-ejemplo
-      [ejemplo]="teoria.ejemploCasuistica"
-      [columnas]="columnas"
-      [filas]="ejemploCasuistica().filas"
-      [filaFinal]="undefined"
-      [funcion]="funcionCasuistica"
-      [rango]="rangoCasuistica()"
-      [dibujarMetodo]="dibujar"
-      tituloPasos="Pasos (resolución paso a paso)"
-      etiquetaPaso="Paso"
-      tituloCriterio="Discriminante y casos"
-    />
+  <section aria-labelledby="pasos-cardano-titulo">
+    <h2 id="pasos-cardano-titulo">Los pasos del algoritmo</h2>
+    <p class="subtitulo">Este desarrollo finito obtiene las raíces sin sucesiones de aproximaciones.</p>
+    <ol class="pasos">
+      @for (paso of teoria.algoritmo.pasos; track $index) {
+        <li [class.paso-error]="$index === 0" [class.paso-ok]="$index === 3" [class.paso-neutro]="$last">
+          <span class="numero" aria-hidden="true">{{ $index + 1 }}</span><div><h3>Etapa {{ $index + 1 }}</h3><p>{{ paso }}</p></div>
+        </li>
+      }
+    </ol>
   </section>
-</app-teoria-contenido>
+
+  <section aria-labelledby="criterios-cardano-titulo">
+    <h2 id="criterios-cardano-titulo">Criterios y casos</h2>
+    @for (criterio of teoria.algoritmo.criterios; track $index) {
+      <details [open]="$index === 0" [class.criterio-principal]="$index === 1">
+        <summary>{{ criterio.nombre }}
+          <span class="chip" [class.chip-error]="$index === 0" [class.chip-ok]="$index === 1" [class.chip-primario]="$index === 2">
+            {{ $index === 0 ? 'Requisito' : $index === 1 ? 'Clasificación' : 'Tolerancia numérica' }}
+          </span>
+        </summary>
+        <p>{{ criterio.explicacion }}</p>
+      </details>
+    }
+  </section>
+
+  <section aria-labelledby="balance-cardano-titulo">
+    <h2 id="balance-cardano-titulo">Ventajas y limitaciones</h2>
+    <div class="balance">
+      <div class="tarjeta ventajas"><h3>✓ Ventajas</h3><ul>@for (texto of teoria.algoritmo.ventajas; track $index) { <li>{{ texto }}</li> }</ul></div>
+      <div class="tarjeta limitaciones"><h3>! Limitaciones</h3><ul>@for (texto of teoria.algoritmo.limitaciones; track $index) { <li>{{ texto }}</li> }</ul></div>
+    </div>
+  </section>
+
+  <section class="tarjeta consejos">
+    <h2>Recomendaciones</h2>
+    <ol>@for (texto of teoria.algoritmo.recomendaciones; track $index) { <li>{{ texto }}</li> }</ol>
+  </section>
+
+  @if (teoria.recursos?.length) {
+    <section>
+      <h2>Recursos para ampliar</h2>
+      <div class="recursos-cardano">
+        @for (recurso of teoria.recursos; track recurso.url) {
+          <a class="tarjeta recurso-cardano__item" [href]="recurso.url" target="_blank" rel="noopener noreferrer">
+            <span class="etiqueta">{{ recurso.tipo }}</span>
+            <h3>{{ recurso.titulo }}</h3>
+            <p>{{ recurso.descripcion }}</p>
+          </a>
+        }
+      </div>
+    </section>
+  }
+
+</article>

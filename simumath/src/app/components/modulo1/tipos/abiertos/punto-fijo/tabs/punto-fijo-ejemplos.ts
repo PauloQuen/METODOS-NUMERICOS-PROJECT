@@ -8,7 +8,7 @@ import { PuntoFijoEjemplo } from '../punto-fijo-ejemplo';
   standalone: true,
   imports: [PuntoFijoEjemplo],
   templateUrl: './punto-fijo-ejemplos.html',
-  styleUrl: './punto-fijo-ejemplos.scss',
+  styleUrls: ['./punto-fijo-ejemplos.scss', '../../../../shared/ejemplos.scss'],
 })
 export class PuntoFijoEjemplos {
   readonly ejemplos = EJEMPLOS_PUNTO_FIJO;

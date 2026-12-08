@@ -14,9 +14,11 @@ export const NEWTON_RAPHSON = {
 
 export const COLUMNAS_NEWTON: Columna[] = [
   { key: 'n', label: 'n', align: 'right' },
-  { key: 'x', label: 'xᵢ', align: 'right' },
-  { key: 'fx', label: 'f(xᵢ)', align: 'right' },
-  { key: 'fpx', label: "f'(xᵢ)", align: 'right' },
+  { key: 'xActual', label: 'xₙ', align: 'right' },
+  { key: 'fxActual', label: 'f(xₙ)', align: 'right' },
+  { key: 'fpx', label: 'f′(xₙ)', align: 'right' },
+  { key: 'x', label: 'xₙ₊₁', align: 'right' },
+  { key: 'fx', label: 'f(xₙ₊₁)', align: 'right' },
   { key: 'delta', label: '|Δx|', align: 'right' },
 ];
 

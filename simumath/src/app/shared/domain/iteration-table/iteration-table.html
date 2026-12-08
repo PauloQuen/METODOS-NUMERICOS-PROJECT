@@ -4,7 +4,7 @@
     <thead>
       <tr>
         @for (col of columns(); track col.key) {
-          <th scope="col" class="{{ cellAlign(col) }}">{{ col.label }}</th>
+          <th scope="col" class="{{ cellAlign(col) }}" [style.width]="col.width">{{ col.label }}</th>
         }
       </tr>
     </thead>
@@ -16,8 +16,11 @@
         >
           @for (col of columns(); track col.key; let last = $last) {
             <td class="it-table__cell {{ cellAlign(col) }} {{ cellExtra(col) }}">
+              @let tone = col.tone?.(row, col.key);
               @if (formatoMatricial() && col.monoespaciado) {
                 <app-texto-matricial [texto]="'' + row[col.key]" [compacta]="true" />
+              } @else if (tone) {
+                <span class="it-table__marker" [class.it-table__marker--positive]="tone === 'positive'">{{ row[col.key] }}</span>
               } @else { {{ row[col.key] }} }
               @if (last && rowIndex === highlightRowIndex() && highlightBadge()) {
                 <app-badge

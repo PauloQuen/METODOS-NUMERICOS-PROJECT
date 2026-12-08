@@ -1,4 +1,8 @@
-import { resolverCardano, type CasoCardano } from '../../../../../shared/domain/numerico/cardano';
+import {
+  resolverCardano,
+  type CasoCardano,
+  type CoeficientesCubica,
+} from '../../../../../shared/domain/numerico/cardano';
 import type { DatosCalculo } from '../../../../../shared/models/metodo.model';
 
 /**
@@ -34,6 +38,15 @@ export interface CardanoEstado {
   caso: CasoCardano | null;
   /** true si la fórmula se aplicó; false si hubo error de dominio. */
   resuelto: boolean;
+  /** Coeficientes recuperados de la cúbica (si se pudo resolver). */
+  coeficientes?: CoeficientesCubica | null;
+  /** Cambio de variable x = t + desplazamiento. */
+  desplazamiento?: number;
+  /** Coeficientes de la cúbica deprimida t³ + p·t + q. */
+  p?: number;
+  q?: number;
+  /** Δ = (q/2)² + (p/3)³. */
+  delta?: number;
   /** Presente solo si no se pudo resolver (no era una cúbica, etc.). */
   mensaje?: string;
 }
@@ -73,6 +86,11 @@ export function ejecutarCardano(entrada: EntradaCardano): CardanoEstado {
     raices: r.raicesReales,
     caso: r.caso,
     resuelto: true,
+    coeficientes: r.coeficientes,
+    desplazamiento: r.desplazamiento,
+    p: r.p,
+    q: r.q,
+    delta: r.delta,
   };
 }
 

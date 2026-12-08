@@ -1,16 +1,4 @@
-<div class="autoevaluacion">
-  @for (ejemplo of ejemplos; track ejemplo.id; let i = $index) {
-    <app-bloque-ejemplo
-      [ejemplo]="ejemplo"
-      [columnas]="columnas"
-      [filas]="estados()[i].filas"
-      [filaFinal]="undefined"
-      [funcion]="funciones[i]"
-      [rango]="rangos()[i]"
-      [dibujarMetodo]="dibujar"
-      tituloPasos="Pasos (resolución paso a paso)"
-      etiquetaPaso="Paso"
-      tituloCriterio="Discriminante y casos"
-    />
-  }
+<div class="ejemplos">
+  <header><h2>Ejemplos resueltos</h2><p>Explora el desarrollo algebraico y descubre las raíces de cada cúbica.</p></header>
+  @for (ejemplo of ejemplos; track ejemplo.id) { <app-cardano-ejemplo [ejemplo]="ejemplo" /> }
 </div>

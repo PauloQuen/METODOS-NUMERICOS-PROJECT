@@ -4,6 +4,8 @@ import { CRITERIO_POR_DEFECTO } from '../../../../../shared/domain/numerico/crit
 
 export interface FilaNewton {
   n: number;
+  xActual: number;
+  fxActual: number;
   x: number;
   fx: number;
   fpx: number;
@@ -40,9 +42,11 @@ export function newtonRaphson(entrada: EntradaNewton): ResultadoNewton {
   const r = newton(f, x0, tol, maxIter, criterio);
   const filas: FilaNewton[] = (r.rows ?? []).map((row: any) => ({
     n: Number(row.i ?? row.n),
+    xActual: Number(row.xActual),
+    fxActual: Number(row.fxActual),
     x: Number(row['xᵢ'] ?? row.x),
     fx: Number(row['f(xᵢ)'] ?? row.fx),
-    fpx: Number(row["f'(xᵢ)"] ?? row.fpx),
+    fpx: Number(row.derivadaActual),
     delta: row['|Δx|'] === undefined || row['|Δx|'] === null ? undefined : Number(row['|Δx|']),
   }));
 

@@ -1,8 +1,8 @@
 import type {
   CampoCalculadora,
-  Columna,
   DatosCalculo,
 } from '../../../../../shared/models/metodo.model';
+import type { IterationColumn } from '../../../../../shared/domain/iteration-table/iteration-table';
 
 /**
  * CONFIGURACIÓN DE REGLA FALSA
@@ -29,12 +29,20 @@ export const REGLA_FALSA = {
   color: '#8b5cf6',
 } as const;
 
-export const COLUMNAS_REGLA_FALSA: Columna[] = [
-  { key: 'n', label: 'n', align: 'right' },
+const tonoDelValor: NonNullable<IterationColumn['tone']> = (fila, columna) => {
+  const extremo = fila['extremoConservado'];
+  if (!extremo || (columna !== `f${extremo}` && columna !== 'fc')) return undefined;
+  return Number(fila[columna]) > 0 ? 'positive' : 'negative';
+};
+
+export const COLUMNAS_REGLA_FALSA: IterationColumn[] = [
+  { key: 'n', label: 'n', align: 'right', width: '6%' },
   { key: 'a', label: 'a', align: 'right' },
   { key: 'b', label: 'b', align: 'right' },
-  { key: 'c', label: 'c (intersección)', align: 'right' },
-  { key: 'fc', label: 'f(c)', align: 'right' },
+  { key: 'fa', label: 'f(a)', align: 'right', tone: tonoDelValor },
+  { key: 'fb', label: 'f(b)', align: 'right', tone: tonoDelValor },
+  { key: 'c', label: 'c', align: 'right' },
+  { key: 'fc', label: 'f(c)', align: 'right', tone: tonoDelValor },
   { key: 'delta', label: '|Δc|', align: 'right' },
 ];
 

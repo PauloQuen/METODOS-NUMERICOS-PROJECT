@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { BiseccionService } from '../biseccion.service';
+import { LEYENDA_SIGNOS_BISECCION } from '../biseccion-explicacion';
 import { CAMPOS_CALCULADORA, COLUMNAS_BISECCION, DATOS_POR_DEFECTO } from '../biseccion.config';
 import { dibujarBiseccion } from '../biseccion.grafico';
 import { CalculadoraShell } from '../../../../../../shared/domain/calculadora-shell/calculadora-shell';
@@ -46,6 +47,7 @@ export class BiseccionCalculadora {
 
   /** Las columnas de la tabla. */
   readonly columnas = COLUMNAS_BISECCION;
+  readonly leyendaSignos = LEYENDA_SIGNOS_BISECCION;
 
   /** El dibujo de bisección. */
   readonly dibujar = dibujarBiseccion;

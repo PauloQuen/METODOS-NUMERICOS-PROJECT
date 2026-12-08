@@ -1,0 +1,39 @@
+.derivacion {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr);
+  align-items: center;
+  gap: var(--e-4);
+}
+
+.derivacion svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--c-borde-suave);
+  border-radius: var(--r-md);
+  background: var(--c-fondo);
+}
+
+.derivacion text {
+  fill: var(--c-texto-suave);
+  font-size: 13px;
+  font-family: var(--c-fuente);
+}
+
+.derivacion .ecuacion {
+  margin-bottom: var(--e-3);
+  padding: var(--e-3);
+  border: 1px solid var(--c-primario);
+  border-left-width: 4px;
+  border-radius: var(--r-md);
+  background: var(--c-primario-suave);
+  color: var(--c-primario-hover);
+  font-size: clamp(1.05rem, 2vw, 1.35rem);
+  font-weight: 700;
+  text-align: center;
+  overflow-x: auto;
+}
+
+@media (max-width: 720px) {
+  .derivacion { grid-template-columns: minmax(0, 1fr); }
+}

@@ -6,6 +6,7 @@ import type {
 } from '../../../../../shared/models/metodo.model';
 import { parsearFuncion } from '../../../../../shared/domain/numerico/evaluador-funciones';
 import { biseccion, type FilaBiseccion } from './biseccion.algoritmo';
+import { signosDeFila } from './biseccion-explicacion';
 
 /**
  * Orquestador de Bisección: el pegamento entre el contenido y el motor.
@@ -105,6 +106,7 @@ export class BiseccionService {
       n: fila.n,
       a: formatear(fila.a),
       b: formatear(fila.b),
+      ...signosDeFila(fila),
       c: formatear(fila.c),
       fc: formatear(fila.fc),
       error: formatear(fila.error),

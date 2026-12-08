@@ -1,0 +1,83 @@
+.cardano-demo { display: grid; gap: var(--e-4); min-width: 0; }
+.cardano-demo__caso {
+  display: grid;
+  justify-items: center;
+  gap: var(--e-1);
+  padding: clamp(1rem, 3vw, 1.6rem);
+  border: 2px solid var(--c-primario);
+  border-radius: var(--r-lg);
+  background: linear-gradient(135deg, var(--c-primario-suave), var(--c-superficie));
+  text-align: center;
+}
+.cardano-demo__caso > span { color: var(--c-texto-suave); font-size: var(--t-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.cardano-demo__ecuacion { color: var(--c-texto); font-size: clamp(1.15rem, 2.6vw, 1.55rem); font-weight: 700; }
+.cardano-demo__coeficientes { color: var(--c-texto-suave); font-size: var(--t-xs); }
+.cardano-demo__discriminante {
+  display: grid;
+  justify-items: center;
+  gap: var(--e-1);
+  width: 100%;
+  margin-top: var(--e-2);
+  padding-top: var(--e-3);
+  border-top: 1px solid var(--c-borde-suave);
+}
+.cardano-demo__discriminante > span { color: var(--c-texto-suave); font-size: var(--t-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.cardano-demo__delta-linea { color: var(--c-primario); font-size: clamp(1.05rem, 2.5vw, 1.5rem); font-weight: 700; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.cardano-demo__caso p { margin: 0; }
+.cardano-demo__etiqueta-caso { color: var(--c-ok-texto); font-size: var(--t-base); font-weight: 700; }
+.cardano-demo__figura { margin: 0; min-width: 0; }
+.cardano-demo__figura figcaption { margin-top: var(--e-2); color: var(--c-texto-suave); font-size: var(--t-xs); }
+.cardano-demo .grafica { width: 100%; height: auto; display: block; border: 1px solid var(--c-borde-suave); border-radius: var(--r-md); background: var(--c-fondo); }
+.cardano-demo .grafica text { fill: var(--c-texto-suave); font: 12px var(--c-fuente); }
+.cardano-demo .grafica .eje { stroke: var(--c-borde); stroke-width: 1.5; }
+.cardano-demo .grafica .rejilla { stroke: var(--c-borde-suave); stroke-dasharray: 3 4; }
+.cardano-demo .grafica .curva { fill: none; stroke: var(--c-texto); stroke-width: 2.8; }
+.cardano-demo .grafica .eje-etiqueta { fill: var(--c-texto); font-weight: 700; }
+.cardano-demo .grafica .raiz-cardano { fill: var(--c-ok-texto); stroke: var(--c-superficie); stroke-width: 2; }
+.cardano-demo .grafica .rotulo-raiz { fill: var(--c-ok-texto); font-weight: 700; }
+.cardano-demo__desarrollo {
+  display: grid;
+  gap: var(--e-4);
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 2px solid var(--c-primario);
+  border-radius: var(--r-lg);
+  background: var(--c-superficie);
+  box-shadow: 0 12px 30px rgb(0 0 0 / 8%);
+}
+.cardano-demo__desarrollo-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-3);
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: var(--e-3);
+  border-bottom: 1px solid var(--c-borde-suave);
+}
+.cardano-demo__desarrollo-cabecera h3 {
+  margin: var(--e-1) 0 0;
+  color: var(--c-texto);
+  font-size: clamp(1.25rem, 2.4vw, 1.6rem);
+}
+.cardano-demo__desarrollo .acciones { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+.cardano-demo__desarrollo .acciones button {
+  padding: var(--e-2) var(--e-4);
+  border-radius: var(--r-md);
+  font-size: var(--t-base);
+  font-weight: 600;
+}
+.cardano-demo__desarrollo .mensaje { margin: 0; }
+.cardano-demo__inicio { margin: 0; padding: var(--e-3); border-left: 4px solid var(--c-acento); border-radius: var(--r-sm); background: var(--c-acento-suave); color: var(--c-texto-suave); }
+.cardano-demo__pasos { display: grid; gap: var(--e-3); margin: 0; padding: 0; list-style: none; }
+.cardano-demo__pasos li { display: flex; align-items: flex-start; gap: var(--e-3); padding: var(--e-4); border: 1px solid var(--c-borde-suave); border-left: 4px solid var(--c-primario); border-radius: var(--r-md); background: var(--c-fondo); }
+.cardano-demo__pasos li.cardano-demo__paso--actual { border-left-color: var(--c-acento); background: var(--c-acento-suave); }
+.cardano-demo__numero { display: grid; place-items: center; flex: 0 0 2rem; height: 2rem; border-radius: 50%; background: var(--c-primario); color: var(--c-sobre-primario); font-weight: 700; }
+.cardano-demo__contenido { min-width: 0; }
+.cardano-demo__contenido h4 { margin: 0 0 var(--e-1); color: var(--c-texto); }
+.cardano-demo__contenido p { margin: 0; color: var(--c-texto-suave); overflow-wrap: anywhere; white-space: pre-line; }
+.cardano-demo__contenido .cardano-demo__resultado { margin-top: var(--e-2); color: var(--c-ok-texto); }
+@media (max-width: 720px) {
+  .cardano-demo__caso > strong { overflow-wrap: anywhere; }
+  .cardano-demo__desarrollo-cabecera { align-items: stretch; }
+  .cardano-demo__desarrollo .acciones { width: 100%; }
+  .cardano-demo__desarrollo .acciones button { flex: 1 1 auto; }
+}

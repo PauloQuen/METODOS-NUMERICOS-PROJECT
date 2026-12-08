@@ -188,6 +188,8 @@ export interface MetodoRegistrado {
 
   /** La recurrencia, para mostrarla al lado del nombre. */
   formula: string;
+  /** Versión TeX para las tarjetas de acceso directo. */
+  formulaTex?: string;
   /** La idea en una frase, sin jerga. */
   idea: string;
   /** Qué tiene que mirar el alumno para elegir este método y no otro. */
@@ -276,6 +278,7 @@ export const REGISTRO: readonly MetodoRegistrado[] = [
     familia: 'cerrados',
     estado: 'implementado',
     formula: 'xm = (a + b) / 2',
+    formulaTex: String.raw`x_m = \dfrac{a+b}{2}`,
     idea:
       'Corta el intervalo por la mitad y se queda con el lado donde f cambia de signo.',
     cuandoUsarlo:
@@ -305,6 +308,7 @@ export const REGISTRO: readonly MetodoRegistrado[] = [
     familia: 'cerrados',
     estado: 'implementado',
     formula: 'xm = b − f(b)·(b−a)/(f(b)−f(a))',
+    formulaTex: String.raw`x_m = b - \dfrac{f(b)(b-a)}{f(b)-f(a)}`,
     idea:
       'En vez de la mitad, toma donde la recta que une los extremos corta el eje.',
     cuandoUsarlo:
@@ -334,6 +338,7 @@ export const REGISTRO: readonly MetodoRegistrado[] = [
     familia: 'abiertos',
     estado: 'implementado',
     formula: 'xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ)',
+    formulaTex: String.raw`x_{n+1} = x_n - \dfrac{f(x_n)}{f'(x_n)}`,
     idea: 'Corta el eje con la recta TANGENTE en el punto actual.',
     cuandoUsarlo:
       'Cuando sabés f′ y la semilla está cerca de la raíz. Dobla las cifras buenas en cada paso: es el rey de la velocidad.',
@@ -359,6 +364,7 @@ export const REGISTRO: readonly MetodoRegistrado[] = [
     familia: 'abiertos',
     estado: 'implementado',
     formula: 'xₙ₊₁ = xₙ − f(xₙ)·(xₙ−xₙ₋₁)/(f(xₙ)−f(xₙ₋₁))',
+    formulaTex: String.raw`x_{n+1} = x_n - \dfrac{f(x_n)(x_n-x_{n-1})}{f(x_n)-f(x_{n-1})}`,
     idea:
       'Newton sin derivada: aproxima la pendiente con la secante entre los dos últimos puntos.',
     cuandoUsarlo:
@@ -393,6 +399,7 @@ export const REGISTRO: readonly MetodoRegistrado[] = [
     familia: 'abiertos',
     estado: 'implementado',
     formula: 'xₙ₊₁ = g(xₙ)',
+    formulaTex: String.raw`x_{n+1} = g(x_n)`,
     idea:
       'Reescribí f(x) = 0 como x = g(x) y solo iterá. Dibuja la telaraña.',
     cuandoUsarlo:
@@ -424,6 +431,7 @@ export const REGISTRO: readonly MetodoRegistrado[] = [
     familia: 'polinomios',
     estado: 'implementado',
     formula: 'x = −b/(3a) + ∛(−q/2 + √Δ) + ∛(−q/2 − √Δ)',
+    formulaTex: String.raw`x = -\dfrac{b}{3a} + \sqrt[3]{-\dfrac{q}{2}+\sqrt{\Delta}} + \sqrt[3]{-\dfrac{q}{2}-\sqrt{\Delta}}`,
     idea:
       'Resuelve la cúbica completa por álgebra, sin iterar: da la raíz en forma cerrada.',
     cuandoUsarlo:

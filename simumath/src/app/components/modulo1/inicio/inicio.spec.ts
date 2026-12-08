@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TestBed } from '@angular/core/testing';
 
+import { REGISTRO, rutaDeMetodo } from '../../../shared/domain/numerico/registro';
 import { Inicio } from './inicio';
 
 /**
@@ -69,12 +70,16 @@ describe('Inicio (Pantalla A)', () => {
     ]);
   });
 
-  it('mantiene el acceso al material transversal (secciones generales)', async () => {
+  it('reemplaza el material general por accesos directos a los métodos disponibles', async () => {
     const dom = await render();
-    const texto = dom.textContent ?? '';
+    const tarjetas = Array.from(dom.querySelectorAll<HTMLAnchorElement>('a.inicio__link'));
+    const metodos = REGISTRO.filter((m) => m.estado === 'implementado');
 
-    expect(texto).toContain('Material general del módulo');
-    expect(texto).toContain('Calculadoras');
-    expect(texto).toContain('Autoevaluación');
+    expect(dom.textContent).not.toContain('Material general del módulo');
+    expect(tarjetas.map((a) => a.getAttribute('href'))).toEqual(metodos.map(rutaDeMetodo));
+    expect(tarjetas.map((a) => a.querySelector('app-math [role="math"]')?.getAttribute('aria-label')))
+      .toEqual(metodos.map((m) => m.formula));
+    expect(tarjetas.every((a) => a.querySelector('app-math .katex') !== null)).toBeTrue();
+    expect(dom.querySelector('.inicio__links .katex-error')).toBeNull();
   });
 });

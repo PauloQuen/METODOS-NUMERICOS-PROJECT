@@ -15,9 +15,12 @@ export const SECANTE = {
 
 export const COLUMNAS_SECANTE: Columna[] = [
   { key: 'n', label: 'n', align: 'right' },
-  { key: 'xPrev', label: 'xₙ₋₁', align: 'right' },
-  { key: 'x', label: 'xₙ', align: 'right' },
-  { key: 'fx', label: 'f(xₙ)', align: 'right' },
+  { key: 'xAnterior', label: 'xₙ₋₁', align: 'right' },
+  { key: 'xPrev', label: 'xₙ', align: 'right' },
+  { key: 'fxAnterior', label: 'f(xₙ₋₁)', align: 'right' },
+  { key: 'fxActual', label: 'f(xₙ)', align: 'right' },
+  { key: 'x', label: 'xₙ₊₁', align: 'right' },
+  { key: 'fx', label: 'f(xₙ₊₁)', align: 'right' },
   { key: 'delta', label: '|Δx|', align: 'right' },
 ];
 

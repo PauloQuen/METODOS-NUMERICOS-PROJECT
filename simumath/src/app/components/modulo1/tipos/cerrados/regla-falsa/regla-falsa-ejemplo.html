@@ -102,24 +102,24 @@
       </div>
       <p class="mensaje" [class.completado]="terminado() && resultado().convergio" role="status">{{ mensaje() }}</p>
       @if (filas().length) {
-        <p class="ayuda-tabla">Historial de pasos. En pantallas pequeñas, desliza la tabla horizontalmente.</p>
+        <p class="ayuda-tabla">{{ leyendaValores }}</p>
         <div class="tabla-scroll" tabindex="0" role="region" aria-label="Historial de iteraciones de regla falsa">
-          <table><caption>Intervalo, corte de la cuerda y cambio absoluto</caption>
-            <thead><tr><th scope="col">n</th><th scope="col">a</th><th scope="col">b</th><th scope="col">c</th><th scope="col">f(c)</th><th scope="col">|c<sub>n</sub> − c<sub>n−1</sub>|</th></tr></thead>
+          <table class="tabla-regla-falsa"><caption>Intervalo, corte de la cuerda y cambio absoluto</caption>
+            <thead><tr><th scope="col">n</th><th scope="col">a</th><th scope="col">b</th><th scope="col">f(a)</th><th scope="col">f(b)</th><th scope="col">c</th><th scope="col">f(c)</th><th scope="col">|Δc|</th></tr></thead>
             <tbody>@for (fila of filas(); track fila.n) {
-              <tr [class.ultima]="fila.n === paso()"><th scope="row">{{ fila.n }}</th><td>{{ formato(fila.a) }}</td><td>{{ formato(fila.b) }}</td><td>{{ formato(fila.c) }}</td><td>{{ formato(fila.fc) }}</td><td>{{ formato(fila.delta) }}</td></tr>
+              <tr [class.ultima]="fila.n === paso()">
+                <th scope="row">{{ fila.n }}</th><td>{{ formatoDecimalTabla(fila.a) }}</td><td>{{ formatoDecimalTabla(fila.b) }}</td>
+                <td><span [class.signo-conservado]="fila.extremoConservado === 'a'" [class.signo-positivo]="fila.fa > 0">{{ formatoDecimalTabla(fila.fa) }}</span></td>
+                <td><span [class.signo-conservado]="fila.extremoConservado === 'b'" [class.signo-positivo]="fila.fb > 0">{{ formatoDecimalTabla(fila.fb) }}</span></td>
+                <td>{{ formatoDecimalTabla(fila.c) }}</td>
+                <td><span [class.signo-conservado]="fila.extremoConservado !== ''" [class.signo-positivo]="fila.fc > 0">{{ formatoDecimalTabla(fila.fc) }}</span></td>
+                <td>{{ formatoDecimalTabla(fila.delta) }}</td>
+              </tr>
             }</tbody>
           </table>
         </div>
       }
     </div>
-  </section>
-  <section><h2>Los pasos del algoritmo</h2>
-    <p class="subtitulo">Del paso 2 al 7 se repite hasta cumplir el criterio de parada o alcanzar el máximo.</p>
-    <ol class="pasos">@for (item of pasos; track $index) {
-      <li><span class="numero" aria-hidden="true">{{ $index + 1 }}</span><div><h3>{{ item[0] }}</h3><p>{{ item[1] }}</p></div></li>
-    }</ol>
-    <aside class="fundamento aplicado"><h3>Aplicado a este ejemplo</h3><p>{{ ejemplo().algoritmo }}</p></aside>
   </section>
   <section class="tarjeta"><h2>Conclusión y respuesta</h2><p>{{ ejemplo().conclusion }}</p></section>
 </article>

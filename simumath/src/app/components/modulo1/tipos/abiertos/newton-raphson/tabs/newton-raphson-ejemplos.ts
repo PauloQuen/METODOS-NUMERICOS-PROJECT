@@ -8,7 +8,7 @@ import { NewtonRaphsonEjemplo } from '../newton-raphson-ejemplo';
   standalone: true,
   imports: [NewtonRaphsonEjemplo],
   templateUrl: './newton-raphson-ejemplos.html',
-  styleUrl: './newton-raphson-ejemplos.scss',
+  styleUrls: ['./newton-raphson-ejemplos.scss', '../../../../shared/ejemplos.scss'],
 })
 export class NewtonRaphsonEjemplos {
   readonly ejemplos = EJEMPLOS_NEWTON;

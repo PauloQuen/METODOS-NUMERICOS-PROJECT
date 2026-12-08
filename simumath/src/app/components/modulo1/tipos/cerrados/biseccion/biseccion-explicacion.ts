@@ -1,3 +1,6 @@
+import type { FilaBiseccion } from './biseccion.algoritmo';
+import { extremoConCambio } from '../shared/extremo-con-cambio';
+
 /**
  * Textos explicativos que comparten la teoría y los ejemplos de Bisección.
  *
@@ -73,8 +76,20 @@ export const CRITERIOS_PARADA_BISECCION: {
   },
 ];
 
-/** Explicación de la velocidad de convergencia. */
-export const CONVERGENCIA_BISECCION =
-  'El ancho se reduce por un factor de 1/2 en cada reducción: Lₖ = (b₀ − a₀)/2ᵏ. ' +
-  'En el n-ésimo punto medio (n empieza en 1), la cota es (b₀ − a₀)/2ⁿ. ' +
-  'La reducción de esta cota es lineal y permite anticipar el número de iteraciones.';
+function signo(valor: number): string {
+  if (valor > 0) return '+';
+  if (valor < 0) return '−';
+  return valor === 0 ? '0' : '—';
+}
+
+export const LEYENDA_SIGNOS_BISECCION =
+  'Las columnas f(a), f(b) y f(c) muestran solo signos. Los dos signos resaltados indican la mitad que conserva el cambio de signo.';
+
+/** Calcula los signos antes de formatear los valores de la fila. */
+export function signosDeFila({ fa, fb, fc }: FilaBiseccion) {
+  const signoFa = signo(fa);
+  const signoFb = signo(fb);
+  const signoFc = signo(fc);
+  const extremoConservado = extremoConCambio(fa, fb, fc);
+  return { signoFa, signoFb, signoFc, extremoConservado };
+}

@@ -1,7 +1,6 @@
 import { Component, computed, input, signal } from '@angular/core';
 import type { Ejemplo } from '../../../../../shared/models/metodo.model';
 import { ejecutarSecante } from './secante.algoritmo';
-import { PASOS_SECANTE } from './secante-pasos';
 import { DemoIteracion, type ResumenIteracion } from '../shared/demo-iteracion';
 import { DemoEjes } from '../shared/demo-ejes';
 import { graficaDemo } from '../shared/demo-grafica';
@@ -29,7 +28,6 @@ export class SecanteEjemplo {
   readonly ejemplo = input.required<Ejemplo>();
   readonly funcion = input.required<(x: number) => number>();
   readonly paso = signal(0);
-  readonly pasos = PASOS_SECANTE;
   readonly semilla0 = computed(() => this.ejemplo().calculo.x0 ?? 0);
   readonly semilla1 = computed(() => this.ejemplo().calculo.x1 ?? 1);
   readonly tolerancia = computed(() => this.ejemplo().calculo.tol ?? 0.00001);
@@ -40,22 +38,14 @@ export class SecanteEjemplo {
     criterio: 'absoluto',
   }));
 
-  // Reconstruimos la pareja que originó cada recta a partir de las filas
-  // del motor. No se conserva un extremo fijo como en Regla falsa.
-  readonly filas = computed<FilaDemo[]>(() => {
-    let anterior = this.semilla0();
-    return this.resultado().filas.slice(0, this.paso()).map(fila => {
-      const f0 = this.funcion()(anterior);
-      const f1 = this.funcion()(fila.xPrev);
-      const actual = {
-        n: fila.n, x0: anterior, f0, x1: fila.xPrev, f1, xn: fila.x,
-        pendiente: (f1 - f0) / (fila.xPrev - anterior),
-        delta: fila.delta ?? Math.abs(fila.x - fila.xPrev),
-      };
-      anterior = fila.xPrev;
-      return actual;
-    });
-  });
+  readonly filas = computed<FilaDemo[]>(() =>
+    this.resultado().filas.slice(0, this.paso()).map(fila => ({
+      n: fila.n, x0: fila.xAnterior, f0: fila.fxAnterior,
+      x1: fila.xPrev, f1: fila.fxActual, xn: fila.x,
+      pendiente: (fila.fxActual - fila.fxAnterior) / (fila.xPrev - fila.xAnterior),
+      delta: fila.delta ?? Math.abs(fila.x - fila.xPrev),
+    })),
+  );
   readonly actual = computed(() => this.filas().at(-1));
   readonly terminado = computed(() => this.paso() >= this.resultado().filas.length);
   readonly grafica = computed(() => graficaDemo(

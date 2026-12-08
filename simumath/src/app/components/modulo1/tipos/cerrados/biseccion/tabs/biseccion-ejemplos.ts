@@ -23,7 +23,7 @@ import { BiseccionEjemplo } from '../biseccion-ejemplo';
   standalone: true,
   imports: [BiseccionEjemplo],
   templateUrl: './biseccion-ejemplos.html',
-  styleUrl: './biseccion-ejemplos.scss',
+  styleUrls: ['./biseccion-ejemplos.scss', '../../../../shared/ejemplos.scss'],
 })
 export class BiseccionEjemplos {
   private readonly servicio = inject(BiseccionService);

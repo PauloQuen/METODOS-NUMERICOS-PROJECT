@@ -1,7 +1,6 @@
 import { Component, computed, input, signal } from '@angular/core';
 import type { Ejemplo } from '../../../../../shared/models/metodo.model';
 import { newtonRaphson } from './newton-raphson.algoritmo';
-import { PASOS_NEWTON } from './newton-raphson-pasos';
 import { DemoIteracion, type ResumenIteracion } from '../shared/demo-iteracion';
 import { DemoEjes } from '../shared/demo-ejes';
 import { graficaDemo } from '../shared/demo-grafica';
@@ -18,7 +17,6 @@ export class NewtonRaphsonEjemplo {
   readonly ejemplo = input.required<Ejemplo>();
   readonly funcion = input.required<(x: number) => number>();
   readonly paso = signal(0);
-  readonly pasos = PASOS_NEWTON;
   readonly semilla = computed(() => this.ejemplo().calculo.x0 ?? 1);
   readonly tolerancia = computed(() => this.ejemplo().calculo.tol ?? 0.00001);
   readonly clipId = computed(() => `${this.ejemplo().id}-tangentes-clip`);
@@ -27,20 +25,13 @@ export class NewtonRaphsonEjemplo {
     maxIter: this.ejemplo().calculo.maxIter ?? 100, criterio: 'absoluto',
   }));
 
-  // El motor guarda la x nueva. La tangente parte de la semilla o de la
-  // aproximación anterior, como en la demostración de Teoría.
-  readonly filas = computed(() => {
-    let anterior = this.semilla();
-    return this.resultado().filas.slice(0, this.paso()).map(fila => {
-      const actual = {
-        n: fila.n, x: anterior, fx: this.funcion()(anterior),
-        fpx: fila.fpx, xn: fila.x,
-        delta: fila.delta ?? Math.abs(fila.x - anterior),
-      };
-      anterior = fila.x;
-      return actual;
-    });
-  });
+  readonly filas = computed(() =>
+    this.resultado().filas.slice(0, this.paso()).map(fila => ({
+      n: fila.n, x: fila.xActual, fx: fila.fxActual,
+      fpx: fila.fpx, xn: fila.x,
+      delta: fila.delta ?? Math.abs(fila.x - fila.xActual),
+    })),
+  );
   readonly actual = computed(() => this.filas().at(-1));
   readonly terminado = computed(() => this.paso() >= this.resultado().filas.length);
   readonly grafica = computed(() => graficaDemo(

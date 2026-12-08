@@ -6,7 +6,7 @@
       <p>Parte de una sola semilla: trazas la tangente en ese punto y donde corta al eje x está la siguiente aproximación.</p>
     </div>
     <div class="formula">
-      <strong>xₙ₊₁ = xₙ − f(xₙ) / f′(xₙ)</strong>
+      <strong>{{ formulaTex }}</strong>
       <span>Pendiente de la tangente: f′(x₀) = f(x₀) / b</span>
       <small>¡sigue la tangente!</small>
     </div>
@@ -60,13 +60,14 @@
       @if (filas().length) {
         <p class="ayuda-tabla">Historial de pasos. En pantallas pequeñas, desliza la tabla horizontalmente.</p>
         <div class="tabla-scroll" tabindex="0" role="region" aria-label="Historial de iteraciones de Newton-Raphson">
-          <table>
+          <table class="tabla-iteraciones-abiertos">
             <caption>Iteraciones, tangente y desplazamiento</caption>
             <thead><tr>
               <th scope="col">n</th>
-              <th scope="col">x<sub>n</sub></th>
-              <th scope="col">f(x<sub>n</sub>)</th>
-              <th scope="col">x<sub>n+1</sub></th>
+              <th scope="col">xₙ</th>
+              <th scope="col">f(xₙ)</th>
+              <th scope="col">f′(xₙ)</th>
+              <th scope="col">xₙ₊₁</th>
               <th scope="col">|Δx|</th>
             </tr></thead>
             <tbody>
@@ -75,6 +76,7 @@
                   <th scope="row">{{ fila.n }}</th>
                   <td>{{ formato(fila.x) }}</td>
                   <td>{{ formato(fila.fx) }}</td>
+                  <td>{{ formatoDelta(fila.fpx) }}</td>
                   <td>{{ formato(fila.xn) }}</td>
                   <td>{{ formatoDelta(fila.delta) }}</td>
                 </tr>

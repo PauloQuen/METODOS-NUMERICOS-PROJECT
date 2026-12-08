@@ -6,6 +6,7 @@ import type {
 } from '../../../../../shared/models/metodo.model';
 import { parsearFuncion } from '../../../../../shared/domain/numerico/evaluador-funciones';
 import { reglaFalsa, type FilaReglaFalsa } from './regla-falsa.algoritmo';
+import { formatoDecimalTabla } from './regla-falsa-tabla';
 
 @Injectable({ providedIn: 'any' })
 export class ReglaFalsaService {
@@ -40,11 +41,14 @@ export class ReglaFalsaService {
 
     const filas = r.filas.map((fila: FilaReglaFalsa) => ({
       n: fila.n,
-      a: formatear(fila.a),
-      b: formatear(fila.b),
-      c: formatear(fila.c),
-      fc: formatear(fila.fc),
-      delta: fila.delta === undefined ? '—' : formatear(fila.delta),
+      a: formatoDecimalTabla(fila.a, 8),
+      b: formatoDecimalTabla(fila.b, 8),
+      fa: formatoDecimalTabla(fila.fa, 8),
+      fb: formatoDecimalTabla(fila.fb, 8),
+      c: formatoDecimalTabla(fila.c, 8),
+      fc: formatoDecimalTabla(fila.fc, 8),
+      extremoConservado: fila.extremoConservado,
+      delta: formatoDecimalTabla(fila.delta, 8),
     }));
 
     const filaFinal = r.convergio ? filas.length - 1 : undefined;

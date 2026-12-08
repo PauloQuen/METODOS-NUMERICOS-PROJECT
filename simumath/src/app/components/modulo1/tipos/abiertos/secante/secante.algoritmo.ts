@@ -4,7 +4,10 @@ import { CRITERIO_POR_DEFECTO } from '../../../../../shared/domain/numerico/crit
 
 export interface FilaSecante {
   n: number;
+  xAnterior: number;
+  fxAnterior: number;
   xPrev: number;
+  fxActual: number;
   x: number;
   fx: number;
   delta: number | undefined;
@@ -66,7 +69,10 @@ export function ejecutarSecante(entrada: EntradaSecante): ResultadoSecante {
   const r = secante(f, x0, x1, tol, maxIter, criterio);
   const filas: FilaSecante[] = (r.rows ?? []).map((row: any) => ({
     n: Number(row.i ?? row.n),
-    xPrev: Number(row['xᵢ₋₁'] ?? row.xPrev),
+    xAnterior: Number(row.xAnterior),
+    fxAnterior: Number(row.fxAnterior),
+    xPrev: Number(row.xActual),
+    fxActual: Number(row.fxActual),
     x: Number(row['xᵢ'] ?? row.x),
     fx: Number(row['f(xᵢ)'] ?? row.fx),
     delta:

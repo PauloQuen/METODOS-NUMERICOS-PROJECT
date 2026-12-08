@@ -291,42 +291,33 @@ export const TEORIA_REGLA_FALSA: ContenidoTeoria = {
 export const EJEMPLOS_REGLA_FALSA: Ejemplo[] = [
   {
     id: 'regla-falsa-ej1',
-    titulo: 'x − cos(x) = 0: la ecuación del punto fijo',
+    titulo: 'sen(x) = 0: los dos extremos cambian',
     tipo: 'numerico',
-    ecuacion: 'x − cos(x) = 0 en [0, 1]',
+    ecuacion: 'sen(x) = 0 en [−2, 2.5]',
     parametros: [
-      { etiqueta: 'Función', valor: 'f(x) = x − cos(x)' },
-      { etiqueta: 'Intervalo', valor: '[0, 1]' },
-      { etiqueta: 'Tolerancia', valor: '10⁻⁵' },
+      { etiqueta: 'Función', valor: 'f(x) = sen(x), con x en radianes' },
+      { etiqueta: 'Intervalo', valor: '[−2, 2.5]' },
+      { etiqueta: 'Tolerancia', valor: '10⁻³' },
     ],
     interpretacion:
-      'El mismo problema que la bisección (x = cos(x) reescrito como x − cos(x) = 0), ' +
-      'pero acá la cuerda rinde muchísimo: el primer cruce ya cae en c = 0.6851, ' +
-      'cuando el punto medio de la bisección arrancaba en 0.5. Con la tolerancia ' +
-      'de 10⁻⁵ la regla falsa converge en 5 iteraciones; la bisección necesitaba 17.',
+      'Los cortes de la cuerda caen a ambos lados de la raíz. En el primer paso cambia b; ' +
+      'en el segundo cambia a. La tabla muestra cómo se alternan los extremos sin perder el cambio de signo.',
     pasos: [
-      'Paso 0 — Condición de arranque: f(0) = 0 − 1 = −1 y f(1) = 1 − cos(1) = 0.4597. ' +
-        'Producto negativo: hay cambio de signo, la raíz existe en [0, 1].',
-      'Paso 1 — La cuerda: c = 0 − (−1)·(1 − 0) / (0.4597 − (−1)) = 1/1.4597 = 0.6851. ' +
-        'f(0.6851) = 0.6851 − cos(0.6851) = 0.6851 − 0.7744 = −0.0893.',
-      'Paso 2 — f(0) = −1 y f(0.6851) = −0.0893 tienen el MISMO signo: la raíz no está ' +
-        'en [0, 0.6851]. Se descarta esa parte: a pasa a 0.6851.',
-      'Paso 3 — Nueva cuerda con f(0.6851) = −0.0893 y f(1) = 0.4597: ' +
-        'c = 0.6851 − (−0.0893)·(0.3149) / (0.4597 − (−0.0893)) = 0.7363. f(0.7363) = −0.0047.',
+      'Paso 0 — Condición de Bolzano: sen(−2) ≈ −0.909297 y sen(2.5) ≈ 0.598472. El seno es continuo y los signos son opuestos.',
+      'Paso 1 — Primer corte: c = −2 − sen(−2)·(2.5 − (−2))/(sen(2.5) − sen(−2)) ≈ 0.713835. ' +
+        'Como f(c₁) ≈ 0.654738, se conserva [−2, c₁]: cambia b.',
+      'Paso 2 — Segundo corte: c₂ ≈ −0.422233 y f(c₂) ≈ −0.409798. Se conserva [c₂, c₁]: cambia a.',
+      'Paso 3 — Tercer corte: c₃ ≈ 0.015102 y f(c₃) ≈ 0.015102. El valor de b vuelve a cambiar.',
     ],
     algoritmo:
-      'La cuerda entre (0, −1) y (1, 0.4597) cruza el eje en 0.6851 en el primer paso, ' +
-      'y ya en el segundo el corte queda en 0.7363, a menos de 0.003 de la raíz. ' +
-      'Cada paso renueva el extremo izquierdo; el extremo derecho se clava en 1.',
+      'Cada corte positivo reemplaza el extremo derecho y cada corte negativo reemplaza el izquierdo. ' +
+      'En este intervalo, los primeros cortes alternan de signo, por lo que ninguno de los dos extremos permanece fijo durante todo el cálculo.',
     criterio:
-      'La parada por |Δc| < 10⁻⁵ se alcanza en la iteración 5, con ' +
-      '|Δc| = 6.6516 × 10⁻⁶. La bisección necesitaba 17 iteraciones.',
+      'En la iteración 5, |Δc| ≈ 0.000441407, por debajo de la tolerancia de 10⁻³.',
     conclusion:
-      'x ≈ 0.73908478, con un desplazamiento final de 6.6516 × 10⁻⁶. El valor exacto ' +
-      'es 0.7390851332, así que la diferencia real (3.508 × 10⁻⁷) es menor que el ' +
-      'desplazamiento que disparó la parada. Este es el punto de equilibrio entre ' +
-      'la recta identidad y el coseno.',
-    calculo: { funcion: 'x - cos(x)', a: 0, b: 1, tol: 0.00001, maxIter: 100 },
+      'x ≈ 0 en 5 iteraciones. La única raíz exacta de sen(x) en [−2, 2.5] es x = 0. ' +
+      'Ambos extremos se renovaron durante el cálculo.',
+    calculo: { funcion: 'sen(x)', a: -2, b: 2.5, tol: 0.001, maxIter: 100 },
   },
 
   {

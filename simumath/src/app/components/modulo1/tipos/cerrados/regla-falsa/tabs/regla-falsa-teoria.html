@@ -7,7 +7,7 @@
         traza una recta entre los dos extremos y toma donde corta al eje x.</p>
     </div>
     <div class="formula">
-      <strong>c = b − f(b)·(b − a) / (f(b) − f(a))</strong>
+      <strong>{{ formulaTex }}</strong>
       <span>El corte con el eje x de la recta que une (a, f(a)) y (b, f(b)).</span>
       <small>Usa los valores de f, no solo el signo.</small>
     </div>
@@ -105,17 +105,20 @@
       <p class="mensaje" [class.completado]="terminado() && resultado().convergio" role="status">{{ mensaje() }}</p>
 
       @if (filas().length) {
-        <p class="ayuda-tabla">Historial de pasos. En pantallas pequeñas, desliza la tabla horizontalmente.</p>
+        <p class="ayuda-tabla">{{ leyendaValores }}</p>
         <div class="tabla-scroll" tabindex="0" role="region" aria-label="Historial de iteraciones de regla falsa">
-          <table>
+          <table class="tabla-regla-falsa">
             <caption>Intervalo, corte de la cuerda y cambio absoluto</caption>
-            <thead><tr><th scope="col">n</th><th scope="col">a</th><th scope="col">b</th><th scope="col">c</th><th scope="col">f(c)</th><th scope="col">|cₙ − cₙ₋₁|</th></tr></thead>
+            <thead><tr><th scope="col">n</th><th scope="col">a</th><th scope="col">b</th><th scope="col">f(a)</th><th scope="col">f(b)</th><th scope="col">c</th><th scope="col">f(c)</th><th scope="col">|Δc|</th></tr></thead>
             <tbody>
               @for (fila of filas(); track fila.n) {
                 <tr [class.ultima]="fila.n === paso()">
-                  <th scope="row">{{ fila.n }}</th><td>{{ formato(fila.a) }}</td><td>{{ formato(fila.b) }}</td>
-                  <td>{{ formato(fila.c) }}</td><td>{{ formato(fila.fc) }}</td>
-                  <td>{{ formato(fila.delta) }}</td>
+                  <th scope="row">{{ fila.n }}</th><td>{{ formatoDecimalTabla(fila.a) }}</td><td>{{ formatoDecimalTabla(fila.b) }}</td>
+                  <td><span [class.signo-conservado]="fila.extremoConservado === 'a'" [class.signo-positivo]="fila.fa > 0">{{ formatoDecimalTabla(fila.fa) }}</span></td>
+                  <td><span [class.signo-conservado]="fila.extremoConservado === 'b'" [class.signo-positivo]="fila.fb > 0">{{ formatoDecimalTabla(fila.fb) }}</span></td>
+                  <td>{{ formatoDecimalTabla(fila.c) }}</td>
+                  <td><span [class.signo-conservado]="fila.extremoConservado !== ''" [class.signo-positivo]="fila.fc > 0">{{ formatoDecimalTabla(fila.fc) }}</span></td>
+                  <td>{{ formatoDecimalTabla(fila.delta) }}</td>
                 </tr>
               }
             </tbody>
@@ -128,19 +131,24 @@
   <section aria-labelledby="derivacion-titulo">
     <h2 id="derivacion-titulo">De dónde sale la fórmula</h2>
     <p class="subtitulo">Los dos triángulos comparten el ángulo de la recta, por lo que sus lados son proporcionales.</p>
-    <div class="card derivacion">
-      <svg viewBox="0 0 460 230" role="img" aria-label="Triángulos semejantes utilizados para deducir la fórmula">
-        <polygon points="60,190 400,190 400,30" class="triangulo-grande" />
-        <polygon points="166,140 400,140 400,30" class="triangulo-pequeno" />
-        <line x1="20" x2="440" y1="140" y2="140" class="eje" />
-        <circle cx="60" cy="190" r="4" class="punto-grande" /><circle cx="400" cy="30" r="4" class="punto-pequeno" /><circle cx="166" cy="140" r="5" class="punto-c" />
-        <text x="60" y="210" text-anchor="middle">a</text><text x="400" y="210" text-anchor="middle">b</text>
-        <text x="166" y="130" text-anchor="middle" class="rotulo-c">c</text>
-        <text x="230" y="208" text-anchor="middle">b − a</text><text x="283" y="158" text-anchor="middle">b − c</text>
-        <text x="410" y="170">f(b) − f(a)</text><text x="410" y="88">f(b)</text>
+    <div class="tarjeta derivacion">
+      <svg viewBox="0 0 500 180" role="img" aria-label="Triángulos semejantes utilizados para deducir la fórmula">
+        <polygon points="60,150 400,150 400,30" class="triangulo-grande" />
+        <polygon points="179,108 400,108 400,30" class="triangulo-pequeno" />
+        <line x1="20" x2="440" y1="108" y2="108" class="eje" />
+        <circle cx="60" cy="150" r="4" class="punto-grande" />
+        <circle cx="400" cy="30" r="4" class="punto-pequeno" />
+        <circle cx="179" cy="108" r="5" class="punto-c" />
+        <text x="60" y="168" text-anchor="middle">a</text>
+        <text x="400" y="168" text-anchor="middle">b</text>
+        <text x="179" y="98" text-anchor="middle" class="rotulo-c">c</text>
+        <text x="230" y="168" text-anchor="middle">b − a</text>
+        <text x="290" y="127" text-anchor="middle">b − c</text>
+        <text x="410" y="135">f(b) − f(a)</text>
+        <text x="410" y="73">f(b)</text>
       </svg>
       <div>
-        <div class="ecuacion">(b − c) / (b − a) = f(b) / (f(b) − f(a))</div>
+        <div class="ecuacion">{{ proporcionTex }}</div>
         <p>Al despejar c se obtiene la fórmula de arriba. El triángulo verde es proporcional al triángulo rojo.</p>
       </div>
     </div>
@@ -151,7 +159,16 @@
     <p class="subtitulo">Del paso 2 al 7 se repite hasta cumplir el criterio de parada o alcanzar el máximo.</p>
     <ol class="pasos">
       @for (paso of pasos; track $index) {
-        <li><span class="numero" aria-hidden="true">{{ $index + 1 }}</span><div><h3>{{ paso[0] }}</h3><p>{{ paso[1] }}</p></div></li>
+        <li>
+          <span class="numero" aria-hidden="true">{{ $index + 1 }}</span>
+          <div class="paso-contenido">
+            <h3>{{ paso[0] }}</h3>
+            <p>{{ paso[1] }}</p>
+            @if (paso[2]; as formula) {
+              <p class="paso-formula">{{ formula }}</p>
+            }
+          </div>
+        </li>
       }
     </ol>
   </section>

@@ -421,6 +421,10 @@ export function secante(
       'xᵢ₋₁': fmt(xCur),
       'f(xᵢ)': fmt(fNext),
       '|Δx|': fmt(delta),
+      xAnterior: xPrev,
+      fxAnterior: fPrev,
+      xActual: xCur,
+      fxActual: fCur,
     });
     iteracionesHechas = i;
 
@@ -595,6 +599,9 @@ export function newton(
       'f(xᵢ)': fmt(fNext),
       "f'(xᵢ)": fmt(fp),
       '|Δx|': fmt(delta),
+      xActual: x,
+      fxActual: fx,
+      derivadaActual: fp,
     });
     iteracionesHechas = i;
 
