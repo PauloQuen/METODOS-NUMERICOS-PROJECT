@@ -1,0 +1,57 @@
+/* ==========================================================================
+   Estilos compartidos para las pestañas de EJEMPLOS del Módulo 5 (EDO).
+   Lista numerada idéntica al Módulo 1 con píldora "Ejemplo N".
+   ========================================================================== */
+
+.ejemplos {
+  counter-reset: ejemplo;
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-5);
+}
+
+.ejemplos__encabezado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2);
+}
+
+.ejemplos__titulo {
+  margin: 0;
+  font-size: clamp(1.3rem, 3vw, 1.75rem);
+  line-height: var(--t-linea-titulo);
+  color: var(--c-texto);
+}
+
+.ejemplos__intro {
+  margin: 0;
+  max-width: 75ch;
+  color: var(--c-texto-suave);
+  line-height: var(--t-linea-libre);
+}
+
+.ejemplos > .ejemplos__bloque {
+  counter-increment: ejemplo;
+  display: block;
+  min-width: 0;
+  margin-block: var(--e-2);
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--c-borde-suave);
+  border-top: 5px solid var(--c-primario);
+  border-radius: var(--r-lg);
+  background: var(--c-superficie);
+  box-shadow: var(--sombra-1);
+
+  &::before {
+    content: 'Ejemplo ' counter(ejemplo);
+    display: block;
+    width: fit-content;
+    margin-bottom: var(--e-5);
+    padding: var(--e-2) var(--e-4);
+    border-radius: var(--r-full);
+    background: var(--c-primario);
+    color: var(--c-sobre-primario);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+}

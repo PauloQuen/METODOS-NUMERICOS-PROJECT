@@ -2,6 +2,8 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { EulerTeoria } from '../tipos/edo-clasicos/euler/tabs/euler-teoria';
 import { Rk4Teoria } from '../tipos/edo-clasicos/rk4/tabs/rk4-teoria';
+import { EulerEjemplos } from '../tipos/edo-clasicos/euler/tabs/euler-ejemplos';
+import { Rk4Ejemplos } from '../tipos/edo-clasicos/rk4/tabs/rk4-ejemplos';
 
 describe('Teoría interactiva del Módulo 5 (SVG + KaTeX)', () => {
   beforeEach(() =>
@@ -39,6 +41,59 @@ describe('Teoría interactiva del Módulo 5 (SVG + KaTeX)', () => {
       expect(host.querySelector('.operacion-actual')?.textContent).not.toContain('/');
       expect(svg!.innerHTML).not.toMatch(/NaN|Infinity/);
       expect(host.querySelectorAll('tbody tr').length).toBe(2);
+      expect(host.querySelectorAll('app-recursos-teoria a.recurso').length).toBeGreaterThanOrEqual(4);
+      expect(host.querySelector('article.teoria > :last-child')?.tagName.toLowerCase()).toBe(
+        'app-recursos-teoria',
+      );
+    });
+  }
+
+  for (const tipo of [EulerEjemplos, Rk4Ejemplos]) {
+    it(`${tipo.name} presenta 4 ejemplos estilo Módulo 1 con SVG sin canvas y KaTeX sin '/'`, async () => {
+      const fixture = TestBed.createComponent<unknown>(tipo);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const host = fixture.nativeElement as HTMLElement;
+      expect(host.querySelectorAll('.ejemplos__bloque').length).toBe(4);
+      expect(host.querySelector('canvas')).toBeNull();
+
+      const graficas = Array.from(host.querySelectorAll('svg.grafica'));
+      expect(graficas.length).toBe(4);
+      for (const svg of graficas) {
+        expect(svg.innerHTML).not.toMatch(/NaN|Infinity/);
+      }
+
+      expect(host.querySelector('.katex-error')).toBeNull();
+
+      const btnSiguiente = Array.from(host.querySelectorAll('button')).find(
+        (b) => b.textContent?.trim() === 'Siguiente paso',
+      )!;
+      expect(btnSiguiente).toBeTruthy();
+      btnSiguiente.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(host.querySelector('.katex-error')).toBeNull();
+      expect(host.querySelector('.operacion-actual')?.textContent).not.toContain('/');
+
+      if (tipo === Rk4Ejemplos) {
+        const tarjetas = Array.from(host.querySelectorAll('.ejemplos__bloque'));
+        expect(tarjetas[0].querySelector('.poligonal-euler-comp')).not.toBeNull();
+        const chk = tarjetas[0].querySelector<HTMLInputElement>('.comparar-toggle input')!;
+        chk.checked = false;
+        chk.dispatchEvent(new Event('change'));
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(tarjetas[0].querySelector('.poligonal-euler-comp')).toBeNull();
+        const btnVerTodo2 = Array.from(tarjetas[1].querySelectorAll('button')).find(
+          (b) => b.textContent?.trim() === 'Ver todo',
+        )!;
+        btnVerTodo2.click();
+        fixture.detectChanges();
+        await fixture.whenStable();
+        expect(tarjetas[1].querySelector('.poligonal-euler-comp')).not.toBeNull();
+      }
     });
   }
 
