@@ -1,69 +1,67 @@
-import { Component, computed } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { UiCard } from '../../../shared/ui/ui-card/ui-card';
+import { Breadcrumb, type TramoBreadcrumb } from '../../../shared/layout/breadcrumb/breadcrumb';
+import { MathFormula } from '../../../shared/math/math';
+import { MathTexto } from '../../../shared/math/math-texto';
+import { Badge } from '../../../shared/ui/badge/badge';
+import { Btn } from '../../../shared/ui/btn/btn';
 import {
   FAMILIAS_MODULO2,
   REGISTRO_MODULO2,
   metodosDeFamiliaModulo2,
+  resumenDeMetodoModulo2,
   rutaDeFamiliaModulo2,
   rutaDeMetodoModulo2,
-  type FamiliaModulo2,
-  type MetodoModulo2,
+  type FamiliaModulo2Key,
 } from '../registro-modulo2';
 
+/** Una familia con sus métodos ya resueltos y su conteo de disponibles. */
+interface TarjetaFamiliaModulo2 {
+  key: FamiliaModulo2Key;
+  nombre: string;
+  principio: string;
+  descripcion: string;
+  metodos: ReturnType<typeof metodosDeFamiliaModulo2>;
+  disponibles: number;
+}
+
 /**
- * Pantalla de entrada del Módulo 2.
+ * PANTALLA A — "¿Qué método quieres estudiar hoy?" (Módulo 2)
  *
- * ── Qué hace y qué NO hace ───────────────────────────────────────────
- * Presenta el módulo: qué es un sistema lineal, cómo se clasifican los
- * métodos y cuál conviene en cada caso. NO calcula nada.
- *
- * Todos los datos salen del REGISTRO (`registro-modulo2.ts`). Si mañana
- * se agrega un método, esta pantalla no se toca: aparece solo. Ese es
- * el motivo de que el registro sea la fuente única de verdad y no un
- * simple listado de constantes en la vista.
+ * Puerta de entrada al Módulo 2: presenta las dos familias (métodos
+ * directos e iterativos) para navegar hacia `/modulo2/tipos/:familia`,
+ * además de accesos directos a cada método implementado.
  */
-interface TarjetaMetodo {
-  metodo: MetodoModulo2;
-  ruta: string;
-  /** La frase corta que resume si itera o no. */
-  resumen: string;
-}
-
-interface BloqueFamilia {
-  familia: FamiliaModulo2;
-  ruta: string;
-  metodos: TarjetaMetodo[];
-}
-
 @Component({
   selector: 'app-modulo2-inicio',
   standalone: true,
-  imports: [RouterLink, UiCard],
+  imports: [RouterLink, Breadcrumb, Badge, Btn, MathFormula, MathTexto],
   templateUrl: './inicio.html',
   styleUrl: './inicio.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InicioModulo2 {
-  readonly familias = FAMILIAS_MODULO2;
+  readonly rutaFamilia = rutaDeFamiliaModulo2;
+  readonly rutaDe = rutaDeMetodoModulo2;
+  readonly resumenDe = resumenDeMetodoModulo2;
 
-  /** Un bloque por familia, con sus métodos ya resueltos. */
-  readonly bloques = computed<BloqueFamilia[]>(() =>
-    FAMILIAS_MODULO2.map((familia) => ({
-      familia,
-      ruta: rutaDeFamiliaModulo2(familia.key),
-      metodos: metodosDeFamiliaModulo2(familia.key).map((metodo) => ({
-        metodo,
-        ruta: rutaDeMetodoModulo2(metodo),
-        resumen: metodo.iterativo
-          ? 'Itera: tabla de iteraciones y criterio de parada.'
-          : 'Pasos fijos: no itera y no tiene criterio de parada.',
-      })),
-    })),
+  readonly miga: TramoBreadcrumb[] = [
+    { texto: 'Portal', ruta: '/home' },
+    { texto: 'Módulo 2' },
+  ];
+
+  readonly textoBajada = String.raw`Un sistema lineal se escribe $A\mathbf{x} = \mathbf{b}$: la matriz $A$ contiene los coeficientes, $\mathbf{x}$ las incógnitas y $\mathbf{b}$ los términos independientes. Elegí entre sus dos familias: métodos directos (triangularizan de una vez) o métodos iterativos (aproximan paso a paso).`;
+
+  readonly familias = computed<TarjetaFamiliaModulo2[]>(() =>
+    FAMILIAS_MODULO2.map((f) => {
+      const metodos = metodosDeFamiliaModulo2(f.key);
+      return {
+        ...f,
+        metodos,
+        disponibles: metodos.filter((m) => m.estado === 'implementado').length,
+      };
+    }),
   );
 
-  /** Cuántos métodos hay en total, para el resumen de arriba. */
-  readonly total = REGISTRO_MODULO2.length;
-
-  /** Cuántos de ellos están listos para usarse. */
-  readonly listos = REGISTRO_MODULO2.filter((m) => m.estado === 'implementado').length;
+  readonly metodos = REGISTRO_MODULO2.filter((m) => m.estado === 'implementado');
 }

@@ -1,7 +1,12 @@
-import { Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
+import { Breadcrumb, type TramoBreadcrumb } from '../../../../shared/layout/breadcrumb/breadcrumb';
+import { MathFormula } from '../../../../shared/math/math';
+import { MathTexto } from '../../../../shared/math/math-texto';
+import { Badge } from '../../../../shared/ui/badge/badge';
+import { Btn } from '../../../../shared/ui/btn/btn';
 import {
   FAMILIAS_MODULO2,
   metodosDeFamiliaModulo2,
@@ -12,51 +17,36 @@ import {
 } from '../../registro-modulo2';
 
 /**
- * Pantalla de una familia de métodos ("Métodos directos" / "Métodos
- * iterativos").
+ * PANTALLA B — Lista de métodos de una familia del Módulo 2.
+ * `/modulo2/tipos/directos` · `/modulo2/tipos/iterativos`
  *
- * ── Un solo componente para las dos familias ──────────────────────────
- * Las dos familias se muestran IGUAL: misma lista de métodos, misma
- * ficha. Lo único que cambia es el nombre y la explicación. Si hubiera
- * un componente por familia, el próximo método obligaría a duplicar la
- * ficha entera. Acá la familia se resuelve con un parámetro de ruta y
- * todo lo demás sale del registro.
- *
- * Ojo: si la ruta trae una familia que no existe, se manda al inicio
- * del módulo en vez de dejar una pantalla vacía.
+ * Lee el parámetro `:familia` de la ruta de forma reactiva y deriva todo
+ * el contenido desde `registro-modulo2.ts`, con respaldo seguro a la
+ * primera familia si la URL no coincide con ninguna registrada.
  */
 @Component({
   selector: 'app-modulo2-tipo-metodos',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, Breadcrumb, Badge, Btn, MathFormula, MathTexto],
   templateUrl: './tipo-metodos.html',
   styleUrl: './tipo-metodos.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TipoMetodosModulo2 {
   private readonly route = inject(ActivatedRoute);
 
-  /**
-   * La familia, leída de la ruta.
-   *
-   * Se lee del parámetro y NO se guarda en un signal propio: si el
-   * alumno navega de "directos" a "iterativos" sin salir del componente,
-   * el signal propio quedaría desactualizado. Con `toSignal` del
-   * observable de la ruta, el valor se recalcula solo.
-   */
   private readonly familiaActual = toSignal(
     this.route.paramMap.pipe(map((p) => p.get('familia') as FamiliaModulo2Key | null)),
-    { initialValue: null },
+    { initialValue: this.route.snapshot.paramMap.get('familia') as FamiliaModulo2Key | null },
   );
 
-  /** La familia válida de la ruta, o la primera si la ruta no sirve. */
+  /** La familia válida de la ruta, o la primera como respaldo seguro. */
   readonly familia = computed(() => {
     const clave = this.familiaActual();
-    return (
-      FAMILIAS_MODULO2.find((f) => f.key === clave) ?? FAMILIAS_MODULO2[0]
-    );
+    return FAMILIAS_MODULO2.find((f) => f.key === clave) ?? FAMILIAS_MODULO2[0];
   });
 
-  /** Los métodos de esa familia, con su ruta ya armada. */
+  /** Los métodos de esa familia, en el orden en que se registraron. */
   readonly metodos = computed<{ metodo: MetodoModulo2; ruta: string }[]>(() =>
     metodosDeFamiliaModulo2(this.familia().key).map((metodo) => ({
       metodo,
@@ -64,13 +54,22 @@ export class TipoMetodosModulo2 {
     })),
   );
 
-  /** Ruta de la otra familia, para saltar de una a otra. */
+  /** Cuántos métodos de la familia se encuentran implementados. */
+  readonly disponibles = computed(
+    () => this.metodos().filter((item) => item.metodo.estado === 'implementado').length,
+  );
+
+  /** La otra familia del módulo para cambiar rápidamente de vista. */
   readonly otraFamilia = computed(() => {
     const actual = this.familia().key;
     return FAMILIAS_MODULO2.find((f) => f.key !== actual) ?? FAMILIAS_MODULO2[0];
   });
 
-  readonly rutaInicio = '/modulo2/inicio';
-  readonly rutaFamilia = computed(() => rutaDeFamiliaModulo2(this.familia().key));
   readonly rutaOtraFamilia = computed(() => rutaDeFamiliaModulo2(this.otraFamilia().key));
+
+  readonly miga = computed<TramoBreadcrumb[]>(() => [
+    { texto: 'Portal', ruta: '/home' },
+    { texto: 'Módulo 2', ruta: '/modulo2/inicio' },
+    { texto: this.familia().nombre },
+  ]);
 }
