@@ -13,6 +13,8 @@ import {
   type PuntoEdo,
   type SegmentoSvg,
 } from '../../../../shared/edo-svg-escala';
+import { RECURSOS_RK4 } from '../../../../shared/recursos-teoria/recursos-modulo5.data';
+import { RecursosTeoria } from '../../../../shared/recursos-teoria/recursos-teoria';
 import { eulerExplicito, type FilaEuler } from '../../euler/euler.algoritmo';
 import { rungeKutta4, type FilaRk4 } from '../rk4.algoritmo';
 import { TEORIA_RK4 } from '../rk4.contenido';
@@ -211,13 +213,14 @@ const CRITERIOS_DETALLE: readonly CriterioDetalle[] = [
 @Component({
   selector: 'app-rk4-teoria',
   standalone: true,
-  imports: [MathFormula, MathTexto],
+  imports: [MathFormula, MathTexto, RecursosTeoria],
   templateUrl: './rk4-teoria.html',
   styleUrl: './rk4-teoria.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Rk4Teoria {
   readonly teoria = TEORIA_RK4;
+  readonly recursos = RECURSOS_RK4;
   readonly view = VIEW_EDO;
   readonly presets = PRESETS_RK4;
   readonly tarjetasPendientes = TARJETAS_PENDIENTES;

@@ -10,6 +10,8 @@ import {
   poligonalPath,
   texNum,
 } from '../../../../shared/edo-svg-escala';
+import { RECURSOS_EULER } from '../../../../shared/recursos-teoria/recursos-modulo5.data';
+import { RecursosTeoria } from '../../../../shared/recursos-teoria/recursos-teoria';
 import { eulerExplicito, type FilaEuler } from '../euler.algoritmo';
 import { TEORIA_EULER } from '../euler.contenido';
 
@@ -172,12 +174,13 @@ const CRITERIOS_EULER: readonly CriterioEuler[] = [
   selector: 'app-euler-teoria',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MathFormula, MathTexto],
+  imports: [MathFormula, MathTexto, RecursosTeoria],
   templateUrl: './euler-teoria.html',
   styleUrl: './euler-teoria.scss',
 })
 export class EulerTeoria {
   readonly teoria = TEORIA_EULER;
+  readonly recursos = RECURSOS_EULER;
   readonly vista = VIEW_EDO;
   readonly casos = CASOS_DEMO;
   readonly pasosAlgoritmo = PASOS_ALGORITMO;
