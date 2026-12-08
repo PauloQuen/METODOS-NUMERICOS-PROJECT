@@ -1,5 +1,8 @@
 import { crearBancoSistemas } from '../../../../autoevaluacion/crear-banco';
-import { SesionPracticaService } from '../../../../../../shared/practica-guiada/sesion-practica.service';
+import { mezclar, SesionPracticaService } from '../../../../../../shared/practica-guiada/sesion-practica.service';
+import type { ConGuia } from '../../../../../../shared/practica-guiada/modelos';
+import type { EjercicioSistema } from '../../../../../../shared/models/sistema.model';
+import type { VarianteLu } from '../lu.algoritmo';
 import { CabeceraPractica } from '../../../../../../shared/practica-guiada/cabecera-practica';
 import { Component, computed, inject, signal } from '@angular/core';
 import { EJERCICIOS_LU } from '../lu.contenido';
@@ -10,6 +13,44 @@ import { BloqueEjercicio } from '../../../../../../shared/domain/bloque-ejercici
 import { GraficoSistema } from '../../../../../../shared/domain/grafico-sistema/grafico-sistema';
 import { autoevaluacionMejoradaM2, politicaDeMetodoM2 } from '../../../../autoevaluacion.config';
 import { AUTOEVALUACION_LU } from '../lu.autoevaluacion';
+
+/**
+ * Selecciona una tanda de 6 ejercicios garantizando 2 Doolittle, 2 Crout y
+ * 2 Cholesky, mezclando ejercicios numéricos y de casuística.
+ */
+export function seleccionarTandaLu(
+  disponibles: readonly ConGuia<EjercicioSistema>[],
+  bancoCompleto: readonly ConGuia<EjercicioSistema>[] = disponibles,
+): ConGuia<EjercicioSistema>[] {
+  const variantes: readonly VarianteLu[] = ['doolittle', 'crout', 'cholesky'];
+  return variantes.flatMap((variante) => {
+    const deVariante = disponibles.filter((e) => (e.varianteLu ?? 'doolittle') === variante);
+    const pool =
+      deVariante.length >= 2
+        ? deVariante
+        : bancoCompleto.filter((e) => (e.varianteLu ?? 'doolittle') === variante);
+
+    const numericos = mezclar(pool.filter((e) => e.tipo === 'numerico'));
+    const casuisticas = mezclar(pool.filter((e) => e.tipo === 'casuistica'));
+    const elegidos: ConGuia<EjercicioSistema>[] = [];
+
+    if (numericos.length > 0) elegidos.push(numericos[0]);
+    if (casuisticas.length > 0 && elegidos.length < 2) elegidos.push(casuisticas[0]);
+
+    if (elegidos.length < 2) {
+      const usados = new Set(elegidos.map((e) => e.id));
+      for (const candidato of mezclar(pool)) {
+        if (!usados.has(candidato.id)) {
+          elegidos.push(candidato);
+          usados.add(candidato.id);
+          if (elegidos.length === 2) break;
+        }
+      }
+    }
+
+    return elegidos;
+  });
+}
 
 /** Autoevaluación por tandas con cálculos reactivos del sistema seleccionado. */
 @Component({
@@ -25,7 +66,11 @@ export class LuAutoevaluacion {
     ...e,
     ...(AUTOEVALUACION_LU[e.id] ?? {}),
   })), 'lu');
-  readonly ejercicios = this.practica.tanda('modulo2:lu', this.banco);
+  readonly ejercicios = this.practica.tanda(
+    'modulo2:lu',
+    this.banco,
+    (disponibles) => seleccionarTandaLu(disponibles, this.banco),
+  );
 
   readonly mejorada = autoevaluacionMejoradaM2('directos', 'lu');
   readonly desbloqueoBase = politicaDeMetodoM2('directos', 'lu');
@@ -67,7 +112,11 @@ export class LuAutoevaluacion {
   }
 
   nuevaTanda(): void {
-    this.practica.renovar('modulo2:lu', this.banco);
+    this.practica.renovar(
+      'modulo2:lu',
+      this.banco,
+      (disponibles) => seleccionarTandaLu(disponibles, this.banco),
+    );
     this.pasos.set(this.ejercicios().map(() => 0));
   }
 }

@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -12,13 +13,17 @@ import { residuo } from '../numerico/matriz';
 import { GaussEjemplos } from '../../../components/modulo2/tipos/directos/gauss/tabs/gauss-ejemplos';
 import { LuEjemplos } from '../../../components/modulo2/tipos/directos/lu/tabs/lu-ejemplos';
 import { GaussAutoevaluacion } from '../../../components/modulo2/tipos/directos/gauss/tabs/gauss-autoevaluacion';
-import { LuAutoevaluacion } from '../../../components/modulo2/tipos/directos/lu/tabs/lu-autoevaluacion';
+import { LuAutoevaluacion, seleccionarTandaLu } from '../../../components/modulo2/tipos/directos/lu/tabs/lu-autoevaluacion';
+import { InicioModulo2 } from '../../../components/modulo2/inicio/inicio';
+import { TipoMetodosModulo2 } from '../../../components/modulo2/tipos/tipo-metodos/tipo-metodos';
+import { crearBancoSistemas } from '../../../components/modulo2/autoevaluacion/crear-banco';
+import { EJERCICIOS_LU } from '../../../components/modulo2/tipos/directos/lu/lu.contenido';
 import { BloqueEjercicio } from '../bloque-ejercicio/bloque-ejercicio';
 import { SolutionGateService, claveDeGate } from '../../autoevaluacion-mejorada/solution-gate.service';
 import { SesionPracticaService } from '../../practica-guiada/sesion-practica.service';
 
 describe('Matrices del módulo 2 con KaTeX', () => {
-  beforeEach(() => TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] }));
+  beforeEach(() => TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection(), provideRouter([])] }));
 
   it('agrupa filas aumentadas y los factores L y U sin mezclar sus columnas', () => {
     const partes = separarMatrices('Descomposición:\nL = [1 0]   U = [2 3]\n    [4 1]       [0 5]\nSe cumple A = LU.');
@@ -190,6 +195,64 @@ describe('Matrices del módulo 2 con KaTeX', () => {
       expect(f.nativeElement.querySelector('app-parametros-matriciales').textContent).not.toContain('[[');
     });
   }
+
+  it('LuEjemplos cubre Doolittle, Crout y Cholesky sin / en las operaciones KaTeX', async () => {
+    const f = TestBed.createComponent(LuEjemplos);
+    f.detectChanges();
+    await f.whenStable();
+    const host = f.nativeElement as HTMLElement;
+    expect(host.querySelectorAll('.ejemplos__bloque').length).toBe(7);
+    for (const etiqueta of ['Crout', 'Cholesky', 'Doolittle', 'Todos']) {
+      const btn = Array.from(host.querySelectorAll('button')).find(
+        (b) => b.textContent?.trim() === etiqueta,
+      )!;
+      expect(btn).toBeTruthy();
+      btn.click();
+      f.detectChanges();
+      await f.whenStable();
+      expect(host.querySelector('.katex-error')).toBeNull();
+    }
+    const sig = Array.from(host.querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === 'Siguiente paso',
+    )!;
+    sig.click();
+    f.detectChanges();
+    await f.whenStable();
+    expect(host.querySelector('.operacion-actual__formula')?.textContent).not.toContain('/');
+  });
+
+  it('InicioModulo2 y TipoMetodosModulo2 renderizan familias verticales, accesos directos y KaTeX', async () => {
+    const inicio = TestBed.createComponent(InicioModulo2);
+    inicio.detectChanges();
+    await inicio.whenStable();
+    const hostInicio = inicio.nativeElement as HTMLElement;
+    const familias = Array.from(hostInicio.querySelectorAll<HTMLAnchorElement>('a.familia'));
+    expect(familias.map((a) => a.getAttribute('href'))).toEqual([
+      '/modulo2/tipos/directos',
+      '/modulo2/tipos/iterativos',
+    ]);
+    expect(hostInicio.textContent).toContain('Los métodos del módulo');
+    expect(hostInicio.querySelectorAll('a.inicio__link').length).toBe(4);
+    expect(hostInicio.querySelectorAll('.inicio__link-formula .katex').length).toBe(4);
+    expect(hostInicio.querySelector('.katex-error')).toBeNull();
+
+    const familia = TestBed.createComponent(TipoMetodosModulo2);
+    familia.detectChanges();
+    await familia.whenStable();
+    const hostFamilia = familia.nativeElement as HTMLElement;
+    expect(hostFamilia.querySelectorAll('a.ficha').length).toBe(2);
+    expect(hostFamilia.querySelectorAll('.metodo__formula .katex').length).toBe(2);
+    expect(hostFamilia.querySelector('.katex-error')).toBeNull();
+  });
+
+  it('seleccionarTandaLu incluye 2 Doolittle, 2 Crout y 2 Cholesky por tanda', () => {
+    const banco = crearBancoSistemas(EJERCICIOS_LU, 'lu');
+    const tanda = seleccionarTandaLu(banco, banco);
+    expect(tanda.length).toBe(6);
+    expect(tanda.filter((e) => (e.varianteLu ?? 'doolittle') === 'doolittle').length).toBe(2);
+    expect(tanda.filter((e) => e.varianteLu === 'crout').length).toBe(2);
+    expect(tanda.filter((e) => e.varianteLu === 'cholesky').length).toBe(2);
+  });
 
   for (const tipo of [GaussTeoria, LuTeoria]) {
     it(`${tipo.name} renderiza laboratorio matricial y ecuaciones KaTeX sin errores ni '/'`, async () => {

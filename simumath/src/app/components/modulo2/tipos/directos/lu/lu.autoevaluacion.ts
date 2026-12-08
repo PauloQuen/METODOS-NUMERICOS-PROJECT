@@ -172,4 +172,239 @@ export const AUTOEVALUACION_LU: Record<string, ActividadesAuto> = {
       respuestaFinalTexto: 'x₁ = 3.125, x₂ = 0.375, x₃ = 2.125; residuo ‖Ax − b‖∞ = 0.',
     },
   },
+
+  'lu-ex-4': {
+    formatoRespuesta: 'vector',
+    cuestionario: [
+      {
+        id: 'lu-e4-q1',
+        tipo: 'opcion-multiple',
+        enunciado: 'En la variante de Crout, ¿qué matriz tiene unos en su diagonal principal?',
+        opciones: [
+          { id: 'a', texto: 'La matriz triangular superior U (Uᵢᵢ = 1).' },
+          { id: 'b', texto: 'La matriz triangular inferior L (Lᵢᵢ = 1).' },
+          { id: 'c', texto: 'Ambas matrices L y U tienen unos en la diagonal.' },
+          { id: 'd', texto: 'Ninguna; ambas tienen ceros en la diagonal.' },
+        ],
+        correcta: 'a',
+        explicacion:
+          'Crout fija Uᵢᵢ = 1 y concentra los pivotes en la diagonal de L, al revés que Doolittle.',
+      },
+      {
+        id: 'lu-e4-q2',
+        tipo: 'opcion-multiple',
+        enunciado: 'Para A = [[4, 1], [2, 2]] por Crout, ¿cuánto vale U₁₂?',
+        opciones: [
+          { id: 'a', texto: '0.25' },
+          { id: 'b', texto: '0.5' },
+          { id: 'c', texto: '1.5' },
+          { id: 'd', texto: '4' },
+        ],
+        correcta: 'a',
+        explicacion: 'En Crout L₁₁ = A₁₁ = 4, por lo que U₁₂ = A₁₂ / L₁₁ = 1 / 4 = 0.25.',
+      },
+      {
+        id: 'lu-e4-q3',
+        tipo: 'opcion-multiple',
+        enunciado: '¿En qué etapa de Crout NO es necesario dividir por elementos diagonales?',
+        opciones: [
+          { id: 'a', texto: 'En la sustitución hacia atrás U·x = y, porque Uᵢᵢ = 1.' },
+          { id: 'b', texto: 'En la sustitución hacia adelante L·y = b.' },
+          { id: 'c', texto: 'Al calcular las filas de U.' },
+          { id: 'd', texto: 'En ninguna de las dos sustituciones.' },
+        ],
+        correcta: 'a',
+        explicacion:
+          'Como la diagonal de U es unitaria, U·x = y se resuelve solo con multiplicaciones y restas.',
+      },
+    ],
+    resolucion: {
+      valorCorrecto: [2, 2],
+      tolerancia: 0.000000001,
+      etiqueta: 'solución (x₁; x₂)',
+      respuestaFinalTexto: 'x₁ = 2, x₂ = 2; residuo ‖Ax − b‖∞ = 0.',
+    },
+  },
+
+  'lu-ex-5': {
+    formatoRespuesta: 'vector',
+    cuestionario: [
+      {
+        id: 'lu-e5-q1',
+        tipo: 'opcion-multiple',
+        enunciado: 'En el paso 1 de Crout para A = [[2, 4, 2], [2, 7, 8], [4, 11, 12]], ¿qué valores forman la primera columna de L?',
+        opciones: [
+          { id: 'a', texto: 'L₁₁ = 2, L₂₁ = 2, L₃₁ = 4.' },
+          { id: 'b', texto: 'L₁₁ = 1, L₂₁ = 1, L₃₁ = 2.' },
+          { id: 'c', texto: 'L₁₁ = 2, L₂₁ = 4, L₃₁ = 2.' },
+          { id: 'd', texto: 'L₁₁ = 1, L₂₁ = 2, L₃₁ = 4.' },
+        ],
+        correcta: 'a',
+        explicacion: 'En Crout la primera columna de L coincide exactamente con la primera columna de A.',
+      },
+      {
+        id: 'lu-e5-q2',
+        tipo: 'opcion-multiple',
+        enunciado: 'Tras hallar U₁₂ = 2 y U₁₃ = 1, ¿cuánto vale L₂₂ = A₂₂ − L₂₁·U₁₂?',
+        opciones: [
+          { id: 'a', texto: '3' },
+          { id: 'b', texto: '5' },
+          { id: 'c', texto: '7' },
+          { id: 'd', texto: '2' },
+        ],
+        correcta: 'a',
+        explicacion: 'L₂₂ = 7 − 2·2 = 3. Ese valor actúa como divisor para hallar U₂₃ = 2.',
+      },
+      {
+        id: 'lu-e5-q3',
+        tipo: 'opcion-multiple',
+        enunciado: 'Al resolver L·y = [14, 35, 55] con L = [[2, 0, 0], [2, 3, 0], [4, 3, 2]], ¿cuánto vale el vector y?',
+        opciones: [
+          { id: 'a', texto: '[7, 7, 3]' },
+          { id: 'b', texto: '[14, 21, 6]' },
+          { id: 'c', texto: '[2, 1, 3]' },
+          { id: 'd', texto: '[7, 3, 2]' },
+        ],
+        correcta: 'a',
+        explicacion: 'y₁ = 14/2 = 7, y₂ = (35 − 2·7)/3 = 7, y₃ = (55 − 4·7 − 3·7)/2 = 3.',
+      },
+      {
+        id: 'lu-e5-q4',
+        tipo: 'opcion-multiple',
+        enunciado: '¿Qué condición debe cumplirse en cada paso k de Crout sin permutaciones?',
+        opciones: [
+          { id: 'a', texto: 'El pivote Lₖₖ debe ser distinto de cero.' },
+          { id: 'b', texto: 'La matriz A debe ser simétrica.' },
+          { id: 'c', texto: 'El vector b debe tener todos sus componentes positivos.' },
+          { id: 'd', texto: 'L debe tener unos en la diagonal.' },
+        ],
+        correcta: 'a',
+        explicacion: 'Cada fila k de U y la sustitución hacia adelante dividen entre Lₖₖ.',
+      },
+    ],
+    resolucion: {
+      valorCorrecto: [2, 1, 3],
+      tolerancia: 0.000000001,
+      etiqueta: 'solución (x₁; x₂; x₃)',
+      respuestaFinalTexto: 'x₁ = 2, x₂ = 1, x₃ = 3; residuo ‖Ax − b‖∞ = 0.',
+    },
+  },
+
+  'lu-ex-6': {
+    formatoRespuesta: 'vector',
+    cuestionario: [
+      {
+        id: 'lu-e6-q1',
+        tipo: 'opcion-multiple',
+        enunciado: '¿Qué requisito estructural exige la factorización de Cholesky A = L·Lᵀ?',
+        opciones: [
+          { id: 'a', texto: 'Que A sea simétrica y definida positiva (SDP).' },
+          { id: 'b', texto: 'Que A tenga unos en toda su diagonal.' },
+          { id: 'c', texto: 'Que A sea antisimétrica (Aᵀ = −A).' },
+          { id: 'd', texto: 'Que todos los elementos fuera de la diagonal sean cero.' },
+        ],
+        correcta: 'a',
+        explicacion:
+          'Solo las matrices simétricas definidas positivas garantizan A = L·Lᵀ con Lᵢᵢ > 0 real.',
+      },
+      {
+        id: 'lu-e6-q2',
+        tipo: 'opcion-multiple',
+        enunciado: 'Para A = [[9, 3], [3, 5]] por Cholesky, ¿cuánto vale L₂₂?',
+        opciones: [
+          { id: 'a', texto: '2' },
+          { id: 'b', texto: '4' },
+          { id: 'c', texto: '3' },
+          { id: 'd', texto: '5' },
+        ],
+        correcta: 'a',
+        explicacion: 'L₁₁ = √9 = 3, L₂₁ = 3/3 = 1 y L₂₂ = √(5 − 1²) = √4 = 2.',
+      },
+      {
+        id: 'lu-e6-q3',
+        tipo: 'opcion-multiple',
+        enunciado: '¿Qué ventaja computacional ofrece Cholesky frente a Doolittle o Crout?',
+        opciones: [
+          { id: 'a', texto: 'Reduce a la mitad las operaciones y solo requiere almacenar L.' },
+          { id: 'b', texto: 'Evita calcular raíces cuadradas y divisiones.' },
+          { id: 'c', texto: 'Funciona incluso si la matriz no es cuadrada.' },
+          { id: 'd', texto: 'No necesita las dos sustituciones triangulares.' },
+        ],
+        correcta: 'a',
+        explicacion:
+          'Al usar U = Lᵀ, el costo baja de n³/3 a n³/6 operaciones y se ahorra la mitad de la memoria.',
+      },
+    ],
+    resolucion: {
+      valorCorrecto: [1, 2],
+      tolerancia: 0.000000001,
+      etiqueta: 'solución (x₁; x₂)',
+      respuestaFinalTexto: 'x₁ = 1, x₂ = 2; residuo ‖Ax − b‖∞ = 0.',
+    },
+  },
+
+  'lu-ex-7': {
+    formatoRespuesta: 'vector',
+    cuestionario: [
+      {
+        id: 'lu-e7-q1',
+        tipo: 'opcion-multiple',
+        enunciado: 'En A = [[4, 2, 2], [2, 5, 3], [2, 3, 11]], ya calculados L₁₁ = 2, L₂₁ = 1, L₂₂ = 2 y L₃₁ = 1, ¿cuánto vale L₃₂?',
+        opciones: [
+          { id: 'a', texto: '1' },
+          { id: 'b', texto: '2' },
+          { id: 'c', texto: '3' },
+          { id: 'd', texto: '0.5' },
+        ],
+        correcta: 'a',
+        explicacion: 'L₃₂ = (A₃₂ − L₃₁·L₂₁) / L₂₂ = (3 − 1·1) / 2 = 1.',
+      },
+      {
+        id: 'lu-e7-q2',
+        tipo: 'opcion-multiple',
+        enunciado: '¿Cuánto vale el elemento diagonal L₃₃ = √(A₃₃ − L₃₁² − L₃₂²)?',
+        opciones: [
+          { id: 'a', texto: '3' },
+          { id: 'b', texto: '9' },
+          { id: 'c', texto: '2' },
+          { id: 'd', texto: '11' },
+        ],
+        correcta: 'a',
+        explicacion: 'El radicando es 11 − 1² − 1² = 9 > 0, por lo que L₃₃ = √9 = 3.',
+      },
+      {
+        id: 'lu-e7-q3',
+        tipo: 'opcion-multiple',
+        enunciado: '¿Qué ocurriría si en una matriz simétrica algún radicando Aᵢᵢ − Σ Lᵢₛ² resultara ≤ 0?',
+        opciones: [
+          { id: 'a', texto: 'La matriz no es definida positiva y Cholesky real se detiene.' },
+          { id: 'b', texto: 'Se reemplaza la raíz por cero y se divide por cero.' },
+          { id: 'c', texto: 'Se cambia de signo el vector b.' },
+          { id: 'd', texto: 'Se convierte automáticamente en Crout sin pivotes.' },
+        ],
+        correcta: 'a',
+        explicacion:
+          'Un radicando ≤ 0 indica que la matriz no es definida positiva y no tiene factor real L con Lᵢᵢ > 0.',
+      },
+      {
+        id: 'lu-e7-q4',
+        tipo: 'opcion-multiple',
+        enunciado: 'Después de resolver L·y = b en Cholesky, ¿qué sistema triangular resuelve el vector x?',
+        opciones: [
+          { id: 'a', texto: 'Lᵀ·x = y' },
+          { id: 'b', texto: 'L·x = y' },
+          { id: 'c', texto: 'A·x = y' },
+          { id: 'd', texto: 'Lᵀ·x = b' },
+        ],
+        correcta: 'a',
+        explicacion: 'Como A = L·Lᵀ y L·y = b, queda Lᵀ·x = y por sustitución hacia atrás.',
+      },
+    ],
+    resolucion: {
+      valorCorrecto: [2, 1, 1],
+      tolerancia: 0.000000001,
+      etiqueta: 'solución (x₁; x₂; x₃)',
+      respuestaFinalTexto: 'x₁ = 2, x₂ = 1, x₃ = 1; residuo ‖Ax − b‖∞ = 0.',
+    },
+  },
 };
