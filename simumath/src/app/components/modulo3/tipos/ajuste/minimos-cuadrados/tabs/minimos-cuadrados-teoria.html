@@ -1,44 +1,32 @@
-<app-teoria-contenido
+<app-teoria-modulo3
   [teoria]="teoria"
-  [mostrarIntro]="true"
-  introTitulo="La recta que pasa lo más cerca posible"
-  introFormula="ŷ = a₀ + a₁x"
-  introFormulaDetalle="a₁ es la pendiente y a₀ el valor cuando x = 0."
-  introFormulaNota="Minimiza la suma de los residuos al cuadrado, sin exigir pasar por cada punto."
-  [terceraTexto]="teoria.precision"
-  terceraTitulo="¿Qué precisión se puede esperar?"
-  terceraIcono="straighten"
-  videoEtiqueta="Video · método explicado"
+  titulo="Regresión lineal por mínimos cuadrados"
+  modelo="\hat y = a_0 + a_1x"
+  lecturaEjemplo="Compara la recta con cada punto. El residuo $r_i$ es la distancia vertical con signo: es positivo por encima de la recta y negativo por debajo."
   videoTitulo="Ver «Regresión lineal por mínimos cuadrados»"
-  videoDescripcion="Armado de la tabla de sumatorias y cálculo de a₀, a₁, r y r² con un caso real."
+  videoDescripcion="Armado de la tabla de sumatorias y cálculo de $a_0$, $a_1$, $r$ y $r^2$ con un caso real."
 >
-  <!-- 7. Ejemplo numérico -->
-  <section class="teoria-m3__seccion">
-    <h2 class="teoria-m3__titulo">Ejemplo numérico resuelto</h2>
-    <app-bloque-ejemplo-datos
-      [ejemplo]="teoria.ejemploNormal"
-      [filas]="estadoNormal.filas"
-      [columnas]="columnas"
-      [funcion]="funcionNormal"
-      [rango]="rangoNormal"
-      [dibujarMetodo]="dibujoNormal"
-      leyenda="Recta de mínimos cuadrados ŷ = a₀ + a₁x"
-      tituloTabla="Tabla de trabajo y sumatorias"
-    />
-  </section>
+  <app-bloque-ejemplo-datos
+    [mostrarMatematica]="true"
+    [ejemplo]="teoria.ejemploNormal"
+    [filas]="estadoNormal.filas"
+    [columnas]="columnas"
+    [funcion]="funcionNormal"
+    [rango]="rangoNormal"
+    [dibujarMetodo]="dibujoNormal"
+    leyenda="Recta de mínimos cuadrados ŷ = a₀ + a₁x"
+    tituloTabla="Tabla de trabajo y sumatorias"
+  />
 
-  <!-- 8. Ejemplo de casuística -->
-  <section class="teoria-m3__seccion">
-    <h2 class="teoria-m3__titulo">Ejemplo desde una casuística real</h2>
-    <app-bloque-ejemplo-datos
-      [ejemplo]="teoria.ejemploCasuistica"
-      [filas]="estadoCasuistica.filas"
-      [columnas]="columnas"
-      [funcion]="funcionCasuistica"
-      [rango]="rangoCasuistica"
-      [dibujarMetodo]="dibujoCasuistica"
-      leyenda="Recta de calibración Δl = a₀ + a₁·m"
-      tituloTabla="Tabla de trabajo y sumatorias"
-    />
-  </section>
-</app-teoria-contenido>
+  <app-bloque-ejemplo-datos
+    [mostrarMatematica]="true"
+    [ejemplo]="teoria.ejemploCasuistica"
+    [filas]="estadoCasuistica.filas"
+    [columnas]="columnas"
+    [funcion]="funcionCasuistica"
+    [rango]="rangoCasuistica"
+    [dibujarMetodo]="dibujoCasuistica"
+    leyenda="Recta de calibración Δl = a₀ + a₁·m"
+    tituloTabla="Tabla de trabajo y sumatorias"
+  />
+</app-teoria-modulo3>

@@ -28,29 +28,30 @@ import type {
 export const TEORIA_LAGRANGE: TeoriaModulo3 = {
   concepto:
     'Interpolar es trazar una curva que pase exactamente por todos los datos que tenemos, ' +
-    'y usarla para estimar valores donde no medimos. Con n + 1 puntos, Lagrange construye un ' +
-    'polinomio de grado ≤ n que los toca a todos. No es una aproximación "cercana": es el único ' +
+    'y usarla para estimar valores donde no medimos. Con $n+1$ puntos, Lagrange construye un ' +
+    'polinomio de grado $\\le n$ que los toca a todos. No es una aproximación "cercana": es el único ' +
     'polinomio de ese grado que los cumple, y pasa justo por cada punto.',
 
   fundamento:
-    'Si tienes n + 1 puntos con x distintas, existe UN ÚNICO polinomio de grado ≤ n que pasa por ' +
-    'todos. Lagrange lo consigue sin resolver sistemas: define una base Lᵢ(x) por cada punto, que ' +
-    'vale 1 en su propio nodo y 0 en todos los demás. Multiplicando cada base por su yᵢ y sumando, ' +
+    'Si tienes $n+1$ puntos con $x_i$ distintas, existe UN ÚNICO polinomio de grado $\\le n$ que pasa por ' +
+    'todos. Lagrange lo consigue sin resolver sistemas: define una base $L_i(x)$ por cada punto, que ' +
+    'cumple $L_i(x_i)=1$ y $L_i(x_j)=0$ para $j\\ne i$. Multiplicando cada base por su $y_i$ y sumando, ' +
     'en cada nodo sobrevive solo el término que le corresponde, y el polinomio toma el valor del dato. ' +
-    'La unicidad se demuestra restando dos polinomios que interpolarsen los mismos puntos: la diferencia ' +
-    'tendría n + 1 raíces siendo de grado ≤ n, así que es el polinomio nulo.',
+    'La unicidad se demuestra restando dos polinomios que interpolan los mismos puntos: la diferencia ' +
+    'tendría $n+1$ raíces siendo de grado $\\le n$, así que es el polinomio nulo.',
 
   cuandoFalla:
-    'Con muchos puntos y nodos muy juntos en los extremos aparece el FENÓMENO DE RUNGE: el polinomio ' +
+    'Con muchos puntos y nodos equidistantes aparece el FENÓMENO DE RUNGE: el polinomio ' +
     'empieza a oscilar con violencia entre los puntos, aunque pase por todos. También falla si hay dos ' +
-    'puntos con la misma x (una base dividiría entre cero) y no sirve para EXTRAPOLAR lejos del rango ' +
+    'puntos con la misma abscisa $x_i$ (una base dividiría entre cero) y no sirve para EXTRAPOLAR lejos del rango ' +
     'medido: afuera de los datos el polinomio se dispara sin ninguna garantía.',
 
   precision:
-    'En los nodos el error es cero por construcción. Entre nodos el error depende de la función real: ' +
-    'error = [f⁽ⁿ⁺¹⁾(ξ)/(n+1)!] · ∏(x − xᵢ). Eso explica dos cosas: agregar puntos puede no mejorar si ' +
-    'la derivada de orden alto es enorme, y el error crece al alejarse del centro del intervalo. ' +
-    'Regla práctica: interpolar dentro del rango y no apostar a más decimales de los que la tabla permite.',
+    'En los nodos el error es cero por construcción. Si $f$ tiene $n+1$ derivadas continuas en ' +
+    'el intervalo que contiene a los nodos y al punto evaluado, existe un $\\xi$ en ese intervalo tal que ' +
+    '$$f(x)-P(x)=\\frac{f^{(n+1)}(\\xi)}{(n+1)!}\\prod_{i=0}^{n}(x-x_i).$$ ' +
+    'La derivada de orden alto y la distribución de los nodos determinan si agregar puntos ayuda. ' +
+    'Conviene interpolar dentro del rango y reportar una precisión acorde con la tabla.',
 
   videoUrl: 'https://www.youtube.com/watch?v=CeYKhxfmneI',
 
@@ -59,7 +60,7 @@ export const TEORIA_LAGRANGE: TeoriaModulo3 = {
       titulo: 'Polinomio de Lagrange (Wikipedia, español)',
       url: 'https://es.wikipedia.org/wiki/Polinomio_de_Lagrange',
       tipo: 'lectura',
-      descripcion: 'La definición formal, la base Lᵢ(x) y la demostración de unicidad.',
+      descripcion: 'La definición formal, la base $L_i(x)$ y la demostración de unicidad.',
     },
     {
       titulo: 'Interpolación polinómica (Wikipedia, español)',
@@ -94,47 +95,47 @@ export const TEORIA_LAGRANGE: TeoriaModulo3 = {
   ],
 
   algoritmo: {
-    formula: 'P(x) = Σᵢ yᵢ · Lᵢ(x)   con   Lᵢ(x) = ∏ⱼ≠ᵢ (x − xⱼ) / (xᵢ − xⱼ)',
+    formula: String.raw`L_i(x)=\prod_{\substack{0\le j\le n\\j\ne i}}\frac{x-x_j}{x_i-x_j}`,
     criterios: [
       {
-        nombre: 'Base Lᵢ(x)',
+        nombre: 'Base $L_i(x)$',
         explicacion:
           'Cada base vale 1 en su nodo y 0 en los demás. Es la pieza que hace que el polinomio tome exactamente el valor de cada dato.',
       },
       {
         nombre: 'Grado del polinomio',
         explicacion:
-          'Con n + 1 puntos el grado es a lo sumo n. La cantidad de puntos manda, no la forma de la tabla.',
+          'Con $n+1$ puntos el grado es a lo sumo $n$. La cantidad de puntos manda, no la forma de la tabla.',
       },
       {
         nombre: 'Error en los nodos',
         explicacion:
-          'Debe ser 0 (o ~1e-14 por redondeo). Es el control de que el polinomio realmente interpola: si no da 0, hay un error de cálculo.',
+          'Debe ser 0 (o $\\sim 10^{-14}$ por redondeo, según la escala de los datos). Es el control de que el polinomio realmente interpola: si no da 0, hay un error de cálculo.',
       },
       {
         nombre: 'Error de interpolación',
         explicacion:
-          'Entre nodos depende de la función real y del producto ∏(x − xᵢ). Crece al alejarse del centro del intervalo.',
+          'Entre nodos depende de la función real y del producto $\\prod_{i=0}^n(x-x_i)$. Puede crecer cerca de los extremos del intervalo.',
       },
     ],
     pasos: [
-      'Contar los puntos y verificar que todas las x sean distintas.',
-      'Para cada dato i, armar su base Lᵢ(x): el producto de (x − xⱼ) para todos los j ≠ i, dividido por el mismo producto evaluado en xᵢ.',
-      'Multiplicar cada base por su yᵢ: ese es el aporte de cada dato al polinomio.',
-      'Sumar todos los aportes: ahí está P(x).',
-      'Reemplazar el x pedido en P(x) para estimar el valor.',
-      'Verificar: P(xᵢ) debe dar yᵢ para todos los datos.',
+      'Contar los puntos y verificar que todas las abscisas $x_i$ sean distintas.',
+      'Para cada dato $i$, armar su base $L_i(x)$: el producto de $(x-x_j)$ para todos los $j\\ne i$, dividido por el mismo producto evaluado en $x_i$.',
+      'Multiplicar cada base por su $y_i$: ese es el aporte de cada dato al polinomio.',
+      'Sumar todos los aportes: ahí está $P(x)$.',
+      'Reemplazar el valor de $x$ pedido en $P(x)$ para estimar el valor.',
+      'Verificar:  $P(x_i)=y_i$ para todos los datos.',
     ],
     ventajas: [
       'No hay que resolver ningún sistema de ecuaciones: la fórmula es directa.',
-      'Da el polinomio en forma cerrada, listo para evaluar en cualquier x.',
+      'Da el polinomio en forma cerrada, listo para evaluar en cualquier $x$.',
       'Pasa exactamente por los datos: si los datos son confiables, el ajuste es perfecto en los nodos.',
-      'Es fácil de programar y de explicar; la base Lᵢ se arma con un doble lazo.',
+      'Es fácil de programar y de explicar; la base $L_i$ se arma con un doble lazo.',
     ],
     limitaciones: [
       'Cambiar o agregar un punto obliga a recalcular todas las bases (no se aprovecha nada anterior).',
       'Con muchos puntos aparecen oscilaciones (fenómeno de Runge).',
-      'No admite dos puntos con la misma x.',
+      'No admite dos puntos con la misma abscisa $x_i$.',
       'No sirve para extrapolar lejos: fuera del rango el polinomio se dispara.',
       'Si los datos tienen error de medición, obligar a pasar por todos es un error: ahí conviene mínimos cuadrados.',
     ],
@@ -151,37 +152,37 @@ export const TEORIA_LAGRANGE: TeoriaModulo3 = {
   /* ---------------------------------------------------------------- */
   ejemploNormal: {
     id: 'lagrange-num-1',
-    titulo: 'Interpolar ln(x) con tres nodos y estimar ln(2.5)',
+    titulo: 'Interpolar $\\ln(x)$ con tres nodos y estimar $\\ln(2.5)$',
     tipo: 'numerico',
     planteamiento:
-      'Se conocen los valores de ln(x) en tres puntos y se quiere estimar el valor en x = 2.5, ' +
+      'Se conocen los valores de $\\ln(x)$ en tres puntos y se quiere estimar el valor en $x=2.5$, ' +
       'que no está tabulado.',
     parametros: [
       { etiqueta: 'Datos', valor: '(1; 0), (2; 0.6931), (3; 1.0986)' },
-      { etiqueta: 'Estimar en', valor: 'x = 2.5' },
+      { etiqueta: 'Estimar en', valor: '$x=2.5$' },
       { etiqueta: 'Grado del polinomio', valor: '2 (hay 3 puntos)' },
     ],
     interpretacion:
-      'ln(x) es una función suave y creciente. Con tres puntos no esperamos el valor exacto, pero sí ' +
+      '$\\ln(x)$ es una función suave y creciente. Con tres puntos no esperamos el valor exacto, pero sí ' +
       'una estimación razonable para un valor intermedio como 2.5. Además tenemos la ventaja de poder ' +
-      'comparar contra el valor real ln(2.5) ≈ 0.91629.',
+      'comparar contra el valor real $\\ln(2.5)$ ≈ 0.91629.',
     pasos: [
-      'L₁(x) = (x − 2)(x − 3) / ((1 − 2)(1 − 3)) = (x − 2)(x − 3)/2. En x = 2.5: L₁ = (−0.5)(0.5)/2 = −0.125.',
-      'L₂(x) = (x − 1)(x − 3) / ((2 − 1)(2 − 3)) = (x − 1)(x − 3)/(−1). En x = 2.5: L₂ = (1.5)(−0.5)/(−1) = 0.75.',
-      'L₃(x) = (x − 1)(x − 2) / ((3 − 1)(3 − 2)) = (x − 1)(x − 2)/2. En x = 2.5: L₃ = (1.5)(0.5)/2 = 0.375.',
-      'P(2.5) = 0·(−0.125) + 0.6931·(0.75) + 1.0986·(0.375) = 0 + 0.5198 + 0.4120 = 0.9318.',
+      '$$L_1(x)=\\frac{(x - 2)(x - 3)}{(1 - 2)(1 - 3)}=\\frac{(x - 2)(x - 3)}{2}$$ En $x=2.5$, $$L_1(2.5)=\\frac{(-0.5)(0.5)}{2}=-0.125$$',
+      '$$L_2(x)=\\frac{(x - 1)(x - 3)}{(2 - 1)(2 - 3)}=\\frac{(x - 1)(x - 3)}{-1}$$ En $x=2.5$, $$L_2(2.5)=\\frac{(1.5)(-0.5)}{-1}=0.75$$',
+      '$$L_3(x)=\\frac{(x - 1)(x - 2)}{(3 - 1)(3 - 2)}=\\frac{(x - 1)(x - 2)}{2}$$ En $x=2.5$, $$L_3(2.5)=\\frac{(1.5)(0.5)}{2}=0.375$$',
+      '$$\\begin{aligned}P(2.5)&=0(-0.125)+0.6931(0.75)+1.0986(0.375)\\\\ &\\approx0+0.5198+0.4120=0.9318.\\end{aligned}$$',
     ],
     algoritmo:
-      'Se arman las tres bases L₁, L₂ y L₃, cada una vale 1 en su nodo y 0 en los otros dos. ' +
-      'Se multiplica cada base por el yᵢ correspondiente y se suman los tres aportes. El resultado ' +
+      'Se arman las tres bases $L_1$, $L_2$ y $L_3$, cada una vale 1 en su nodo y 0 en los otros dos. ' +
+      'Se multiplica cada base por el $y_i$ correspondiente y se suman los tres aportes. El resultado ' +
       'es un polinomio de grado 2 que pasa por los tres datos.',
     criterio:
-      'En los nodos el error es exactamente 0: P(1) = 0, P(2) = 0.6931 y P(3) = 1.0986. ' +
+      'En los nodos el error es exactamente 0: $P(1)=0$, $P(2)=0.6931$ y $P(3)=1.0986$. ' +
       'Fuera de ellos no hay garantía: la única forma de juzgar es comparar contra la función real ' +
       '(acá, ln) o contra una estimación del error.',
     conclusion:
-      'El polinomio de interpolación es P(x) = −0.1438x² + 1.1245x − 0.9807. Evaluado en 2.5 da ' +
-      'P(2.5) ≈ 0.9318, mientras que el valor real es ln(2.5) ≈ 0.91629. El error absoluto es 0.0155 ' +
+      'El polinomio de interpolación es $P(x)=-0.1438x^2+1.1245x-0.9807$. Evaluado en 2.5 da ' +
+      '$P(2.5)\\approx0.9318$, mientras que el valor real es $\\ln(2.5)$ ≈ 0.91629. El error absoluto es 0.0155 ' +
       '(1.7 %): una estimación buena para solo tres puntos, y que mejora si se acerca el punto a los nodos.',
     calculo: {
       puntos: [
@@ -208,21 +209,21 @@ export const TEORIA_LAGRANGE: TeoriaModulo3 = {
     extraccion: {
       busqueda: 'Se busca la presión P (variable dependiente) en función de la temperatura T.',
       datos: [
-        { simbolo: 'T₁', valor: '100 °C', queEs: 'Variable independiente (x) del primer dato.' },
-        { simbolo: 'P₁', valor: '101.3 kPa', queEs: 'Variable dependiente (y) del primer dato.' },
-        { simbolo: 'T₂, P₂', valor: '110 °C, 143.4 kPa', queEs: 'Segundo punto de la tabla.' },
-        { simbolo: 'T₃, P₃', valor: '120 °C, 198.5 kPa', queEs: 'Tercer punto de la tabla.' },
-        { simbolo: 'T*', valor: '115 °C', queEs: 'El valor donde se quiere estimar.' },
+        { simbolo: '$T_1$', valor: '100 °C', queEs: 'Variable independiente (x) del primer dato.' },
+        { simbolo: '$P_1$', valor: '101.3 kPa', queEs: 'Variable dependiente (y) del primer dato.' },
+        { simbolo: '$T_2, P_2$', valor: '110 °C, 143.4 kPa', queEs: 'Segundo punto de la tabla.' },
+        { simbolo: '$T_3, P_3$', valor: '120 °C, 198.5 kPa', queEs: 'Tercer punto de la tabla.' },
+        { simbolo: '$T^*$', valor: '115 °C', queEs: 'El valor donde se quiere estimar.' },
       ],
       formulacion:
-        'Con los tres pares (T, P) se construye el polinomio interpolante P(T) y se evalúa en T = 115. ' +
+        'Con los tres pares (T, P) se construye el polinomio interpolante $P(T)$ y se evalúa en $T=115$. ' +
         'La interpolación es válida porque 115 está ENTRE los datos medidos.',
     },
     planteamiento:
-      'Tabla de datos: (T; P) = (100; 101.3), (110; 143.4), (120; 198.5). Se pide P(115).',
+      'Tabla de datos: (T; P) = (100; 101.3), (110; 143.4), (120; 198.5). Se pide $P(115)$.',
     parametros: [
       { etiqueta: 'Datos (T; P)', valor: '(100; 101.3), (110; 143.4), (120; 198.5)' },
-      { etiqueta: 'Estimar en', valor: 'T = 115 °C' },
+      { etiqueta: 'Estimar en', valor: '$T=115$ °C' },
       { etiqueta: 'Grado del polinomio', valor: '2 (hay 3 puntos)' },
     ],
     interpretacion:
@@ -230,19 +231,19 @@ export const TEORIA_LAGRANGE: TeoriaModulo3 = {
       'sube 55.1 kPa. Un polinomio de grado 2 puede capturar esa curvatura, cosa que una regla de tres ' +
       'no hace. Es una extrapolación nula: 115 está en el medio de 110 y 120.',
     pasos: [
-      'L₁(T) = (T − 110)(T − 120) / ((100 − 110)(100 − 120)) = (T − 110)(T − 120)/200. En T = 115: L₁ = (5)(−5)/200 = −0.125.',
-      'L₂(T) = (T − 100)(T − 120) / ((110 − 100)(110 − 120)) = (T − 100)(T − 120)/(−100). En T = 115: L₂ = (15)(−5)/(−100) = 0.75.',
-      'L₃(T) = (T − 100)(T − 110) / ((120 − 100)(120 − 110)) = (T − 100)(T − 110)/200. En T = 115: L₃ = (15)(5)/200 = 0.375.',
-      'P(115) = 101.3·(−0.125) + 143.4·(0.75) + 198.5·(0.375) = −12.66 + 107.55 + 74.44 = 169.33 kPa.',
+      '$$L_1(T)=\\frac{(T - 110)(T - 120)}{(100 - 110)(100 - 120)}=\\frac{(T - 110)(T - 120)}{200}$$ En $T=115$, $$L_1(115)=\\frac{(5)(-5)}{200}=-0.125$$',
+      '$$L_2(T)=\\frac{(T - 100)(T - 120)}{(110 - 100)(110 - 120)}=\\frac{(T - 100)(T - 120)}{-100}$$ En $T=115$, $$L_2(115)=\\frac{(15)(-5)}{-100}=0.75$$',
+      '$$L_3(T)=\\frac{(T - 100)(T - 110)}{(120 - 100)(120 - 110)}=\\frac{(T - 100)(T - 110)}{200}$$ En $T=115$, $$L_3(115)=\\frac{(15)(5)}{200}=0.375$$',
+      '$$\\begin{aligned}P(115)&=101.3(-0.125)+143.4(0.75)+198.5(0.375)\\\\ &\\approx(-12.66+107.55+74.44)\\,\\mathrm{kPa}=169.33\\,\\mathrm{kPa}.\\end{aligned}$$',
     ],
     algoritmo:
-      'Se construye el polinomio de grado 2 que pasa por los tres pares (T, P) y se evalúa en T = 115. ' +
+      'Se construye el polinomio de grado 2 que pasa por los tres pares (T, P) y se evalúa en $T=115$. ' +
       'Los coeficientes salen de los datos, no se eligen a mano.',
     criterio:
-      'El polinomio debe reproducir los tres datos exactamente (P(100) = 101.3, P(110) = 143.4, ' +
-      'P(120) = 198.5). Para juzgar la estimación se compara con la tabla de vapor real.',
+      'El polinomio debe reproducir los tres datos exactamente ($P(100)=101.3$, $P(110)=143.4$, ' +
+      '$P(120)=198.5$). Para juzgar la estimación se compara con la tabla de vapor real.',
     conclusion:
-      'El polinomio interpolante es P(T) = 0.065T² − 9.44T + 395.3, y P(115) ≈ 169.33 kPa. ' +
+      'El polinomio interpolante es $P(T)=0.065T^2-9.44T+395.3$, y $P(115)\\approx169.33$ kPa. ' +
       'Las tablas de vapor dan ≈ 169.1 kPa a 115 °C: el error es de 0.2 kPa (0.1 %). Con solo tres ' +
       'puntos se obtuvo una precisión más que suficiente para el diseño, y el cálculo tarda segundos.',
     calculo: {
