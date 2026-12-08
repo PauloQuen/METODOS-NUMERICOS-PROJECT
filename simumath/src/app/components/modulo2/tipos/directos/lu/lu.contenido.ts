@@ -366,6 +366,7 @@ export const TEORIA_LU: ContenidoTeoriaSistema = {
 export const EJEMPLOS_LU: EjemploSistema[] = [
   {
     id: 'lu-ej-1',
+    varianteLu: 'doolittle',
     titulo: 'Sistema de 3×3: tres eliminaciones y seis sustituciones',
     tipo: 'numerico',
     ecuacion:
@@ -432,6 +433,7 @@ export const EJEMPLOS_LU: EjemploSistema[] = [
   },
   {
     id: 'lu-ej-2',
+    varianteLu: 'doolittle',
     titulo: 'Un 2×2 con decimales: la descomposición da 0.25',
     tipo: 'numerico',
     ecuacion: '4x₁ + 2x₂ = 14\nx₁ + 3x₂ = 10',
@@ -482,6 +484,7 @@ export const EJEMPLOS_LU: EjemploSistema[] = [
   },
   {
     id: 'lu-ej-3',
+    varianteLu: 'doolittle',
     titulo: 'Un 2×2 con pivote negativo',
     tipo: 'numerico',
     ecuacion: '5x₁ + 2x₂ = 11\n3x₁ + x₂ = 7',
@@ -533,6 +536,250 @@ export const EJEMPLOS_LU: EjemploSistema[] = [
       b: [11, 7],
     },
   },
+  {
+    id: 'lu-ej-4',
+    varianteLu: 'crout',
+    titulo: 'Sistema 2×2 por Crout: diagonal unitaria en U',
+    tipo: 'numerico',
+    ecuacion: '4x₁ + x₂ = 10\n2x₁ + 2x₂ = 8',
+    parametros: [
+      { etiqueta: 'Matriz A', valor: '[[4, 1], [2, 2]]' },
+      { etiqueta: 'Lado derecho b', valor: '[10, 8]' },
+    ],
+    interpretacion:
+      'Es el mismo sistema que resolvió Doolittle, pero con la convención ' +
+      'de Crout: ahora la diagonal unitaria vive en U (U₁₁ = U₂₂ = 1) y la ' +
+      'escala se concentra en L. Las dos sustituciones cambian el lugar ' +
+      'donde se divide, pero entregan exactamente el mismo punto de corte (2, 2).',
+    pasos: [
+      'Paso 1 — Descomposición (columna 1 de L). L₁₁ = 4 y L₂₁ = 2 porque ' +
+        'la primera columna de A coincide con la primera columna de L.',
+      'Paso 2 — Descomposición (fila 1 de U). Con U₁₁ = 1, se divide por ' +
+        'L₁₁ = 4: U₁₂ = 1 / 4 = 0.25.',
+      'Paso 3 — Descomposición (columna 2 de L). L₂₂ = 2 − 2·0.25 = 1.5, ' +
+        'dejando la descomposición matricial:\n' +
+        'L = [ 4    0  ]   U = [ 1  0.25 ]\n' +
+        '    [ 2   1.5 ]       [ 0    1  ]',
+      'Paso 4 — Sustitución hacia adelante (L·y = b). Se divide por la ' +
+        'diagonal de L: y₁ = 10 / 4 = 2.5 y y₂ = (8 − 2·2.5) / 1.5 = 2.',
+      'Paso 5 — Sustitución hacia atrás (U·x = y). Como Uᵢᵢ = 1, no hay ' +
+        'divisiones: x₂ = 2 y x₁ = 2.5 − 0.25·2 = 2.',
+      'Paso 6 — Comprobación. 4·2 + 2 = 10 y 2·2 + 2·2 = 8; el residuo ' +
+        '‖Ax − b‖∞ quedó en cero.',
+    ],
+    algoritmo:
+      'Crout alterna columnas de L y filas de U fijando Uᵢᵢ = 1. Con ello ' +
+      'L·y = b absorbe las divisiones (entre L₁₁ = 4 y L₂₂ = 1.5) y ' +
+      'U·x = y despeja las incógnitas mediante restas directas.',
+    criterio:
+      'Método directo: requiere Lₖₖ ≠ 0 en cada paso y termina al completar ' +
+      'las dos sustituciones con residuo ‖Ax − b‖∞ = 0.',
+    conclusion:
+      'La solución es x₁ = 2, x₂ = 2. Con Crout los factores quedan ' +
+      'L = [[4, 0], [2, 1.5]] y U = [[1, 0.25], [0, 1]], y el residuo ' +
+      '‖Ax − b‖∞ quedó en cero.',
+    calculo: {
+      A: [
+        [4, 1],
+        [2, 2],
+      ],
+      b: [10, 8],
+    },
+  },
+  {
+    id: 'lu-ej-5',
+    varianteLu: 'crout',
+    titulo: 'Sistema 3×3 por Crout: columnas de L y filas de U alternadas',
+    tipo: 'numerico',
+    ecuacion:
+      '2x₁ + 4x₂ − 2x₃ = −6\n' +
+      '4x₁ + 11x₂ + 2x₃ = −3\n' +
+      '−2x₁ + 2x₂ + 19x₃ = 34',
+    parametros: [
+      { etiqueta: 'Matriz A', valor: '[[2, 4, −2], [4, 11, 2], [−2, 2, 19]]' },
+      { etiqueta: 'Lado derecho b', valor: '[−6, −3, 34]' },
+    ],
+    interpretacion:
+      'Este sistema 3×3 muestra cómo Crout construye factores enteros ' +
+      'cuando la matriz está bien escalada: la columna 1 de L se lee ' +
+      'directamente de A, y cada nueva fila de U normaliza el resto de la ' +
+      'ecuación dividiendo entre Lₖₖ. La solución única es (1, −1, 2).',
+    pasos: [
+      'Paso 1 — Descomposición (columna 1 de L y fila 1 de U). ' +
+        'L₁₁ = 2, L₂₁ = 4, L₃₁ = −2; luego U₁₂ = 4 / 2 = 2 y U₁₃ = −2 / 2 = −1.',
+      'Paso 2 — Descomposición (columna 2 de L y fila 2 de U). ' +
+        'L₂₂ = 11 − 4·2 = 3, L₃₂ = 2 − (−2)·2 = 6; luego ' +
+        'U₂₃ = (2 − 4·(−1)) / 3 = 2.',
+      'Paso 3 — Descomposición (columna 3 de L). L₃₃ = 19 − (−2·(−1) + 6·2) = 5. ' +
+        'La matriz factorizada es:\n' +
+        'L = [  2  0  0 ]   U = [ 1  2 −1 ]\n' +
+        '    [  4  3  0 ]       [ 0  1  2 ]\n' +
+        '    [ −2  6  5 ]       [ 0  0  1 ]',
+      'Paso 4 — Sustitución hacia adelante (L·y = b). y₁ = −6 / 2 = −3, ' +
+        'y₂ = (−3 − 4·(−3)) / 3 = 3 y y₃ = (34 − (−2)·(−3) − 6·3) / 5 = 2.',
+      'Paso 5 — Sustitución hacia atrás (U·x = y). Sin divisiones: ' +
+        'x₃ = 2, x₂ = 3 − 2·2 = −1 y x₁ = −3 − 2·(−1) − (−1)·2 = 1.',
+      'Paso 6 — Comprobación. Sustituyendo (1, −1, 2) en las tres ' +
+        'ecuaciones se obtiene [−6, −3, 34] y el residuo ‖Ax − b‖∞ es cero.',
+    ],
+    algoritmo:
+      'La rutina de Crout calcula la matriz L columna por columna (i ≥ k) y ' +
+      'la matriz U fila por fila (j > k) usando Uᵢᵢ = 1, y después ejecuta ' +
+      'L·y = b y U·x = y.',
+    criterio:
+      'Método directo: requiere pivotes L₁₁ = 2, L₂₂ = 3 y L₃₃ = 5 no nulos; ' +
+      'se valida con el residuo ‖Ax − b‖∞ = 0.',
+    conclusion:
+      'La solución del sistema es x₁ = 1, x₂ = −1, x₃ = 2. Los factores de ' +
+      'Crout son L = [[2, 0, 0], [4, 3, 0], [−2, 6, 5]] y ' +
+      'U = [[1, 2, −1], [0, 1, 2], [0, 0, 1]], con residuo ‖Ax − b‖∞ = 0.',
+    calculo: {
+      A: [
+        [2, 4, -2],
+        [4, 11, 2],
+        [-2, 2, 19],
+      ],
+      b: [-6, -3, 34],
+    },
+  },
+  {
+    id: 'lu-ej-6',
+    varianteLu: 'cholesky',
+    titulo: 'Sistema 2×2 simétrico definido positivo por Cholesky',
+    tipo: 'numerico',
+    ecuacion: '4x₁ + 2x₂ = 8\n2x₁ + 5x₂ = 12',
+    parametros: [
+      { etiqueta: 'Matriz A', valor: '[[4, 2], [2, 5]]' },
+      { etiqueta: 'Lado derecho b', valor: '[8, 12]' },
+    ],
+    interpretacion:
+      'La matriz A es simétrica (A₁₂ = A₂₁ = 2) y tiene menores principales ' +
+      'positivos (4 y 16), por lo que es definida positiva. Cholesky ' +
+      'aprovecha esa simetría para factorizar A = L·Lᵀ almacenando solo ' +
+      'una matriz triangular L con diagonal positiva.',
+    pasos: [
+      'Paso 1 — Descomposición (verificación de simetría y L₁₁). Como ' +
+        'A = Aᵀ y A₁₁ = 4 > 0, se obtiene L₁₁ = √4 = 2.',
+      'Paso 2 — Descomposición (fila 2 de L). L₂₁ = 2 / 2 = 1 y el ' +
+        'radicando diagonal es 5 − 1² = 4 > 0, así que L₂₂ = √4 = 2:\n' +
+        'L = [ 2  0 ]   Lᵀ = [ 2  1 ]\n' +
+        '    [ 1  2 ]        [ 0  2 ]',
+      'Paso 3 — Sustitución hacia adelante (L·y = b). y₁ = 8 / 2 = 4 y ' +
+        'y₂ = (12 − 1·4) / 2 = 4.',
+      'Paso 4 — Sustitución hacia atrás (Lᵀ·x = y). x₂ = 4 / 2 = 2 y ' +
+        'x₁ = (4 − 1·2) / 2 = 1.',
+      'Paso 5 — Comprobación. 4·1 + 2·2 = 8 y 2·1 + 5·2 = 12; el residuo ' +
+        '‖Ax − b‖∞ quedó en cero.',
+    ],
+    algoritmo:
+      'Cholesky calcula únicamente el factor triangular inferior L y usa su ' +
+      'traspuesta Lᵀ en la sustitución hacia atrás, reduciendo a la mitad ' +
+      'el número de operaciones y el almacenamiento respecto a Doolittle.',
+    criterio:
+      'Método directo: exige simetría A = Aᵀ y radicandos positivos en toda ' +
+      'la diagonal de L; se verifica con el residuo ‖Ax − b‖∞ = 0.',
+    conclusion:
+      'La solución es x₁ = 1, x₂ = 2. Con Cholesky se obtiene ' +
+      'L = [[2, 0], [1, 2]] tal que A = L·Lᵀ, y el residuo ‖Ax − b‖∞ ' +
+      'quedó en cero.',
+    calculo: {
+      A: [
+        [4, 2],
+        [2, 5],
+      ],
+      b: [8, 12],
+    },
+  },
+  {
+    id: 'lu-ej-7',
+    varianteLu: 'cholesky',
+    titulo: 'Red elástica de tres nodos por Cholesky (A = L·Lᵀ)',
+    tipo: 'casuistica',
+    enunciado:
+      'Una estructura lineal de tres resortes acoplados tiene una matriz ' +
+      'de rigidez simétrica y definida positiva por conservación de la ' +
+      'energía elástica. Los coeficientes de rigidez entre los nodos ' +
+      '1, 2 y 3 forman la matriz A = [[4, 2, −4], [2, 10, 1], [−4, 1, 9]] ' +
+      'y las fuerzas aplicadas en cada nodo son b = [12, 21, −11] N. ' +
+      'Determina los desplazamientos x₁, x₂ y x₃ en equilibrio.',
+    ecuacion:
+      '4x₁ + 2x₂ − 4x₃ = 12\n' +
+      '2x₁ + 10x₂ + x₃ = 21\n' +
+      '−4x₁ + x₂ + 9x₃ = −11',
+    parametros: [
+      { etiqueta: 'Matriz A', valor: '[[4, 2, −4], [2, 10, 1], [−4, 1, 9]]' },
+      { etiqueta: 'Lado derecho b', valor: '[12, 21, −11]' },
+      { etiqueta: 'Incógnitas', valor: 'x₁, x₂, x₃ (desplazamientos nodales)' },
+    ],
+    extraccion: {
+      busqueda:
+        'En equilibrio estático, la fuerza neta en cada nodo iguala a la ' +
+        'combinación lineal de los desplazamientos multiplicada por la ' +
+        'matriz de rigidez simétrica definida positiva.',
+      datos: [
+        {
+          simbolo: 'A',
+          valor: '[[4, 2, −4], [2, 10, 1], [−4, 1, 9]]',
+          queEs: 'matriz de rigidez simétrica entre los tres nodos elásticos',
+        },
+        {
+          simbolo: 'b',
+          valor: '[12, 21, −11]',
+          queEs: 'vector de cargas externas aplicadas en los tres nodos (N)',
+        },
+        {
+          simbolo: 'x₁, x₂, x₃',
+          valor: '?',
+          queEs: 'desplazamientos nodales desconocidos en equilibrio',
+        },
+      ],
+      formulacion:
+        'Al igualar las fuerzas internas K·x con las cargas externas b se ' +
+        'obtiene el sistema simétrico definido positivo A·x = b, ideal ' +
+        'para factorizar con Cholesky A = L·Lᵀ.',
+    },
+    interpretacion:
+      'En problemas estructurales la matriz de rigidez es simétrica definida ' +
+      'positiva porque la energía de deformación siempre es positiva para ' +
+      'cualquier desplazamiento no nulo. Por eso Cholesky garantiza raíces ' +
+      'reales positivas sin necesidad de pivoteo.',
+    pasos: [
+      'Paso 1 — Descomposición (fila 1 de L). A = Aᵀ y A₁₁ = 4 > 0, así ' +
+        'que L₁₁ = √4 = 2.',
+      'Paso 2 — Descomposición (fila 2 de L). L₂₁ = 2 / 2 = 1 y ' +
+        'L₂₂ = √(10 − 1²) = √9 = 3.',
+      'Paso 3 — Descomposición (fila 3 de L). L₃₁ = −4 / 2 = −2, ' +
+        'L₃₂ = (1 − (−2)·1) / 3 = 1 y L₃₃ = √(9 − (−2)² − 1²) = √4 = 2:\n' +
+        'L = [  2  0  0 ]   Lᵀ = [ 2  1 −2 ]\n' +
+        '    [  1  3  0 ]        [ 0  3  1 ]\n' +
+        '    [ −2  1  2 ]        [ 0  0  2 ]',
+      'Paso 4 — Sustitución hacia adelante (L·y = b). y₁ = 12 / 2 = 6, ' +
+        'y₂ = (21 − 1·6) / 3 = 5 y y₃ = (−11 − (−2)·6 − 1·5) / 2 = −2.',
+      'Paso 5 — Sustitución hacia atrás (Lᵀ·x = y). x₃ = −2 / 2 = −1, ' +
+        'x₂ = (5 − 1·(−1)) / 3 = 2 y x₁ = (6 − 1·2 − (−2)·(−1)) / 2 = 1.',
+      'Paso 6 — Comprobación. El producto A·x reproduce [12, 21, −11] con ' +
+        'residuo ‖Ax − b‖∞ igual a cero.',
+    ],
+    algoritmo:
+      'Cholesky verifica la simetría A = Aᵀ, calcula la matriz triangular ' +
+      'inferior L con diagonal positiva y resuelve L·y = b seguido de ' +
+      'Lᵀ·x = y.',
+    criterio:
+      'Método directo: todos los radicandos (4, 9 y 4) son estrictamente ' +
+      'positivos; la exactitud se valida con el residuo ‖Ax − b‖∞ = 0.',
+    conclusion:
+      'Los desplazamientos en equilibrio son x₁ = 1, x₂ = 2, x₃ = −1. La ' +
+      'matriz L de Cholesky es [[2, 0, 0], [1, 3, 0], [−2, 1, 2]] y el ' +
+      'residuo ‖Ax − b‖∞ quedó en cero.',
+    calculo: {
+      A: [
+        [4, 2, -4],
+        [2, 10, 1],
+        [-4, 1, 9],
+      ],
+      b: [12, 21, -11],
+    },
+  },
 ];
 
 /* ================================================================== */
@@ -542,6 +789,7 @@ export const EJEMPLOS_LU: EjemploSistema[] = [
 export const EJERCICIOS_LU: EjercicioSistema[] = [
   {
     id: 'lu-ex-1',
+    varianteLu: 'doolittle',
     titulo: 'Descomponer y resolver un 2×2 con números enteros',
     tipo: 'numerico',
     ecuacion: '2x₁ + x₂ = 6\nx₁ + x₂ = 4',
@@ -593,6 +841,7 @@ export const EJERCICIOS_LU: EjercicioSistema[] = [
   },
   {
     id: 'lu-ex-2',
+    varianteLu: 'doolittle',
     titulo: 'Un 2×2 con multiplicador 1/3',
     tipo: 'numerico',
     ecuacion: '3x₁ + x₂ = 8\nx₁ + 2x₂ = 7',
@@ -646,6 +895,7 @@ export const EJERCICIOS_LU: EjercicioSistema[] = [
   },
   {
     id: 'lu-ex-3',
+    varianteLu: 'doolittle',
     titulo: 'Un 3×3: dos eliminaciones en cadena',
     tipo: 'numerico',
     ecuacion:
@@ -708,6 +958,265 @@ export const EJERCICIOS_LU: EjercicioSistema[] = [
         [2, 1, 3],
       ],
       b: [6, 14, 13],
+    },
+  },
+  {
+    id: 'lu-ex-4',
+    varianteLu: 'crout',
+    titulo: 'Factorizar un 2×2 con Crout (Uᵢᵢ = 1)',
+    tipo: 'numerico',
+    ecuacion: '4x₁ + x₂ = 10\n2x₁ + 2x₂ = 8',
+    parametros: [
+      { etiqueta: 'Matriz A', valor: '[[4, 1], [2, 2]]' },
+      { etiqueta: 'Lado derecho b', valor: '[10, 8]' },
+    ],
+    interpretacion:
+      'Este ejercicio practica la convención de Crout sobre un sistema 2×2 ' +
+      'de coeficientes simples: la diagonal unitaria se fija en U y las ' +
+      'divisiones ocurren al calcular la fila de U y en la sustitución ' +
+      'hacia adelante L·y = b.',
+    pasos: [
+      'Paso 1 — Descomposición (columna 1 de L y fila 1 de U). ' +
+        'L₁₁ = 4, L₂₁ = 2 y U₁₂ = 1 / 4 = 0.25.',
+      'Paso 2 — Descomposición (columna 2 de L). L₂₂ = 2 − 2·0.25 = 1.5, ' +
+        'quedando L = [[4, 0], [2, 1.5]] y U = [[1, 0.25], [0, 1]].',
+      'Paso 3 — Sustitución hacia adelante (L·y = b). y₁ = 10 / 4 = 2.5 y ' +
+        'y₂ = (8 − 2·2.5) / 1.5 = 2.',
+      'Paso 4 — Sustitución hacia atrás (U·x = y). Como Uᵢᵢ = 1, ' +
+        'x₂ = 2 y x₁ = 2.5 − 0.25·2 = 2.',
+    ],
+    algoritmo:
+      'Crout calcula columnas de L y filas de U con Uᵢᵢ = 1; luego resuelve ' +
+      'L·y = b dividiendo entre Lᵢᵢ y U·x = y sin divisiones.',
+    criterio:
+      'Método directo: requiere pivotes L₁₁ = 4 y L₂₂ = 1.5 no nulos; la ' +
+      'comprobación es el residuo ‖Ax − b‖∞ = 0.',
+    conclusion:
+      'La solución es x₁ = 2, x₂ = 2. Verificación: 4·2 + 2 = 10 y ' +
+      '2·2 + 2·2 = 8, con residuo ‖Ax − b‖∞ igual a cero.',
+    pista:
+      'En Crout la primera columna de L se copia directo de A (L₁₁ = 4, L₂₁ = 2). ' +
+      'Después divide A₁₂ entre L₁₁ para obtener U₁₂ = 0.25 y calcula L₂₂ = 2 − 2·0.25.',
+    calculo: {
+      A: [
+        [4, 1],
+        [2, 2],
+      ],
+      b: [10, 8],
+    },
+  },
+  {
+    id: 'lu-ex-5',
+    varianteLu: 'crout',
+    titulo: 'Distribución logística de tres rutas por Crout',
+    tipo: 'casuistica',
+    enunciado:
+      'Una planta despacha cargas por tres rutas logísticas x₁, x₂ y x₃ ' +
+      'en tres turnos diarios. Los requerimientos acumulados de horas de ' +
+      'flota, combustible y peajes están dados por el sistema ' +
+      '2x₁ + 4x₂ + 2x₃ = 14, 2x₁ + 7x₂ + 8x₃ = 35 y 4x₁ + 11x₂ + 12x₃ = 55. ' +
+      'Resuelve el sistema mediante la factorización LU de Crout.',
+    ecuacion:
+      '2x₁ + 4x₂ + 2x₃ = 14\n' +
+      '2x₁ + 7x₂ + 8x₃ = 35\n' +
+      '4x₁ + 11x₂ + 12x₃ = 55',
+    parametros: [
+      { etiqueta: 'Matriz A', valor: '[[2, 4, 2], [2, 7, 8], [4, 11, 12]]' },
+      { etiqueta: 'Lado derecho b', valor: '[14, 35, 55]' },
+      { etiqueta: 'Incógnitas', valor: 'x₁, x₂, x₃ (cargas asignadas a cada ruta)' },
+    ],
+    extraccion: {
+      busqueda:
+        'Cada turno aporta una restricción lineal sobre la cantidad de cargas ' +
+        'x₁, x₂ y x₃. Reunir los coeficientes en A y los totales en b ' +
+        'permite aplicar Crout una vez y reutilizar los factores.',
+      datos: [
+        {
+          simbolo: 'A',
+          valor: '[[2, 4, 2], [2, 7, 8], [4, 11, 12]]',
+          queEs: 'matriz de consumo unitario por ruta en los tres turnos',
+        },
+        {
+          simbolo: 'b',
+          valor: '[14, 35, 55]',
+          queEs: 'recursos disponibles en flota, combustible y peajes',
+        },
+        {
+          simbolo: 'x₁, x₂, x₃',
+          valor: '?',
+          queEs: 'número de cargas asignadas a las rutas 1, 2 y 3',
+        },
+      ],
+      formulacion:
+        'Al escribir los tres balances operativos se obtiene A·x = b, ' +
+        'donde todos los pivotes de Crout (2, 3 y 2) resultan enteros positivos.',
+    },
+    interpretacion:
+      'La factorización de Crout entrega factores L y U enteramente enteros ' +
+      'para este sistema logístico, lo que facilita resolver nuevos vectores ' +
+      'de disponibilidad b sin repetir la descomposición.',
+    pasos: [
+      'Paso 1 — Descomposición (columna 1 de L y fila 1 de U). ' +
+        'L₁₁ = 2, L₂₁ = 2, L₃₁ = 4; luego U₁₂ = 4 / 2 = 2 y U₁₃ = 2 / 2 = 1.',
+      'Paso 2 — Descomposición (columna 2 de L y fila 2 de U). ' +
+        'L₂₂ = 7 − 2·2 = 3, L₃₂ = 11 − 4·2 = 3; luego ' +
+        'U₂₃ = (8 − 2·1) / 3 = 2.',
+      'Paso 3 — Descomposición (columna 3 de L). L₃₃ = 12 − (4·1 + 3·2) = 2. ' +
+        'Así L = [[2, 0, 0], [2, 3, 0], [4, 3, 2]] y ' +
+        'U = [[1, 2, 1], [0, 1, 2], [0, 0, 1]].',
+      'Paso 4 — Sustitución hacia adelante (L·y = b). y₁ = 14 / 2 = 7, ' +
+        'y₂ = (35 − 2·7) / 3 = 7 y y₃ = (55 − 4·7 − 3·7) / 2 = 3.',
+      'Paso 5 — Sustitución hacia atrás (U·x = y). Sin divisiones: ' +
+        'x₃ = 3, x₂ = 7 − 2·3 = 1 y x₁ = 7 − 2·1 − 1·3 = 2.',
+    ],
+    algoritmo:
+      'Crout alterna la columna k de L y la fila k de U fijando Uᵢᵢ = 1, ' +
+      'resuelve L·y = b dividiendo entre Lᵢᵢ y luego U·x = y por simple resta.',
+    criterio:
+      'Método directo: requiere L₁₁ = 2, L₂₂ = 3 y L₃₃ = 2 distintos de cero; ' +
+      'se verifica con el residuo ‖Ax − b‖∞ = 0.',
+    conclusion:
+      'La asignación óptima de cargas es x₁ = 2, x₂ = 1, x₃ = 3. El residuo ' +
+      '‖Ax − b‖∞ quedó en cero tras comprobar las tres ecuaciones.',
+    pista:
+      'Copia la primera columna de A en L ([2, 2, 4]) y divide la primera ' +
+      'fila de A entre L₁₁ = 2 para obtener U₁₂ = 2 y U₁₃ = 1. En U·x = y no ' +
+      'necesitarás dividir.',
+    calculo: {
+      A: [
+        [2, 4, 2],
+        [2, 7, 8],
+        [4, 11, 12],
+      ],
+      b: [14, 35, 55],
+    },
+  },
+  {
+    id: 'lu-ex-6',
+    varianteLu: 'cholesky',
+    titulo: 'Factorizar un 2×2 simétrico por Cholesky',
+    tipo: 'numerico',
+    ecuacion: '9x₁ + 3x₂ = 15\n3x₁ + 5x₂ = 13',
+    parametros: [
+      { etiqueta: 'Matriz A', valor: '[[9, 3], [3, 5]]' },
+      { etiqueta: 'Lado derecho b', valor: '[15, 13]' },
+    ],
+    interpretacion:
+      'La matriz A es simétrica (A₁₂ = A₂₁ = 3) y definida positiva, con ' +
+      'raíces cuadradas enteras exactas en la diagonal de L (L₁₁ = 3 y ' +
+      'L₂₂ = 2). Esto permite verificar manualmente la igualdad A = L·Lᵀ.',
+    pasos: [
+      'Paso 1 — Descomposición (verificación y L₁₁). A = Aᵀ y A₁₁ = 9 > 0, ' +
+        'por lo que L₁₁ = √9 = 3.',
+      'Paso 2 — Descomposición (fila 2 de L). L₂₁ = 3 / 3 = 1 y ' +
+        'L₂₂ = √(5 − 1²) = √4 = 2; resulta L = [[3, 0], [1, 2]] y Lᵀ = [[3, 1], [0, 2]].',
+      'Paso 3 — Sustitución hacia adelante (L·y = b). y₁ = 15 / 3 = 5 y ' +
+        'y₂ = (13 − 1·5) / 2 = 4.',
+      'Paso 4 — Sustitución hacia atrás (Lᵀ·x = y). x₂ = 4 / 2 = 2 y ' +
+        'x₁ = (5 − 1·2) / 3 = 1.',
+    ],
+    algoritmo:
+      'Cholesky factoriza A = L·Lᵀ aprovechando la simetría de A y luego ' +
+      'resuelve L·y = b y Lᵀ·x = y dividiendo por las diagonales positivas.',
+    criterio:
+      'Método directo: requiere simetría A = Aᵀ y radicandos positivos (9 y 4); ' +
+      'la verificación es el residuo ‖Ax − b‖∞ = 0.',
+    conclusion:
+      'La solución es x₁ = 1, x₂ = 2. El factor de Cholesky es ' +
+      'L = [[3, 0], [1, 2]] y el residuo ‖Ax − b‖∞ quedó en cero.',
+    pista:
+      'Verifica primero que A₁₂ = A₂₁ = 3. Luego calcula L₁₁ = √9 = 3, ' +
+      'L₂₁ = 3/3 = 1 y L₂₂ = √(5 − 1²) = 2 antes de resolver L·y = b.',
+    calculo: {
+      A: [
+        [9, 3],
+        [3, 5],
+      ],
+      b: [15, 13],
+    },
+  },
+  {
+    id: 'lu-ex-7',
+    varianteLu: 'cholesky',
+    titulo: 'Circuito resistivo simétrico de tres nodos por Cholesky',
+    tipo: 'casuistica',
+    enunciado:
+      'En un circuito lineal de tres nodos, las conductancias mutuas forman ' +
+      'una matriz simétrica definida positiva A = [[4, 2, 2], [2, 5, 3], [2, 3, 11]] ' +
+      'en siemens, y las corrientes inyectadas son b = [12, 12, 18] A. ' +
+      'Calcula los potenciales nodales x₁, x₂ y x₃ mediante Cholesky.',
+    ecuacion:
+      '4x₁ + 2x₂ + 2x₃ = 12\n' +
+      '2x₁ + 5x₂ + 3x₃ = 12\n' +
+      '2x₁ + 3x₂ + 11x₃ = 18',
+    parametros: [
+      { etiqueta: 'Matriz A', valor: '[[4, 2, 2], [2, 5, 3], [2, 3, 11]]' },
+      { etiqueta: 'Lado derecho b', valor: '[12, 12, 18]' },
+      { etiqueta: 'Incógnitas', valor: 'x₁, x₂, x₃ (potenciales nodales en voltios)' },
+    ],
+    extraccion: {
+      busqueda:
+        'Las ecuaciones de nodos en circuitos puramente resistivos producen ' +
+        'siempre matrices de conductancias simétricas definidas positivas, ' +
+        'con valores positivos en la diagonal principal.',
+      datos: [
+        {
+          simbolo: 'A',
+          valor: '[[4, 2, 2], [2, 5, 3], [2, 3, 11]]',
+          queEs: 'matriz simétrica de conductancias nodales (S)',
+        },
+        {
+          simbolo: 'b',
+          valor: '[12, 12, 18]',
+          queEs: 'vector de corrientes de fuente en los tres nodos (A)',
+        },
+        {
+          simbolo: 'x₁, x₂, x₃',
+          valor: '?',
+          queEs: 'potenciales eléctricos nodales en voltios (V)',
+        },
+      ],
+      formulacion:
+        'El análisis nodal plantea el sistema A·x = b, donde A = Aᵀ y sus ' +
+        'menores principales (4, 16 y 144) garantizan la factorización A = L·Lᵀ.',
+    },
+    interpretacion:
+      'Las matrices de conductancias de redes pasivas son simétricas ' +
+      'definidas positivas: sus factores de Cholesky existen sin pivoteo y ' +
+      'resuelven múltiples escenarios de corriente con solo L.',
+    pasos: [
+      'Paso 1 — Descomposición (fila 1 de L). A = Aᵀ y A₁₁ = 4 > 0, por lo ' +
+        'que L₁₁ = √4 = 2.',
+      'Paso 2 — Descomposición (fila 2 de L). L₂₁ = 2 / 2 = 1 y ' +
+        'L₂₂ = √(5 − 1²) = √4 = 2.',
+      'Paso 3 — Descomposición (fila 3 de L). L₃₁ = 2 / 2 = 1, ' +
+        'L₃₂ = (3 − 1·1) / 2 = 1 y L₃₃ = √(11 − 1² − 1²) = √9 = 3, dando ' +
+        'L = [[2, 0, 0], [1, 2, 0], [1, 1, 3]].',
+      'Paso 4 — Sustitución hacia adelante (L·y = b). y₁ = 12 / 2 = 6, ' +
+        'y₂ = (12 − 1·6) / 2 = 3 y y₃ = (18 − 1·6 − 1·3) / 3 = 3.',
+      'Paso 5 — Sustitución hacia atrás (Lᵀ·x = y). x₃ = 3 / 3 = 1, ' +
+        'x₂ = (3 − 1·1) / 2 = 1 y x₁ = (6 − 1·1 − 1·1) / 2 = 2.',
+    ],
+    algoritmo:
+      'Cholesky construye L fila a fila con raíces cuadradas exactas (2, 2 y 3) ' +
+      'y resuelve L·y = b seguido de Lᵀ·x = y.',
+    criterio:
+      'Método directo: requiere A = Aᵀ y radicandos positivos (4, 4 y 9); ' +
+      'se comprueba con el residuo ‖Ax − b‖∞ = 0.',
+    conclusion:
+      'Los potenciales nodales son x₁ = 2, x₂ = 1, x₃ = 1. La matriz de ' +
+      'Cholesky queda L = [[2, 0, 0], [1, 2, 0], [1, 1, 3]] y el residuo ' +
+      '‖Ax − b‖∞ quedó en cero.',
+    pista:
+      'Calcula L fila a fila: L₁₁ = 2, luego L₂₁ = 1 y L₂₂ = √(5 − 1) = 2, ' +
+      'y finalmente L₃₁ = 1, L₃₂ = (3 − 1)/2 = 1 y L₃₃ = √(11 − 1 − 1) = 3.',
+    calculo: {
+      A: [
+        [4, 2, 2],
+        [2, 5, 3],
+        [2, 3, 11],
+      ],
+      b: [12, 12, 18],
     },
   },
 ];

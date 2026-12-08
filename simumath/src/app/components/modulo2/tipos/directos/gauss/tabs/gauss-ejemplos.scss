@@ -1,5 +1,18 @@
-.ejemplos {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
+@use '../../../../shared/estilos/teoria-modulo2';
+@use '../../../../shared/estilos/ejemplos-modulo2';
+
+.paso-contador {
+  font-size: var(--t-xs);
+  font-weight: 600;
+  color: var(--c-texto-suave);
+  font-variant-numeric: tabular-nums;
+}
+
+.operacion-actual__detalle {
+  line-height: var(--t-linea-libre);
+}
+
+.extraccion th,
+.extraccion td {
+  text-align: left;
 }

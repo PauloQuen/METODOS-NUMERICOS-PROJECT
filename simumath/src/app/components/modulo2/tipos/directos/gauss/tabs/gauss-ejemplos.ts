@@ -1,59 +1,152 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { EJEMPLOS_GAUSS } from '../gauss.contenido';
-import { COLUMNAS_GAUSS } from '../gauss.config';
-import { GaussService } from '../gauss.service';
-import { dibujarGauss } from '../gauss.grafico';
-import { BloqueEjemplo } from '../../../../../../shared/domain/bloque-ejemplo/bloque-ejemplo';
-import { GraficoSistema } from '../../../../../../shared/domain/grafico-sistema/grafico-sistema';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import {
+  GrupoMatrices,
+  type MatrizPresentada,
+} from '../../../../../../shared/domain/matriz-vista/grupo-matrices';
+import { MatrizVista } from '../../../../../../shared/domain/matriz-vista/matriz-vista';
+import { ParametrosMatriciales } from '../../../../../../shared/domain/matriz-vista/parametros-matriciales';
+import { TextoMatricial } from '../../../../../../shared/domain/matriz-vista/texto-matricial';
+import { formatearResiduo } from '../../../../../../shared/domain/numerico/matriz';
+import { MathFormula } from '../../../../../../shared/math/math';
+import { MathTexto } from '../../../../../../shared/math/math-texto';
+import type { EjemploSistema } from '../../../../../../shared/models/sistema.model';
+import { EJEMPLOS_GAUSS, TEORIA_GAUSS } from '../gauss.contenido';
+import {
+  generarInstantaneasGauss,
+  texNumero,
+  type InstantaneaGauss,
+} from './gauss-demo';
 
 /**
- * Pestaña de EJEMPLOS de la eliminación gaussiana.
- *
- * Tres ejemplos resueltos, cada uno con su gráfico y su tabla de pasos.
- *
- * ── Un vector de pasos en vez de tres signals ─────────────────────────
- * Cada bloque tiene su propio índice de paso, y hay tres bloques. Con
- * tres signals separados el template se llena de `paso0()`, `paso1()`,
- * `paso2()` y cualquier cambio de cantidad obliga a tocar el HTML. Con
- * un vector, el template es el mismo para cualquier cantidad de
- * ejemplos: se itera sobre el índice.
+ * Pestaña de EJEMPLOS de la eliminación gaussiana con pivoteo parcial.
+ * Cuatro ejemplos resueltos (dos numéricos y dos de casuística) con
+ * laboratorio paso a paso en KaTeX y verificación del residuo.
  */
 @Component({
   selector: 'app-gauss-ejemplos',
   standalone: true,
-  imports: [BloqueEjemplo, GraficoSistema],
+  imports: [
+    MathFormula,
+    MathTexto,
+    MatrizVista,
+    GrupoMatrices,
+    ParametrosMatriciales,
+    TextoMatricial,
+  ],
   templateUrl: './gauss-ejemplos.html',
   styleUrl: './gauss-ejemplos.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GaussEjemplos {
-  readonly ejemplos = EJEMPLOS_GAUSS;
-  readonly columnas = COLUMNAS_GAUSS;
-  readonly dibujar = dibujarGauss;
+  readonly ejemplos: readonly EjemploSistema[] = [
+    ...EJEMPLOS_GAUSS,
+    TEORIA_GAUSS.ejemploCasuistica,
+  ];
 
-  private readonly servicio = inject(GaussService);
+  readonly instantaneasPorEjemplo: readonly (readonly InstantaneaGauss[])[] =
+    this.ejemplos.map((e) =>
+      generarInstantaneasGauss({ A: e.calculo.A, b: e.calculo.b }),
+    );
 
-  /** El estado calculado de cada ejemplo, en el mismo orden. */
-  readonly estados = signal(this.ejemplos.map((e) => this.servicio.calcularEjemplo(e)));
-
-  /** El paso actual de cada ejemplo, en el mismo orden. */
   readonly pasos = signal<number[]>(this.ejemplos.map(() => 0));
 
-  /** El rango del gráfico de cada ejemplo. */
-  readonly rangos = computed(() =>
-    this.estados().map((e) => this.servicio.rangoPara(e.sistema, e.solucion)),
-  );
-
-  /** Avisa que el alumno cambió de paso en el ejemplo `indice`. */
-  alCambiarPaso(indice: number, nuevo: number): void {
-    this.pasos.update((todos) => {
-      const copia = [...todos];
-      copia[indice] = nuevo;
-      return copia;
-    });
-  }
-
-  /** El paso actual de un ejemplo. */
   pasoDe(indice: number): number {
     return this.pasos()[indice] ?? 0;
+  }
+
+  totalPasosDe(indice: number): number {
+    return Math.max(0, (this.instantaneasPorEjemplo[indice]?.length ?? 1) - 1);
+  }
+
+  actualDe(indice: number): InstantaneaGauss {
+    const lista = this.instantaneasPorEjemplo[indice];
+    return lista[this.pasoDe(indice)] ?? lista[0];
+  }
+
+  terminadoDe(indice: number): boolean {
+    return this.pasoDe(indice) >= this.totalPasosDe(indice);
+  }
+
+  historialDe(indice: number): readonly InstantaneaGauss[] {
+    return this.instantaneasPorEjemplo[indice].slice(1, this.pasoDe(indice) + 1);
+  }
+
+  anterior(indice: number): void {
+    this.pasos.update((todos) =>
+      todos.map((p, i) => (i === indice ? Math.max(0, p - 1) : p)),
+    );
+  }
+
+  siguiente(indice: number): void {
+    const max = this.totalPasosDe(indice);
+    this.pasos.update((todos) =>
+      todos.map((p, i) => (i === indice ? Math.min(max, p + 1) : p)),
+    );
+  }
+
+  reiniciar(indice: number): void {
+    this.pasos.update((todos) =>
+      todos.map((p, i) => (i === indice ? 0 : p)),
+    );
+  }
+
+  sistemaTexDe(ejemplo: EjemploSistema): string {
+    const { A, b } = ejemplo.calculo;
+    const filas = A.map((fila, i) => {
+      const terminos: string[] = [];
+      for (let j = 0; j < fila.length; j++) {
+        const coef = fila[j];
+        if (coef === 0) continue;
+        const absCoef = Math.abs(coef);
+        const factor = absCoef === 1 ? '' : `${texNumero(absCoef)}\\,`;
+        if (terminos.length === 0) {
+          const signo = coef < 0 ? '-' : '';
+          terminos.push(`${signo}${factor}x_${j + 1}`);
+        } else {
+          const signo = coef > 0 ? ' + ' : ' - ';
+          terminos.push(`${signo}${factor}x_${j + 1}`);
+        }
+      }
+      const lhs = terminos.length > 0 ? terminos.join('') : '0';
+      return `${lhs} = ${texNumero(b[i] ?? 0)}`;
+    });
+    return filas.length > 0
+      ? String.raw`\begin{cases}${filas.join(String.raw` \\ `)}\end{cases}`
+      : String.raw`\text{Sistema vacío}`;
+  }
+
+  matricesConSolucionDe(inst: InstantaneaGauss): readonly MatrizPresentada[] {
+    const matrices: MatrizPresentada[] = [
+      {
+        titulo: 'Matriz aumentada [A | b]',
+        valores: inst.matriz,
+        aumentada: true,
+        fila: inst.filaActiva,
+        columna: inst.columnaActiva,
+      },
+    ];
+    if (inst.solucionParcial) {
+      matrices.push({
+        titulo: 'Vector solución x',
+        valores: inst.solucionParcial,
+        fila: inst.filaVectorActiva,
+        operador: '⇒',
+      });
+    }
+    return matrices;
+  }
+
+  pivoteTextoDe(inst: InstantaneaGauss): string {
+    return inst.pivote === undefined ? '—' : texNumero(inst.pivote).replace('-', '−');
+  }
+
+  intercambiosResiduoTextoDe(inst: InstantaneaGauss): string {
+    const res = inst.residuo !== undefined ? formatearResiduo(inst.residuo) : '—';
+    return `${inst.intercambios} · ${res}`;
+  }
+
+  formatearCelda(v: number | undefined): string {
+    if (v === undefined) return '—';
+    return texNumero(v).replace('-', '−');
   }
 }

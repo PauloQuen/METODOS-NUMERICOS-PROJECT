@@ -1,69 +1,134 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { EJEMPLOS_LU } from '../lu.contenido';
-import { COLUMNAS_LU } from '../lu.config';
-import { LuService } from '../lu.service';
-import { dibujarLu } from '../lu.grafico';
-import { BloqueEjemplo } from '../../../../../../shared/domain/bloque-ejemplo/bloque-ejemplo';
-import { GraficoSistema } from '../../../../../../shared/domain/grafico-sistema/grafico-sistema';
+import {
+  simularLu,
+  type FilaHistorialLu,
+  type PasoDemoLu,
+  type SimulacionLu,
+  type VarianteLu,
+} from './lu-demo';
+import { GrupoMatrices } from '../../../../../../shared/domain/matriz-vista/grupo-matrices';
+import { ParametrosMatriciales } from '../../../../../../shared/domain/matriz-vista/parametros-matriciales';
+import { TextoMatricial } from '../../../../../../shared/domain/matriz-vista/texto-matricial';
+import { MathFormula } from '../../../../../../shared/math/math';
+import { MathTexto } from '../../../../../../shared/math/math-texto';
+import type { EjemploSistema } from '../../../../../../shared/models/sistema.model';
+
+export type FiltroVarianteLu = 'todas' | VarianteLu;
+
+interface OpcionFiltroLu {
+  id: FiltroVarianteLu;
+  etiqueta: string;
+}
+
+const ETIQUETA_VARIANTE: Record<VarianteLu, string> = {
+  doolittle: 'Doolittle',
+  crout: 'Crout',
+  cholesky: 'Cholesky',
+};
 
 /**
  * Pestaña de EJEMPLOS de la factorización LU.
  *
- * Tres ejemplos resueltos, cada uno con su gráfico y su tabla de pasos.
- *
- * ── Un vector de pasos en vez de tres signals ─────────────────────────
- * Cada bloque tiene su propio índice de paso, y hay tres bloques. Con
- * tres signals separados el template se llena de `paso0()`, `paso1()`,
- * `paso2()` y cualquier cambio de cantidad obliga a tocar el HTML. Con
- * un vector, el template es el mismo para cualquier cantidad de
- * ejemplos: se itera sobre el índice.
+ * Adopta el diseño de tarjetas numeradas del Módulo 1 con filtro por
+ * variante (Doolittle, Crout y Cholesky), laboratorio matricial paso a
+ * paso con KaTeX y conclusión verificada.
  */
 @Component({
   selector: 'app-lu-ejemplos',
   standalone: true,
-  imports: [BloqueEjemplo, GraficoSistema],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [GrupoMatrices, ParametrosMatriciales, TextoMatricial, MathFormula, MathTexto],
   templateUrl: './lu-ejemplos.html',
   styleUrl: './lu-ejemplos.scss',
 })
 export class LuEjemplos {
-  readonly ejemplos = EJEMPLOS_LU;
-  readonly columnas = COLUMNAS_LU;
-  readonly dibujar = dibujarLu;
+  readonly opcionesFiltro: readonly OpcionFiltroLu[] = [
+    { id: 'todas', etiqueta: 'Todos' },
+    { id: 'doolittle', etiqueta: 'Doolittle' },
+    { id: 'crout', etiqueta: 'Crout' },
+    { id: 'cholesky', etiqueta: 'Cholesky' },
+  ];
 
-  private readonly servicio = inject(LuService);
+  readonly filtro = signal<FiltroVarianteLu>('todas');
 
-  /** El estado calculado de cada ejemplo, en el mismo orden. */
-  readonly estados = signal(this.ejemplos.map((e) => this.servicio.calcularEjemplo(e)));
+  readonly ejemplosVisibles = computed(() => {
+    const f = this.filtro();
+    return f === 'todas'
+      ? EJEMPLOS_LU
+      : EJEMPLOS_LU.filter((e) => (e.varianteLu ?? 'doolittle') === f);
+  });
 
-  /** El paso actual de cada ejemplo, en el mismo orden. */
-  readonly pasos = signal<number[]>(this.ejemplos.map(() => 0));
+  readonly pasosPorId = signal<Record<string, number>>({});
 
-  /** El rango del gráfico de cada ejemplo. */
-  readonly rangos = computed(() =>
-    this.estados().map((e) => this.servicio.rangoPara(e.sistema, e.solucion)),
+  readonly simulacionesPorId = computed<Record<string, SimulacionLu>>(() =>
+    Object.fromEntries(
+      EJEMPLOS_LU.map((e, i) => [
+        e.id,
+        simularLu({
+          id: e.id,
+          variante: e.varianteLu ?? 'doolittle',
+          etiqueta: `Ejemplo ${i + 1}`,
+          titulo: e.titulo,
+          descripcion: e.interpretacion,
+          A: e.calculo.A,
+          b: e.calculo.b,
+        }),
+      ]),
+    ),
   );
 
-  /**
-   * El sistema triangular de cada ejemplo, para el paso en que está.
-   *
-   * Solo se muestra durante la descomposición: después el triangular ya
-   * hizo su trabajo y lo que se construye es la solución.
-   */
-  readonly extras = computed(() =>
-    this.estados().map((e, i) => this.servicio.sistemasExtraDe(e, this.pasoDe(i))),
-  );
-
-  /** Avisa que el alumno cambió de paso en el ejemplo `indice`. */
-  alCambiarPaso(indice: number, nuevo: number): void {
-    this.pasos.update((todos) => {
-      const copia = [...todos];
-      copia[indice] = nuevo;
-      return copia;
-    });
+  elegirFiltro(filtro: FiltroVarianteLu): void {
+    this.filtro.set(filtro);
   }
 
-  /** El paso actual de un ejemplo. */
-  pasoDe(indice: number): number {
-    return this.pasos()[indice] ?? 0;
+  etiquetaVariante(ejemplo: EjemploSistema): string {
+    return ETIQUETA_VARIANTE[ejemplo.varianteLu ?? 'doolittle'];
+  }
+
+  simulacionDe(id: string): SimulacionLu {
+    return this.simulacionesPorId()[id];
+  }
+
+  pasoDe(id: string): number {
+    return this.pasosPorId()[id] ?? 0;
+  }
+
+  totalPasosDe(id: string): number {
+    return this.simulacionDe(id).pasos.length - 1;
+  }
+
+  pasoActualDe(id: string): PasoDemoLu {
+    const sim = this.simulacionDe(id);
+    return sim.pasos[this.pasoDe(id)] ?? sim.pasos[0];
+  }
+
+  historialDe(id: string): FilaHistorialLu[] {
+    const sim = this.simulacionDe(id);
+    return sim.pasos
+      .slice(1, this.pasoDe(id) + 1)
+      .flatMap((p) => (p.historial ? [p.historial] : []));
+  }
+
+  siguiente(id: string): void {
+    const total = this.totalPasosDe(id);
+    this.pasosPorId.update((actual) => ({
+      ...actual,
+      [id]: Math.min(total, (actual[id] ?? 0) + 1),
+    }));
+  }
+
+  anterior(id: string): void {
+    this.pasosPorId.update((actual) => ({
+      ...actual,
+      [id]: Math.max(0, (actual[id] ?? 0) - 1),
+    }));
+  }
+
+  reiniciar(id: string): void {
+    this.pasosPorId.update((actual) => ({
+      ...actual,
+      [id]: 0,
+    }));
   }
 }

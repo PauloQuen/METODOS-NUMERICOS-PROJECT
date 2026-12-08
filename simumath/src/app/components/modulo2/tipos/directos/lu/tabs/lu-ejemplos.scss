@@ -1,5 +1,18 @@
-.ejemplos {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
+@use '../../../../shared/estilos/teoria-modulo2';
+@use '../../../../shared/estilos/ejemplos-modulo2';
+
+.ejemplo-card__cabecera {
+  display: grid;
+  gap: var(--e-1);
+}
+
+.extraccion th,
+.extraccion td {
+  text-align: left;
+}
+
+th.col-formula,
+td.col-formula {
+  text-align: left;
+  white-space: nowrap;
 }

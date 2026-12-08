@@ -67,6 +67,9 @@ import { nombreIncognita } from '../../../../../shared/models/sistema.model';
  * (y sin que puedan dejar de coincidir con los números).
  */
 
+/** Variantes soportadas para la factorización LU. */
+export type VarianteLu = 'doolittle' | 'crout' | 'cholesky';
+
 /** En qué etapa del método está un paso. */
 export type EtapaLu = 'Descomposición' | 'Sustitución adelante' | 'Sustitución atrás';
 
@@ -111,19 +114,37 @@ export interface ResultadoLu {
 }
 
 /**
- * Resuelve A·x = b con la factorización LU de Doolittle.
+ * Resuelve A·x = b con la factorización LU según la variante indicada:
+ * Doolittle (`L` unitaria), Crout (`U` unitaria) o Cholesky (`A = L·Lᵀ`).
  *
  * No muta los datos que recibe: trabaja sobre copias, así que el sistema
  * original queda intacto para el gráfico.
  */
-export function ejecutarLu(sistema: SistemaLineal): ResultadoLu {
+export function ejecutarLu(
+  sistema: SistemaLineal,
+  variante: VarianteLu = 'doolittle',
+): ResultadoLu {
   const n = sistema.A.length;
   const filas: FilaLu[] = [];
-  let paso = 0;
 
   if (n === 0) {
     return { exito: false, filas, mensaje: 'El sistema está vacío.' };
   }
+
+  switch (variante) {
+    case 'crout':
+      return ejecutarCrout(sistema, filas);
+    case 'cholesky':
+      return ejecutarCholesky(sistema, filas);
+    case 'doolittle':
+    default:
+      return ejecutarDoolittle(sistema, filas);
+  }
+}
+
+function ejecutarDoolittle(sistema: SistemaLineal, filas: FilaLu[]): ResultadoLu {
+  const n = sistema.A.length;
+  let paso = 0;
 
   // U es una copia de A: se va triangularizando encima.
   const U: Matriz = sistema.A.map((fila) => [...fila]);
@@ -276,6 +297,296 @@ export function ejecutarLu(sistema: SistemaLineal): ResultadoLu {
     sistemaTriangular: { A: U, b: [...y] },
     residuo: residuo(sistema.A, x, sistema.b),
   };
+}
+
+function ejecutarCrout(sistema: SistemaLineal, filas: FilaLu[]): ResultadoLu {
+  const n = sistema.A.length;
+  let paso = 0;
+  const A = sistema.A;
+  const L: Matriz = nula(n);
+  const U: Matriz = identidad(n);
+
+  for (let k = 0; k < n; k++) {
+    // Columna k de L: L[i][k] = A[i][k] - sum_{s < k} L[i][s] * U[s][k]
+    for (let i = k; i < n; i++) {
+      let acumulado = A[i][k];
+      for (let s = 0; s < k; s++) {
+        acumulado -= L[i][s] * U[s][k];
+      }
+      const valor = Math.abs(acumulado) < TOLERANCIA ? 0 : acumulado;
+      L[i][k] = valor;
+
+      paso++;
+      filas.push({
+        n: paso,
+        etapa: 'Descomposición',
+        k,
+        pivote: L[k][k],
+        fila: formatearFila(L[i]),
+        detalle:
+          `En Crout (columna ${k + 1} de L) se calcula L${i + 1}${k + 1} = ${corto(valor)} ` +
+          `y la fila ${i + 1} de L queda ${formatearFila(L[i])}.`,
+      });
+    }
+
+    if (Math.abs(L[k][k]) < TOLERANCIA) {
+      return {
+        exito: false,
+        filas,
+        L,
+        U,
+        mensaje:
+          `La matriz es singular o requiere permutación (PA = LU): el pivote L${k + 1}${k + 1} ` +
+          'en Crout es cero y no se puede dividir por cero.',
+      };
+    }
+
+    // Fila k de U: U[k][j] = (A[k][j] - sum_{s < k} L[k][s] * U[s][j]) / L[k][k]
+    for (let j = k + 1; j < n; j++) {
+      let acumulado = A[k][j];
+      for (let s = 0; s < k; s++) {
+        acumulado -= L[k][s] * U[s][j];
+      }
+      const cociente = acumulado / L[k][k];
+      const valor = Math.abs(cociente) < TOLERANCIA ? 0 : cociente;
+      U[k][j] = valor;
+
+      paso++;
+      filas.push({
+        n: paso,
+        etapa: 'Descomposición',
+        k,
+        pivote: L[k][k],
+        multiplicador: valor,
+        fila: formatearFila(U[k]),
+        detalle:
+          `En Crout (fila ${k + 1} de U) se divide entre L${k + 1}${k + 1} = ${corto(L[k][k])} ` +
+          `y se obtiene U${k + 1}${j + 1} = ${corto(valor)}; fila ${k + 1} de U: ${formatearFila(U[k])}.`,
+      });
+    }
+  }
+
+  // Sustitución hacia adelante: L·y = b (dividiendo entre L[i][i])
+  const y: number[] = new Array(n).fill(0);
+  for (let i = 0; i < n; i++) {
+    let acumulado = sistema.b[i];
+    const terminos: string[] = [];
+    for (let k = 0; k < i; k++) {
+      if (Math.abs(L[i][k]) < TOLERANCIA) continue;
+      acumulado -= L[i][k] * y[k];
+      terminos.push(`${corto(L[i][k])} · ${corto(y[k])}`);
+    }
+    const bruto = acumulado / L[i][i];
+    y[i] = Math.abs(bruto) < TOLERANCIA ? 0 : bruto;
+
+    paso++;
+    filas.push({
+      n: paso,
+      etapa: 'Sustitución adelante',
+      k: i,
+      pivote: L[i][i],
+      fila: `y${i + 1} = ${corto(y[i])}`,
+      detalle:
+        `En la sustitución hacia adelante se despeja y${i + 1} = ` +
+        (terminos.length > 0
+          ? `(${corto(sistema.b[i])} − ${terminos.join(' − ')}) / ${corto(L[i][i])}`
+          : `${corto(sistema.b[i])} / ${corto(L[i][i])}`) +
+        ` = ${corto(y[i])}.`,
+    });
+  }
+
+  // Sustitución hacia atrás: U·x = y (diagonal unitaria U[i][i] = 1, sin divisiones)
+  const x: number[] = new Array(n).fill(0);
+  for (let i = n - 1; i >= 0; i--) {
+    let acumulado = y[i];
+    const terminos: string[] = [];
+    for (let k = i + 1; k < n; k++) {
+      if (Math.abs(U[i][k]) < TOLERANCIA) continue;
+      acumulado -= U[i][k] * x[k];
+      terminos.push(`${corto(U[i][k])} · ${corto(x[k])}`);
+    }
+    x[i] = Math.abs(acumulado) < TOLERANCIA ? 0 : acumulado;
+
+    paso++;
+    filas.push({
+      n: paso,
+      etapa: 'Sustitución atrás',
+      k: i,
+      pivote: 1,
+      fila: `${nombreIncognita(i)} = ${corto(x[i])}`,
+      detalle:
+        `En la sustitución hacia atrás (Uᵢᵢ = 1) se despeja ${nombreIncognita(i)} = ` +
+        `${corto(y[i])}` +
+        (terminos.length > 0 ? ` − ${terminos.join(' − ')}` : '') +
+        ` = ${corto(x[i])}.`,
+    });
+  }
+
+  return {
+    exito: true,
+    solucion: x,
+    filas,
+    L,
+    U,
+    y,
+    sistemaTriangular: { A: U, b: [...y] },
+    residuo: residuo(sistema.A, x, sistema.b),
+  };
+}
+
+function ejecutarCholesky(sistema: SistemaLineal, filas: FilaLu[]): ResultadoLu {
+  const n = sistema.A.length;
+  let paso = 0;
+  const A = sistema.A;
+
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      if (Math.abs(A[i][j] - A[j][i]) >= TOLERANCIA) {
+        return {
+          exito: false,
+          filas,
+          mensaje:
+            `La matriz no es simétrica (A${i + 1}${j + 1} = ${corto(A[i][j])} ≠ ` +
+            `A${j + 1}${i + 1} = ${corto(A[j][i])}): Cholesky solo se aplica a matrices simétricas definidas positivas.`,
+        };
+      }
+    }
+  }
+
+  const L: Matriz = nula(n);
+  const LT: Matriz = nula(n);
+
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < i; j++) {
+      let acumulado = A[i][j];
+      for (let s = 0; s < j; s++) {
+        acumulado -= L[i][s] * L[j][s];
+      }
+      const cociente = acumulado / L[j][j];
+      const valor = Math.abs(cociente) < TOLERANCIA ? 0 : cociente;
+      L[i][j] = valor;
+      LT[j][i] = valor;
+
+      paso++;
+      filas.push({
+        n: paso,
+        etapa: 'Descomposición',
+        k: j,
+        pivote: L[j][j],
+        fila: formatearFila(L[i]),
+        detalle:
+          `En Cholesky se calcula L${i + 1}${j + 1} = ${corto(valor)} y se refleja en Lᵀ; ` +
+          `fila ${i + 1} de L: ${formatearFila(L[i])}.`,
+      });
+    }
+
+    let d = A[i][i];
+    for (let s = 0; s < i; s++) {
+      d -= L[i][s] * L[i][s];
+    }
+
+    if (d <= TOLERANCIA) {
+      return {
+        exito: false,
+        filas,
+        L,
+        U: LT,
+        mensaje:
+          `La matriz no es simétrica definida positiva: el radicando para L${i + 1}${i + 1} ` +
+          `es ${corto(d)} ≤ 0 y no admite raíz real positiva.`,
+      };
+    }
+
+    const raiz = Math.sqrt(d);
+    L[i][i] = raiz;
+    LT[i][i] = raiz;
+
+    paso++;
+    filas.push({
+      n: paso,
+      etapa: 'Descomposición',
+      k: i,
+      pivote: raiz,
+      fila: formatearFila(L[i]),
+      detalle:
+        `En Cholesky se calcula la raíz diagonal L${i + 1}${i + 1} = √${corto(d)} = ${corto(raiz)} ` +
+        `y la fila ${i + 1} de L queda ${formatearFila(L[i])}.`,
+    });
+  }
+
+  // Sustitución hacia adelante: L·y = b
+  const y: number[] = new Array(n).fill(0);
+  for (let i = 0; i < n; i++) {
+    let acumulado = sistema.b[i];
+    const terminos: string[] = [];
+    for (let k = 0; k < i; k++) {
+      if (Math.abs(L[i][k]) < TOLERANCIA) continue;
+      acumulado -= L[i][k] * y[k];
+      terminos.push(`${corto(L[i][k])} · ${corto(y[k])}`);
+    }
+    const bruto = acumulado / L[i][i];
+    y[i] = Math.abs(bruto) < TOLERANCIA ? 0 : bruto;
+
+    paso++;
+    filas.push({
+      n: paso,
+      etapa: 'Sustitución adelante',
+      k: i,
+      pivote: L[i][i],
+      fila: `y${i + 1} = ${corto(y[i])}`,
+      detalle:
+        `En la sustitución hacia adelante (L·y = b) se despeja y${i + 1} = ` +
+        (terminos.length > 0
+          ? `(${corto(sistema.b[i])} − ${terminos.join(' − ')}) / ${corto(L[i][i])}`
+          : `${corto(sistema.b[i])} / ${corto(L[i][i])}`) +
+        ` = ${corto(y[i])}.`,
+    });
+  }
+
+  // Sustitución hacia atrás: Lᵀ·x = y
+  const x: number[] = new Array(n).fill(0);
+  for (let i = n - 1; i >= 0; i--) {
+    let acumulado = y[i];
+    const terminos: string[] = [];
+    for (let k = i + 1; k < n; k++) {
+      if (Math.abs(LT[i][k]) < TOLERANCIA) continue;
+      acumulado -= LT[i][k] * x[k];
+      terminos.push(`${corto(LT[i][k])} · ${corto(x[k])}`);
+    }
+    const bruto = acumulado / LT[i][i];
+    x[i] = Math.abs(bruto) < TOLERANCIA ? 0 : bruto;
+
+    paso++;
+    filas.push({
+      n: paso,
+      etapa: 'Sustitución atrás',
+      k: i,
+      pivote: LT[i][i],
+      fila: `${nombreIncognita(i)} = ${corto(x[i])}`,
+      detalle:
+        `En la sustitución hacia atrás (Lᵀ·x = y) se despeja ${nombreIncognita(i)} = ` +
+        (terminos.length > 0
+          ? `(${corto(y[i])} − ${terminos.join(' − ')}) / ${corto(LT[i][i])}`
+          : `${corto(y[i])} / ${corto(LT[i][i])}`) +
+        ` = ${corto(x[i])}.`,
+    });
+  }
+
+  return {
+    exito: true,
+    solucion: x,
+    filas,
+    L,
+    U: LT,
+    y,
+    sistemaTriangular: { A: LT, b: [...y] },
+    residuo: residuo(sistema.A, x, sistema.b),
+  };
+}
+
+/** Matriz nula de tamaño n×n. */
+function nula(n: number): Matriz {
+  return Array.from({ length: n }, () => new Array<number>(n).fill(0));
 }
 
 /* ------------------------------------------------------------------ */

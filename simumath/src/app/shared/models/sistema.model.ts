@@ -56,6 +56,8 @@ export interface DatosSistema {
  */
 export interface EjemploSistema extends EjemploBase {
   calculo: DatosSistema;
+  /** Variante de factorización LU usada cuando el ejemplo pertenece a LU. */
+  varianteLu?: 'doolittle' | 'crout' | 'cholesky';
 }
 
 /** Un ejercicio de autoevaluación del Módulo 2. */
