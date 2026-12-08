@@ -1,11 +1,73 @@
 @use '../../../../shared/estilos/teoria-modulo2';
 
-.pasos li.paso-primario {
-  border-left-color: var(--c-primario);
+.controles-grupos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-3);
+  align-items: center;
 }
 
-.paso-primario .numero {
-  background: var(--c-primario);
+.verificaciones {
+  margin-top: var(--e-5);
+}
+
+.tabla-comparativa th.col-texto,
+.tabla-comparativa td.col-texto {
+  min-width: 7rem;
+}
+
+.metodos-lu {
+  display: grid;
+  gap: var(--e-5);
+  margin-top: var(--e-5);
+}
+
+.metodo-lu {
+  display: grid;
+  gap: var(--e-4);
+  border-top: 4px solid var(--c-primario);
+}
+
+.metodo-lu--crout {
+  border-top-color: var(--c-acento);
+}
+
+.metodo-lu--cholesky {
+  border-top-color: var(--c-ok-texto);
+}
+
+.metodo-lu__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-2);
+}
+
+.metodo-lu__cabecera h3 {
+  font-size: var(--t-lg, 1.125rem);
+  color: var(--c-texto);
+}
+
+.metodo-lu__formulas,
+.metodo-lu__requisito {
+  display: grid;
+  gap: var(--e-2);
+  padding: var(--e-3);
+  border-radius: var(--r-sm);
+  background: var(--c-fondo);
+  border: 1px solid var(--c-borde-suave);
+  overflow-x: auto;
+}
+
+.metodo-lu__requisito {
+  border-left: 4px solid var(--c-ok-texto);
+  color: var(--c-ok-texto);
+}
+
+.metodo-lu__pasos {
+  margin: 0;
+  padding-left: var(--e-5);
 }
 
 th.col-formula,

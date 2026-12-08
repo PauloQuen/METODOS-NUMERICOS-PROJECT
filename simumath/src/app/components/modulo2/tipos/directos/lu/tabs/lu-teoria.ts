@@ -1,16 +1,16 @@
-import { Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { TEORIA_LU } from '../lu.contenido';
 import { MathFormula } from '../../../../../../shared/math/math';
 import { MathTexto } from '../../../../../../shared/math/math-texto';
 import { GrupoMatrices } from '../../../../../../shared/domain/matriz-vista/grupo-matrices';
-import { PRESETS_LU, simularLu, type FilaHistorialLu } from './lu-demo';
-
-interface PasoAlgoritmoLu {
-  tipo: 'primario' | 'error' | 'ok' | 'neutro';
-  titulo: string;
-  detalle: string;
-  ancho?: boolean;
-}
+import { RecursosTeoria } from '../../../../shared/recursos-teoria/recursos-teoria';
+import { RECURSOS_LU } from '../../../../shared/recursos-teoria/recursos-modulo2.data';
+import {
+  PRESETS_LU_POR_VARIANTE,
+  simularLu,
+  type FilaHistorialLu,
+  type VarianteLu,
+} from './lu-demo';
 
 interface CriterioLu {
   titulo: string;
@@ -19,28 +19,52 @@ interface CriterioLu {
   explicacion: string;
 }
 
+interface OpcionVarianteLu {
+  id: VarianteLu;
+  etiqueta: string;
+}
+
+interface FilaComparativaLu {
+  metodo: string;
+  factorizacion: string;
+  diagonal: string;
+  requisito: string;
+  sustituciones: string;
+  costo: string;
+}
+
 /**
- * Pestaña de TEORÍA de la factorización LU (Doolittle).
+ * Pestaña de TEORÍA de la factorización LU (Doolittle, Crout y Cholesky).
  *
- * Estructura pedagógica heredada del Módulo 1 y adaptada a un laboratorio
- * matricial interactivo con KaTeX (`app-math`, `app-math-texto` y
- * `app-grupo-matrices`).
+ * Laboratorio matricial interactivo con KaTeX (`app-math`, `app-math-texto`,
+ * `app-grupo-matrices`) y bloque final de recursos académicos (`app-recursos-teoria`).
  */
 @Component({
   selector: 'app-lu-teoria',
   standalone: true,
-  imports: [MathFormula, MathTexto, GrupoMatrices],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [MathFormula, MathTexto, GrupoMatrices, RecursosTeoria],
   templateUrl: './lu-teoria.html',
   styleUrl: './lu-teoria.scss',
 })
 export class LuTeoria {
   readonly teoria = TEORIA_LU;
-  readonly presets = PRESETS_LU;
+  readonly recursos = RECURSOS_LU;
 
+  readonly variantes: readonly OpcionVarianteLu[] = [
+    { id: 'doolittle', etiqueta: 'Doolittle' },
+    { id: 'crout', etiqueta: 'Crout' },
+    { id: 'cholesky', etiqueta: 'Cholesky' },
+  ];
+
+  readonly variante = signal<VarianteLu>('doolittle');
+  readonly presets = computed(() => PRESETS_LU_POR_VARIANTE[this.variante()]);
   readonly presetIndex = signal(0);
   readonly paso = signal(0);
 
-  readonly simulacion = computed(() => simularLu(this.presets[this.presetIndex()]));
+  readonly simulacion = computed(() =>
+    simularLu(this.presets()[this.presetIndex()] ?? this.presets()[0]),
+  );
   readonly totalPasos = computed(() => this.simulacion().pasos.length - 1);
   readonly actual = computed(
     () => this.simulacion().pasos[this.paso()] ?? this.simulacion().pasos[0],
@@ -52,115 +76,148 @@ export class LuTeoria {
       .flatMap((p) => (p.historial ? [p.historial] : [])),
   );
 
-  readonly formulaPrincipal = String.raw`A = L \cdot U, \qquad m_{ik} = \frac{a_{ik}}{a_{kk}} = L_{ik}`;
+  // Fórmulas de cabecera y flujo general
+  readonly formulaPrincipal = String.raw`A = L \cdot U \quad \bigl(A = L \cdot L^{\top}\text{ si es SDP}\bigr)`;
   readonly formulaSustituciones = String.raw`L\mathbf{y} = \mathbf{b} \;\longrightarrow\; U\mathbf{x} = \mathbf{y}`;
-  readonly formulaAdelante = String.raw`y_i = b_i - \sum_{k=1}^{i-1} L_{ik}\,y_k`;
+  readonly formulaAdelante = String.raw`y_i = \frac{b_i - \sum_{k=1}^{i-1} L_{ik}\,y_k}{L_{ii}}`;
   readonly formulaAtras = String.raw`x_i = \frac{y_i - \sum_{k=i+1}^{n} U_{ik}\,x_k}{U_{ii}}`;
   readonly formulaElementales = String.raw`E_i = I - m_{ik}\,\mathbf{e}_i \mathbf{e}_k^{\top}, \qquad L^{-1}A = U \;\Longrightarrow\; A = L \cdot U`;
+
+  // Fórmulas dedicadas para Doolittle, Crout y Cholesky
+  readonly doolittleMatriz = String.raw`A = \begin{bmatrix} 1 & 0 & 0 \\ L_{21} & 1 & 0 \\ L_{31} & L_{32} & 1 \end{bmatrix} \cdot \begin{bmatrix} U_{11} & U_{12} & U_{13} \\ 0 & U_{22} & U_{23} \\ 0 & 0 & U_{33} \end{bmatrix}`;
+  readonly doolittleU = String.raw`U_{kj} = A_{kj} - \sum_{s=1}^{k-1} L_{ks}\,U_{sj} \;\; (j \ge k)`;
+  readonly doolittleL = String.raw`L_{ik} = \frac{A_{ik} - \sum_{s=1}^{k-1} L_{is}\,U_{sk}}{U_{kk}} \;\; (i > k), \qquad L_{ii} = 1`;
+  readonly doolittleSust = String.raw`y_i = b_i - \sum_{k=1}^{i-1} L_{ik}\,y_k, \qquad x_i = \frac{y_i - \sum_{k=i+1}^{n} U_{ik}\,x_k}{U_{ii}}`;
+
+  readonly croutMatriz = String.raw`A = \begin{bmatrix} L_{11} & 0 & 0 \\ L_{21} & L_{22} & 0 \\ L_{31} & L_{32} & L_{33} \end{bmatrix} \cdot \begin{bmatrix} 1 & U_{12} & U_{13} \\ 0 & 1 & U_{23} \\ 0 & 0 & 1 \end{bmatrix}`;
+  readonly croutL = String.raw`L_{ik} = A_{ik} - \sum_{s=1}^{k-1} L_{is}\,U_{sk} \;\; (i \ge k)`;
+  readonly croutU = String.raw`U_{kj} = \frac{A_{kj} - \sum_{s=1}^{k-1} L_{ks}\,U_{sj}}{L_{kk}} \;\; (j > k), \qquad U_{ii} = 1`;
+  readonly croutSust = String.raw`y_i = \frac{b_i - \sum_{k=1}^{i-1} L_{ik}\,y_k}{L_{ii}}, \qquad x_i = y_i - \sum_{k=i+1}^{n} U_{ik}\,x_k`;
+
+  readonly choleskyRequisito = String.raw`A = A^{\top} \quad \text{y} \quad \mathbf{v}^{\top}A\mathbf{v} > 0 \;\; (\forall\,\mathbf{v} \neq \mathbf{0})`;
+  readonly choleskyMatriz = String.raw`A = \begin{bmatrix} L_{11} & 0 & 0 \\ L_{21} & L_{22} & 0 \\ L_{31} & L_{32} & L_{33} \end{bmatrix} \cdot \begin{bmatrix} L_{11} & L_{21} & L_{31} \\ 0 & L_{22} & L_{32} \\ 0 & 0 & L_{33} \end{bmatrix}`;
+  readonly choleskyDiag = String.raw`L_{ii} = \sqrt{A_{ii} - \sum_{s=1}^{i-1} L_{is}^{2}} \;\; (L_{ii} > 0)`;
+  readonly choleskySub = String.raw`L_{ij} = \frac{A_{ij} - \sum_{s=1}^{j-1} L_{is}\,L_{js}}{L_{jj}} \;\; (i > j)`;
+  readonly choleskySust = String.raw`y_i = \frac{b_i - \sum_{k=1}^{i-1} L_{ik}\,y_k}{L_{ii}}, \qquad x_i = \frac{y_i - \sum_{k=i+1}^{n} L_{ki}\,x_k}{L_{ii}}`;
 
   readonly textoDiferencia =
     'La eliminación gaussiana descarta los multiplicadores al terminar: si cambia el vector $\\mathbf{b}$, hay que triangularizar de nuevo. ' +
     'En cambio, factorizar $A = L \\cdot U$ cuesta $O(n^3)$ una sola vez y cada resolución posterior cuesta solo $O(n^2)$ mediante dos sustituciones triangulares. ' +
     'Para $m$ sistemas con la misma matriz $A$, Gauss cuesta $O(m \\cdot n^3)$ mientras que LU reduce el trabajo a $O(n^3 + m \\cdot n^2)$.';
 
-  readonly pasosAlgoritmo: readonly PasoAlgoritmoLu[] = [
-    {
-      tipo: 'primario',
-      titulo: 'Inicializar $L$ y $U$',
-      detalle:
-        'Partir de $L = I$ (diagonal unitaria en Doolittle) y $U = A$ para ir triangularizando $U$ sin perder los multiplicadores.',
-    },
-    {
-      tipo: 'error',
-      titulo: 'Verificar el pivote $U_{kk}$',
-      detalle:
-        'Antes de eliminar en la columna $k = 1, \\dots, n-1$, comprobar que $U_{kk} \\neq 0$. Si es cero, sin pivoteo el método se detiene y requiere permutar filas ($PA = LU$).',
-    },
-    {
-      tipo: 'primario',
-      titulo: 'Calcular y guardar el multiplicador',
-      detalle:
-        'Para cada fila $i = k+1, \\dots, n$, calcular $m_{ik} = \\frac{U_{ik}}{U_{kk}}$ y almacenarlo en la parte inferior de $L$: $L_{ik} = m_{ik}$.',
-    },
-    {
-      tipo: 'neutro',
-      titulo: 'Eliminar debajo del pivote',
-      detalle:
-        'Actualizar la fila $i$ de $U$ con $R_i \\leftarrow R_i - m_{ik}\\,R_k$ para anular los coeficientes debajo de $U_{kk}$.',
-    },
-    {
-      tipo: 'primario',
-      titulo: 'Sustitución hacia adelante ($L\\mathbf{y} = \\mathbf{b}$)',
-      detalle:
-        'Despejar $y_1, y_2, \\dots, y_n$ de arriba abajo con $y_i = b_i - \\sum_{k=1}^{i-1} L_{ik}\\,y_k$, sin divisiones porque $L_{ii} = 1$.',
-    },
-    {
-      tipo: 'primario',
-      titulo: 'Sustitución hacia atrás ($U\\mathbf{x} = \\mathbf{y}$)',
-      detalle:
-        'Despejar $x_n, \\dots, x_1$ de abajo arriba con $x_i = \\frac{y_i - \\sum_{k=i+1}^{n} U_{ik}\\,x_k}{U_{ii}}$.',
-    },
-    {
-      tipo: 'ok',
-      titulo: 'Comprobar el residuo',
-      detalle:
-        'Evaluar $\\|A\\mathbf{x} - \\mathbf{b}\\|_{\\infty}$ para confirmar que la solución satisface el sistema original dentro de la precisión esperada.',
-      ancho: true,
-    },
-  ];
-
   readonly criterios: readonly CriterioLu[] = [
     {
-      titulo: 'Pivote no nulo $U_{kk} \\neq 0$',
+      titulo: 'Pivote no nulo ($U_{kk} \\neq 0$ o $L_{kk} \\neq 0$)',
       chip: 'Obligatorio',
       chipTipo: 'ok',
       explicacion:
-        'Antes de calcular $m_{ik} = \\frac{U_{ik}}{U_{kk}}$ se verifica que $U_{kk} \\neq 0$. Si todos los coeficientes debajo de la diagonal en la columna $k$ son cero, $A$ es singular; si hay elementos no nulos debajo, basta permutar filas y usar $PA = LU$.',
+        'En Doolittle se divide por $U_{kk}$ y en Crout por $L_{kk}$. Si algún pivote resulta cero, la descomposición pura se detiene: si debajo hay coeficientes no nulos basta permutar filas ($PA = LU$); si toda la columna inferior es nula, $A$ es singular.',
     },
     {
-      titulo: 'Diagonal unitaria en $L$ (Doolittle vs. Crout)',
+      titulo: 'Convención diagonal: Doolittle ($L_{ii} = 1$) vs. Crout ($U_{ii} = 1$)',
       chip: 'Convención',
       chipTipo: 'primario',
       explicacion:
-        'Doolittle fija $L_{ii} = 1$ y guarda los multiplicadores debajo de la diagonal de $L$. Crout es la variante espejo: fija $U_{ii} = 1$. Ambas producen exactamente la misma solución $\\mathbf{x}$, cambiando únicamente qué matriz concentra la diagonal unitaria.',
+        'Para que $A = L \\cdot U$ sea única con $n^2$ incógnitas, se fija una diagonal unitaria. Doolittle asigna $L_{ii} = 1$ y guarda los multiplicadores en $L$; Crout fija $U_{ii} = 1$ y concentra la escala en $L$. Ambas devuelven la misma solución $\\mathbf{x}$.',
     },
     {
-      titulo: 'Reutilización de $L$ y $U$',
+      titulo: 'Requisito simétrica definida positiva en Cholesky',
+      chip: 'Cholesky',
+      chipTipo: 'error',
+      explicacion:
+        'Cholesky exige que $A = A^{\\top}$ y $\\mathbf{v}^{\\top}A\\mathbf{v} > 0$ para todo $\\mathbf{v} \\neq \\mathbf{0}$ (menores principales positivos). Si un radicando $A_{ii} - \\sum_{s=1}^{i-1} L_{is}^2$ es menor o igual que cero, no existe $L_{ii} \\in \\mathbb{R}$ positivo y el método se detiene.',
+    },
+    {
+      titulo: 'Reutilización de factores para múltiples lados derechos',
       chip: 'Ahorro clave',
       chipTipo: 'ok',
       explicacion:
-        'La factorización $A = L \\cdot U$ depende exclusivamente de $A$. Cuando cambia $\\mathbf{b}$, se conservan $L$ y $U$ intactas y solo se repiten las dos sustituciones triangulares en $O(n^2)$.',
+        'La factorización depende únicamente de $A$. Una vez calculados $(L, U)$ o $(L, L^{\\top})$, resolver cada nuevo vector $\\mathbf{b}$ solo requiere dos sustituciones triangulares en $O(n^2)$.',
     },
     {
       titulo: 'Residuo $\\|A\\mathbf{x} - \\mathbf{b}\\|_{\\infty}$',
       chip: 'Verificación',
       chipTipo: 'error',
       explicacion:
-        'Al finalizar, se sustituye $\\mathbf{x}$ en el sistema original y se mide $\\|A\\mathbf{x} - \\mathbf{b}\\|_{\\infty}$. En matrices mal condicionadas o con pivotes muy pequeños respecto a los coeficientes, el redondeo se amplifica y el residuo delata la pérdida de precisión.',
+        'Al finalizar, se evalúa $\\|A\\mathbf{x} - \\mathbf{b}\\|_{\\infty}$ con la matriz original. Un residuo pequeño confirma la validez de $\\mathbf{x}$; si crece en matrices mal condicionadas o con pivotes pequeños, delata pérdida de cifras por redondeo.',
     },
   ];
 
+  readonly comparativaMetodos: readonly FilaComparativaLu[] = [
+    {
+      metodo: 'Doolittle',
+      factorizacion: '$A = L \\cdot U$',
+      diagonal: '$L_{ii} = 1$',
+      requisito: 'Pivotes $U_{kk} \\neq 0$ (o $PA = LU$)',
+      sustituciones: 'Solo en $U\\mathbf{x} = \\mathbf{y}$',
+      costo: '$\\approx \\frac{n^3}{3}$',
+    },
+    {
+      metodo: 'Crout',
+      factorizacion: '$A = L \\cdot U$',
+      diagonal: '$U_{ii} = 1$',
+      requisito: 'Pivotes $L_{kk} \\neq 0$ (o $PA = LU$)',
+      sustituciones: 'Solo en $L\\mathbf{y} = \\mathbf{b}$',
+      costo: '$\\approx \\frac{n^3}{3}$',
+    },
+    {
+      metodo: 'Cholesky',
+      factorizacion: '$A = L \\cdot L^{\\top}$',
+      diagonal: '$L_{ii} > 0$',
+      requisito: '$A$ simétrica definida positiva (SDP)',
+      sustituciones: 'En ambas (por $L_{ii}$)',
+      costo: '$\\approx \\frac{n^3}{6}$',
+    },
+  ];
+
+  readonly pasosDoolittle: readonly string[] = [
+    'Inicializa $L = I$ ($L_{ii} = 1$) y $U = A$.',
+    'Para cada columna $k = 1, \\dots, n-1$, comprueba que $U_{kk} \\neq 0$ y calcula $m_{ik} = \\frac{U_{ik}}{U_{kk}}$ para $i > k$.',
+    'Guarda $L_{ik} = m_{ik}$ debajo de la diagonal y reduce $R_i \\leftarrow R_i - m_{ik}\\,R_k$ en $U$.',
+    'Resuelve $L\\mathbf{y} = \\mathbf{b}$ hacia adelante sin divisiones y luego $U\\mathbf{x} = \\mathbf{y}$ hacia atrás dividiendo por $U_{ii}$.',
+  ];
+
+  readonly pasosCrout: readonly string[] = [
+    'Inicializa $L = 0$ y $U = I$ ($U_{ii} = 1$).',
+    'Para cada $k = 1, \\dots, n$, calcula primero la columna $k$ de $L$: $L_{ik} = A_{ik} - \\sum_{s=1}^{k-1} L_{is}\\,U_{sk}$ ($i \\ge k$).',
+    'Verifica que $L_{kk} \\neq 0$ y calcula la fila $k$ de $U$: $U_{kj} = \\frac{A_{kj} - \\sum_{s=1}^{k-1} L_{ks}\\,U_{sj}}{L_{kk}}$ ($j > k$).',
+    'Resuelve $L\\mathbf{y} = \\mathbf{b}$ hacia adelante dividiendo por $L_{ii}$ y $U\\mathbf{x} = \\mathbf{y}$ hacia atrás sin divisiones.',
+  ];
+
+  readonly pasosCholesky: readonly string[] = [
+    'Verifica que $A$ sea simétrica ($A = A^{\\top}$) y prepara $L$ triangular inferior nula.',
+    'Para cada fila $i = 1, \\dots, n$, calcula primero los elementos fuera de la diagonal ($j < i$): $L_{ij} = \\frac{A_{ij} - \\sum_{s=1}^{j-1} L_{is}\\,L_{js}}{L_{jj}}$.',
+    'Evalúa el radicando $d_i = A_{ii} - \\sum_{s=1}^{i-1} L_{is}^2$; si $d_i > 0$, asigna $L_{ii} = \\sqrt{d_i}$ (si $d_i \\le 0$, $A$ no es SDP).',
+    'Resuelve $L\\mathbf{y} = \\mathbf{b}$ hacia adelante y $L^{\\top}\\mathbf{x} = \\mathbf{y}$ hacia atrás dividiendo por $L_{ii}$.',
+  ];
+
   readonly ventajas: readonly string[] = [
-    'Resuelve múltiples sistemas con la misma matriz $A$ mucho más rápido: una sola descomposición $O(n^3)$ y luego $O(n^2)$ por cada nuevo $\\mathbf{b}$.',
-    'Conserva en $L$ la información de las operaciones elementales que la eliminación gaussiana descarta.',
-    'Produce la misma solución exacta que Gauss en aritmética exacta, sin aproximaciones iterativas ni tolerancias de parada.',
-    'En la variante de Doolittle ($L_{ii} = 1$), la sustitución hacia adelante no realiza divisiones.',
+    'Una sola descomposición ($O(n^3)$) permite resolver múltiples vectores $\\mathbf{b}$ en $O(n^2)$ cada uno.',
+    'Doolittle y Crout conservan los multiplicadores y producen la misma solución exacta que Gauss en aritmética exacta.',
+    'Doolittle evita divisiones en $L\\mathbf{y} = \\mathbf{b}$ ($L_{ii} = 1$), mientras que Crout las evita en $U\\mathbf{x} = \\mathbf{y}$ ($U_{ii} = 1$).',
+    'Cholesky reduce a la mitad el costo ($\\approx \\frac{n^3}{6}$) y la memoria (solo almacena $L$), siendo numéricamente estable sin pivoteo para matrices SDP.',
   ];
 
   readonly limitaciones: readonly string[] = [
-    'Para un único lado derecho $\\mathbf{b}$, no ahorra operaciones frente a Gauss porque también requiere triangularizar.',
-    'Sin pivoteo falla ante un pivote nulo ($U_{kk} = 0$), aunque la matriz sea invertible; en ese caso hace falta $PA = LU$.',
-    'La factorización cuesta $\\approx \\frac{n^3}{3}$ operaciones, por lo que no escala a mano para sistemas grandes.',
-    'Si $A$ está mal condicionada o aparecen pivotes muy pequeños, los errores de redondeo se amplifican.',
+    'Para un único vector $\\mathbf{b}$, Doolittle y Crout no ahorran operaciones frente a la eliminación gaussiana directa.',
+    'Sin pivoteo ($PA = LU$), Doolittle y Crout fallan ante pivotes nulos ($U_{kk} = 0$ o $L_{kk} = 0$) y amplifican redondeo con pivotes pequeños.',
+    'Cholesky es exclusivo para matrices simétricas definidas positivas; falla con radicandos $\\le 0$ y requiere calcular $n$ raíces cuadradas.',
+    'Las matrices grandes mal condicionadas ($\\kappa(A)$ elevado) siguen sufriendo pérdida de precisión por redondeo.',
   ];
 
   readonly recomendaciones: readonly string[] = [
-    'Elige LU cuando debas resolver varios sistemas $A\\mathbf{x} = \\mathbf{b}_1, \\mathbf{b}_2, \\dots, \\mathbf{b}_m$ con la misma matriz $A$.',
-    'Si detectas un pivote nulo o muy pequeño, reordena ecuaciones aplicando pivoteo parcial ($PA = LU$) y permuta también $\\mathbf{b}$.',
-    'Conserva las matrices $L$ y $U$ después de factorizar: representan casi todo el costo computacional.',
-    'Verifica siempre el residuo $\\|A\\mathbf{x} - \\mathbf{b}\\|_{\\infty}$ al terminar, sin depender de conocer la solución exacta.',
-    'Evita redondear en pasos intermedios durante la descomposición para no propagar errores hacia atrás en $U\\mathbf{x} = \\mathbf{y}$.',
+    'Usa Cholesky siempre que $A$ sea simétrica definida positiva: es el método más rápido, estable y económico en memoria.',
+    'Elige Doolittle como estándar general cuando quieras reutilizar directamente los multiplicadores de la eliminación gaussiana ($L_{ii} = 1$).',
+    'Elige Crout cuando prefieras construir la matriz por columnas de $L$ y filas de $U$ con sustitución hacia atrás libre de divisiones ($U_{ii} = 1$).',
+    'Ante pivotes nulos o muy pequeños en matrices no SDP, aplica pivoteo parcial ($PA = LU$) permutando también el vector $\\mathbf{b}$.',
+    'Comprueba siempre el residuo $\\|A\\mathbf{x} - \\mathbf{b}\\|_{\\infty}$ al finalizar y evita redondear resultados intermedios.',
   ];
+
+  elegirVariante(variante: VarianteLu): void {
+    this.variante.set(variante);
+    this.presetIndex.set(0);
+    this.paso.set(0);
+  }
 
   elegirPreset(indice: number): void {
     this.presetIndex.set(indice);
