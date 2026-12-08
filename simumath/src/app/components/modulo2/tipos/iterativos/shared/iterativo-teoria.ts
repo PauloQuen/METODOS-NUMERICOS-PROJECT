@@ -1,7 +1,8 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { GrupoMatrices, type MatrizPresentada } from '../../../../../shared/domain/matriz-vista/grupo-matrices';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { MathFormula } from '../../../../../shared/math/math';
 import { MathTexto } from '../../../../../shared/math/math-texto';
+import { RECURSOS_GAUSS_SEIDEL, RECURSOS_JACOBI } from '../../../shared/recursos-teoria/recursos-modulo2.data';
+import { RecursosTeoria } from '../../../shared/recursos-teoria/recursos-teoria';
 import { GraficoIterativo } from './grafico-iterativo';
 import {
   resolverIterativo,
@@ -19,6 +20,12 @@ interface SistemaDemo {
   entrada: EntradaIterativa;
 }
 
+interface FilaBarrida {
+  indice: number;
+  origenTexto: string;
+  formulaTex: string;
+}
+
 interface PasoTeoria {
   tono: 'neutro' | 'primario' | 'acento' | 'ok';
   titulo: string;
@@ -34,6 +41,36 @@ interface CriterioAcordeon {
   explicacion: string;
 }
 
+const SUBINDICES = ['₀', '₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈', '₉'];
+const SUPERINDICES: Record<string, string> = {
+  '0': '⁰',
+  '1': '¹',
+  '2': '²',
+  '3': '³',
+  '4': '⁴',
+  '5': '⁵',
+  '6': '⁶',
+  '7': '⁷',
+  '8': '⁸',
+  '9': '⁹',
+  '-': '⁻',
+};
+
+function subindice(n: number): string {
+  return String(n)
+    .split('')
+    .map((c) => SUBINDICES[Number(c)] ?? c)
+    .join('');
+}
+
+function superindicePaso(k: number): string {
+  const digitos = String(k)
+    .split('')
+    .map((c) => SUPERINDICES[c] ?? c)
+    .join('');
+  return `⁽${digitos}⁾`;
+}
+
 function numeroLatex(n: number): string {
   if (!Number.isFinite(n)) return String.raw`\text{—}`;
   if (n === 0) return '0';
@@ -42,10 +79,15 @@ function numeroLatex(n: number): string {
   return exponente === undefined ? mantisa : `${mantisa}\\times 10^{${Number(exponente)}}`;
 }
 
+function tuplaLatex(valores: readonly number[]): string {
+  return `(${valores.map(numeroLatex).join(',\\;')})`;
+}
+
 @Component({
   selector: 'app-iterativo-teoria',
   standalone: true,
-  imports: [MathFormula, MathTexto, GrupoMatrices, GraficoIterativo],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [MathFormula, MathTexto, GraficoIterativo, RecursosTeoria],
   templateUrl: './iterativo-teoria.html',
   styleUrl: './iterativo-teoria.scss',
 })
@@ -54,6 +96,7 @@ export class IterativoTeoria {
   readonly config = CONFIG_ITERATIVOS[this.metodo];
   readonly esJacobi = this.metodo === 'jacobi';
   readonly teoria = teoriaIterativa(this.metodo);
+  readonly recursos = this.esJacobi ? RECURSOS_JACOBI : RECURSOS_GAUSS_SEIDEL;
   readonly formatear = numero;
 
   readonly formulaPrincipal = this.esJacobi
@@ -113,29 +156,39 @@ export class IterativoTeoria {
     Array.from({ length: this.sistemaActual().entrada.A.length }, (_, i) => i),
   );
 
-  readonly matricesPaso = computed<MatrizPresentada[]>(() => {
+  readonly sistemaEcuacionesTex = computed<string>(() => {
     const { A, b } = this.sistemaActual().entrada;
-    const aumentada: MatrizPresentada = {
-      titulo: '[A | b]',
-      valores: A.map((fila, i) => [...fila, b[i]]),
-      aumentada: true,
-    };
+    const ecuaciones = A.map((fila, i) => {
+      const terminos: string[] = [];
+      for (let j = 0; j < fila.length; j++) {
+        const coef = fila[j];
+        if (coef === 0) continue;
+        const absCoef = Math.abs(coef);
+        const factor = absCoef === 1 ? '' : `${numeroLatex(absCoef)}\\,`;
+        if (terminos.length === 0) {
+          const signo = coef < 0 ? '-' : '';
+          terminos.push(`${signo}${factor}x_${j + 1}`);
+        } else {
+          const signo = coef > 0 ? ' + ' : ' - ';
+          terminos.push(`${signo}${factor}x_${j + 1}`);
+        }
+      }
+      const lhs = terminos.length > 0 ? terminos.join('') : '0';
+      return `${lhs} = ${numeroLatex(b[i])}`;
+    });
+    return `\\begin{cases}${ecuaciones.join(String.raw` \\ `)} \\end{cases}`;
+  });
+
+  readonly resumenVectorPaso = computed<string>(() => {
     const actual = this.estadoActual();
     const anterior = this.estadoAnterior();
     if (!anterior) {
-      return [
-        aumentada,
-        { titulo: 'Vector inicial x⁽⁰⁾', valores: actual.x.map((v) => [v]) },
-      ];
+      return `\\mathbf{x}^{(0)} = ${tuplaLatex(actual.x)}`;
     }
-    return [
-      aumentada,
-      { titulo: `Anterior (k = ${anterior.k})`, valores: anterior.x.map((v) => [v]) },
-      { titulo: `Actual (k = ${actual.k})`, valores: actual.x.map((v) => [v]) },
-    ];
+    return `\\mathbf{x}^{(${anterior.k})} = ${tuplaLatex(anterior.x)} \\longrightarrow \\mathbf{x}^{(${actual.k})} = ${tuplaLatex(actual.x)}`;
   });
 
-  readonly despejesPaso = computed<string[]>(() => {
+  readonly desgloseBarrida = computed<FilaBarrida[]>(() => {
     const { A, b } = this.sistemaActual().entrada;
     const actual = this.estadoActual();
     const anterior = this.estadoAnterior();
@@ -155,7 +208,18 @@ export class IterativoTeoria {
           const superIdx = !esJacobi && j < i ? 'k+1' : 'k';
           num += `${signo}${factor}x_${j + 1}^{(${superIdx})}`;
         }
-        return `x_${i + 1}^{(k+1)} = \\frac{${num}}{${diag}}`;
+        const origenTexto = esJacobi
+          ? 'Usa únicamente valores de x⁽ᵏ⁾'
+          : i === 0
+            ? 'Usa componentes de x⁽ᵏ⁾'
+            : i === 1
+              ? 'Reutiliza x₁⁽ᵏ⁺¹⁾ con x⁽ᵏ⁾ restante'
+              : `Reutiliza x₁…x${subindice(i)}⁽ᵏ⁺¹⁾ con x⁽ᵏ⁾ restante`;
+        return {
+          indice: i + 1,
+          origenTexto,
+          formulaTex: `x_${i + 1}^{(k+1)} = \\frac{${num}}{${diag}}`,
+        };
       }
 
       for (let j = 0; j < fila.length; j++) {
@@ -167,7 +231,20 @@ export class IterativoTeoria {
         const factor = absCoef === 1 ? '' : `${numeroLatex(absCoef)}\\cdot`;
         num += `${signo}${factor}(${numeroLatex(valorUsado)})`;
       }
-      return `x_${i + 1}^{(${actual.k})} = \\frac{${num}}{${diag}} = ${numeroLatex(actual.x[i])}`;
+      const supAnterior = superindicePaso(anterior.k);
+      const supActual = superindicePaso(actual.k);
+      const origenTexto = esJacobi
+        ? `Usa únicamente valores de x${supAnterior}`
+        : i === 0
+          ? `Usa componentes de x${supAnterior}`
+          : i === 1
+            ? `Reutiliza x₁${supActual} con x${supAnterior} restante`
+            : `Reutiliza x₁…x${subindice(i)}${supActual} con x${supAnterior} restante`;
+      return {
+        indice: i + 1,
+        origenTexto,
+        formulaTex: `x_${i + 1}^{(${actual.k})} = \\frac{${num}}{${diag}} = ${numeroLatex(actual.x[i])}`,
+      };
     });
   });
 

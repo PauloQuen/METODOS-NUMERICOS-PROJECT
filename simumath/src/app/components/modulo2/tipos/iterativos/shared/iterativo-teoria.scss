@@ -1,11 +1,53 @@
 @use '../../../shared/estilos/teoria-modulo2';
 
-.grafica-panel {
-  padding: var(--e-4);
+.contexto-sistema {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--e-3);
+}
+
+.contexto-card {
+  padding: var(--e-3) var(--e-4);
   border: 1px solid var(--c-borde-suave);
   border-radius: var(--r-md);
   background: var(--c-fondo);
+  display: grid;
+  gap: var(--e-2);
+  align-content: start;
   min-width: 0;
+}
+
+.contexto-card__titulo {
+  font-size: var(--t-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--c-acento-oscuro);
+}
+
+.contexto-card__tex {
+  overflow-x: auto;
+  color: var(--c-texto);
+}
+
+.operacion-actual__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-2);
+  margin-bottom: var(--e-1);
+  font-size: var(--t-xs);
+  font-weight: 700;
+  color: var(--c-primario);
+}
+
+.operacion-actual__origen {
+  font-weight: 600;
+  color: var(--c-acento-oscuro);
+  background: var(--c-acento-suave);
+  padding: 0.15rem var(--e-2);
+  border-radius: var(--r-full);
 }
 
 .operacion-actual__nota {
@@ -13,6 +55,16 @@
   color: var(--c-texto-suave);
 }
 
+.grafica-panel {
+  min-width: 0;
+}
+
 .tabla-scroll th app-math {
   font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .contexto-sistema {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
