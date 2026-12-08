@@ -3,12 +3,17 @@ import type { Ejemplo } from '../../../../../shared/models/metodo.model';
 import { UiCard } from '../../../../../shared/ui/ui-card/ui-card';
 import type { BiseccionEstado } from './biseccion.service';
 import { BiseccionGraficoSvg } from './biseccion-grafico-svg';
+import { LEYENDA_SIGNOS_BISECCION } from './biseccion-explicacion';
 
 interface FilaVista {
   [clave: string]: string | number;
   n: number;
   a: string;
   b: string;
+  signoFa: string;
+  signoFb: string;
+  signoFc: string;
+  extremoConservado: string;
   c: string;
   fc: string;
   error: string;
@@ -27,7 +32,7 @@ interface FilaVista {
   standalone: true,
   imports: [BiseccionGraficoSvg, UiCard],
   templateUrl: './biseccion-ejemplo.html',
-  styleUrls: ['./biseccion-ejemplo.scss', '../shared/pasos-criterios.scss'],
+  styleUrls: ['./biseccion-ejemplo.scss', './biseccion-tabla.scss', '../shared/pasos-criterios.scss'],
 })
 export class BiseccionEjemplo {
   readonly ejemplo = input.required<Ejemplo>();
@@ -39,6 +44,7 @@ export class BiseccionEjemplo {
 
   /** Número de iteraciones reveladas, igual que en Teoría. */
   readonly paso = signal(0);
+  readonly leyendaSignos = LEYENDA_SIGNOS_BISECCION;
 
   readonly esCasuistica = computed(() => this.ejemplo().tipo === 'casuistica');
 
@@ -47,6 +53,10 @@ export class BiseccionEjemplo {
       n: Number(f['n']),
       a: String(f['a']),
       b: String(f['b']),
+      signoFa: String(f['signoFa'] ?? '—'),
+      signoFb: String(f['signoFb'] ?? '—'),
+      signoFc: String(f['signoFc'] ?? '—'),
+      extremoConservado: String(f['extremoConservado'] ?? ''),
       c: String(f['c']),
       fc: String(f['fc']),
       error: String(f['error']),
@@ -73,9 +83,7 @@ export class BiseccionEjemplo {
     if (this.terminado() && this.calculo().convergio) {
       return `Criterio cumplido: raíz ≈ ${this.formato(fila.c)}. La cota de error es ${this.formato(fila.error)}.`;
     }
-    const fa = this.funcion()(this.numero(fila.a) ?? 0);
-    const fc = this.numero(fila.fc) ?? 0;
-    const mitad = fa * fc < 0 ? '[a, c]' : '[c, b]';
+    const mitad = fila.extremoConservado === 'a' ? '[a, c]' : '[c, b]';
     return `Paso ${fila.n}: f(c) = ${this.formato(fila.fc)}. En el siguiente paso conservamos ${mitad}, donde hay cambio de signo.`;
   });
 

@@ -12,7 +12,7 @@
 
 .it-table {
   width: 100%;
-  min-width: max-content;
+  min-width: var(--iteration-table-min-width, max-content);
   border-collapse: collapse;
   font-family: var(--c-fuente-mono);
   font-variant-numeric: tabular-nums;
@@ -28,7 +28,7 @@
       position: sticky;
       top: 0;
       z-index: 1;
-      padding: var(--e-3) var(--e-4);
+      padding: var(--e-3) var(--iteration-cell-padding-inline, var(--e-4));
       font-family: var(--c-fuente);
       font-size: var(--t-xs);
       font-weight: 600;
@@ -67,7 +67,7 @@
   }
 
   &__cell {
-    padding: var(--e-3) var(--e-4);
+    padding: var(--e-3) var(--iteration-cell-padding-inline, var(--e-4));
     white-space: nowrap;
   }
 
@@ -84,6 +84,21 @@
 
   &__badge {
     margin-left: var(--e-2);
+  }
+
+  &__marker {
+    display: inline-block;
+    min-width: 1.5em;
+    border: 1px solid currentColor;
+    border-radius: var(--r-sm);
+    background: var(--c-error-fondo);
+    color: var(--c-error-texto);
+    font-weight: 700;
+  }
+
+  &__marker--positive {
+    background: var(--c-ok-fondo);
+    color: var(--c-ok-texto);
   }
 
   /* El caption da nombre accesible a la tabla sin ocupar espacio visual. */

@@ -1,8 +1,8 @@
 import type {
   CampoCalculadora,
-  Columna,
   DatosCalculo,
 } from '../../../../../shared/models/metodo.model';
+import type { IterationColumn } from '../../../../../shared/domain/iteration-table/iteration-table';
 
 /**
  * CONFIGURACIÓN DE BISECCIÓN
@@ -38,21 +38,25 @@ export const BISECCION = {
 /* Tabla de iteraciones                                                */
 /* ------------------------------------------------------------------ */
 
-/**
- * Las columnas del método, en orden. La clave de cada columna es el
- * nombre que el algoritmo escribe en cada fila.
- *
- * `error` es la columna clave: en bisección NO es |f(c)|, es (b − a)/2, la
- * distancia máxima entre el punto medio y la raíz. Es una cota, no una
- * medición, y por eso el método puede garantizar el error de antemano.
- */
-export const COLUMNAS_BISECCION: Columna[] = [
-  { key: 'n', label: 'n', align: 'right' },
+const tonoDelSigno: NonNullable<IterationColumn['tone']> = (fila, columna) => {
+  const extremo = fila['extremoConservado'];
+  const seleccionado = (columna === 'signoFa' && extremo === 'a')
+    || (columna === 'signoFb' && extremo === 'b')
+    || (columna === 'signoFc' && (extremo === 'a' || extremo === 'b'));
+  if (!seleccionado) return undefined;
+  return fila[columna] === '+' ? 'positive' : 'negative';
+};
+
+/** Columnas de la tabla; `error` conserva la cota (b − a)/2. */
+export const COLUMNAS_BISECCION: IterationColumn[] = [
+  { key: 'n', label: 'n', align: 'right', width: '7%' },
   { key: 'a', label: 'a', align: 'right' },
   { key: 'b', label: 'b', align: 'right' },
-  { key: 'c', label: 'c (punto medio)', align: 'right' },
-  { key: 'fc', label: 'f(c)', align: 'right' },
-  { key: 'error', label: 'error (b−a)/2', align: 'right' },
+  { key: 'signoFa', label: 'f(a)', align: 'center', width: '9%', tone: tonoDelSigno },
+  { key: 'signoFb', label: 'f(b)', align: 'center', width: '9%', tone: tonoDelSigno },
+  { key: 'c', label: 'c', align: 'right' },
+  { key: 'signoFc', label: 'f(c)', align: 'center', width: '9%', tone: tonoDelSigno },
+  { key: 'error', label: '(b − a)/2', align: 'right' },
 ];
 
 /* ------------------------------------------------------------------ */

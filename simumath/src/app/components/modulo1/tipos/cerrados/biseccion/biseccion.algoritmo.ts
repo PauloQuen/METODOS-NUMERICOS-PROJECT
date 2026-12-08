@@ -43,6 +43,9 @@ export interface FilaBiseccion {
   a: number;
   /** Extremo derecho del intervalo en esta iteración. */
   b: number;
+  /** Valores de la función en los extremos evaluados. */
+  fa: number;
+  fb: number;
   /** El punto medio que se evaluó. */
   c: number;
   /** f(c). */
@@ -117,8 +120,8 @@ export function biseccion(entrada: EntradaBiseccion): ResultadoBiseccion {
     [a, b] = [b, a];
   }
 
-  const fa = f(a);
-  const fb = f(b);
+  let fa = f(a);
+  let fb = f(b);
 
   if (!Number.isFinite(fa) || !Number.isFinite(fb)) {
     return sinResultado(
@@ -146,7 +149,7 @@ export function biseccion(entrada: EntradaBiseccion): ResultadoBiseccion {
     const fc = f(c);
     const error = Math.abs((b - a) / 2); // cota de Bolzano
 
-    filas.push({ n, a, b, c, fc, error });
+    filas.push({ n, a, b, fa, fb, c, fc, error });
 
     // Se decide si ya terminó, mirando la cota de error y el residuo.
     const magnitudes: Magnitudes = {
@@ -170,8 +173,10 @@ export function biseccion(entrada: EntradaBiseccion): ResultadoBiseccion {
     // se descarta la mitad derecha. Si no, está en [c, b].
     if (fa * fc < 0) {
       b = c;
+      fb = fc;
     } else {
       a = c;
+      fa = fc;
     }
   }
 

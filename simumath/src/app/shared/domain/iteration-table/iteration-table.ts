@@ -1,20 +1,11 @@
 import { Component, input } from "@angular/core";
 import { Badge } from "../../ui/badge/badge";
 import { TextoMatricial } from '../matriz-vista/texto-matricial';
+import type { Columna } from '../../models/metodo.model';
 
-export interface IterationColumn {
-  /** Clave de la fila a mostrar. */
-  key: string;
-  label: string;
-  align?: "left" | "right" | "center";
-  /**
-   * ¿La celda va en fuente monoespaciada?
-   *
-   * El Módulo 2 escribe filas de matriz. Con una fuente de ancho fijo y
-   * `white-space: pre` los números quedan en columna, que es como se
-   * lee una matriz en el cuaderno.
-   */
-  monoespaciado?: boolean;
+export interface IterationColumn extends Columna {
+  width?: string;
+  tone?: (row: Record<string, string | number>, key: string) => 'positive' | 'negative' | undefined;
 }
 
 /**
