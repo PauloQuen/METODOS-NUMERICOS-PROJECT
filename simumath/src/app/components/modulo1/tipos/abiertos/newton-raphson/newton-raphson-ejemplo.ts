@@ -25,20 +25,13 @@ export class NewtonRaphsonEjemplo {
     maxIter: this.ejemplo().calculo.maxIter ?? 100, criterio: 'absoluto',
   }));
 
-  // El motor guarda la x nueva. La tangente parte de la semilla o de la
-  // aproximación anterior, como en la demostración de Teoría.
-  readonly filas = computed(() => {
-    let anterior = this.semilla();
-    return this.resultado().filas.slice(0, this.paso()).map(fila => {
-      const actual = {
-        n: fila.n, x: anterior, fx: this.funcion()(anterior),
-        fpx: fila.fpx, xn: fila.x,
-        delta: fila.delta ?? Math.abs(fila.x - anterior),
-      };
-      anterior = fila.x;
-      return actual;
-    });
-  });
+  readonly filas = computed(() =>
+    this.resultado().filas.slice(0, this.paso()).map(fila => ({
+      n: fila.n, x: fila.xActual, fx: fila.fxActual,
+      fpx: fila.fpx, xn: fila.x,
+      delta: fila.delta ?? Math.abs(fila.x - fila.xActual),
+    })),
+  );
   readonly actual = computed(() => this.filas().at(-1));
   readonly terminado = computed(() => this.paso() >= this.resultado().filas.length);
   readonly grafica = computed(() => graficaDemo(

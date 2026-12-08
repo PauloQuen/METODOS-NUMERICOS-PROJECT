@@ -273,7 +273,15 @@ describe('methods — secante', () => {
   });
 
   it('emite una tabla con las columnas del método', () => {
-    expect(Object.keys(r().rows[0])).toEqual(['i', 'xᵢ', 'xᵢ₋₁', 'f(xᵢ)', '|Δx|']);
+    const [primera, segunda] = r().rows;
+    expect(Object.keys(primera)).toEqual([
+      'i', 'xᵢ', 'xᵢ₋₁', 'f(xᵢ)', '|Δx|', 'xAnterior', 'fxAnterior', 'xActual', 'fxActual',
+    ]);
+    expect(primera).toEqual(jasmine.objectContaining({
+      xAnterior: 1, fxAnterior: -2, xActual: 2, fxActual: 4,
+    }));
+    expect(segunda).toEqual(jasmine.objectContaining({ xAnterior: 2, fxAnterior: 4 }));
+    expect(Number(segunda['xActual'])).toBeCloseTo(Number(primera['xᵢ']), 7);
   });
 
   it('rechaza semillas con el mismo valor funcional', () => {
@@ -307,7 +315,12 @@ describe('methods — Newton-Raphson', () => {
   });
 
   it('emite una tabla que incluye la derivada evaluada', () => {
-    expect(Object.keys(r().rows[0])).toEqual(['i', 'xᵢ', 'f(xᵢ)', "f'(xᵢ)", '|Δx|']);
+    const primera = r().rows[0];
+    expect(Object.keys(primera)).toEqual([
+      'i', 'xᵢ', 'f(xᵢ)', "f'(xᵢ)", '|Δx|', 'xActual', 'fxActual', 'derivadaActual',
+    ]);
+    expect(primera).toEqual(jasmine.objectContaining({ xActual: 1, fxActual: -2 }));
+    expect(Number(primera['derivadaActual'])).toBeCloseTo(2, 8);
   });
 
   it('rechaza una derivada casi nula', () => {

@@ -1,25 +1,22 @@
 import type { DibujarMetodo } from '../../../../../shared/models/metodo.model';
 
 export const dibujarSecante: DibujarMetodo = (ctx, rect, contexto) => {
-  const { aX, aY, funcion, iteraciones, pasoActual } = contexto;
+  const { aX, aY, iteraciones, pasoActual } = contexto;
   if (!iteraciones.length) return;
   const paso = Math.max(0, pasoActual);
   const fila = iteraciones[paso];
   if (!fila) return;
 
-  const xPrev = Number((fila as any).xPrev);
-  const xCur = Number((fila as any).x);
-  if (!Number.isFinite(xPrev) || !Number.isFinite(xCur)) return;
+  const xPrev = Number(fila['xAnterior']);
+  const xCur = Number(fila['xPrev']);
+  if (!Number.isFinite(xPrev) || !Number.isFinite(xCur) || xPrev === xCur) return;
 
-  const fPrev = funcion(xPrev);
-  const fCur = funcion(xCur);
+  const fPrev = Number(fila['fxAnterior']);
+  const fCur = Number(fila['fxActual']);
   if (!Number.isFinite(fPrev) || !Number.isFinite(fCur)) return;
 
-  const denom = fCur - fPrev;
-  let xNext: number | undefined;
-  if (Math.abs(denom) > 1e-12) {
-    xNext = xCur - (fCur * (xCur - xPrev)) / denom;
-  }
+  const pendiente = (fCur - fPrev) / (xCur - xPrev);
+  const xNext = Number(fila['x']);
 
   ctx.save();
   ctx.strokeStyle = '#0ea5e9';
@@ -31,8 +28,8 @@ export const dibujarSecante: DibujarMetodo = (ctx, rect, contexto) => {
   const margen = (x1g - x0g) * 0.25 || 0.5;
   const sx0 = x0g - margen;
   const sx1 = x1g + margen;
-  const sy0 = fPrev + ((fCur - fPrev) * (sx0 - xPrev)) / (denom === 0 ? 1 : denom);
-  const sy1 = fPrev + ((fCur - fPrev) * (sx1 - xPrev)) / (denom === 0 ? 1 : denom);
+  const sy0 = fPrev + pendiente * (sx0 - xPrev);
+  const sy1 = fPrev + pendiente * (sx1 - xPrev);
   ctx.moveTo(aX(sx0), aY(sy0));
   ctx.lineTo(aX(sx1), aY(sy1));
   ctx.stroke();
@@ -46,7 +43,7 @@ export const dibujarSecante: DibujarMetodo = (ctx, rect, contexto) => {
   ctx.arc(aX(xCur), aY(fCur), 4, 0, Math.PI * 2);
   ctx.fill();
 
-  if (xNext !== undefined && Number.isFinite(xNext)) {
+  if (Number.isFinite(xNext)) {
     ctx.strokeStyle = 'rgba(14,165,233,0.45)';
     ctx.lineWidth = 1.5;
     ctx.setLineDash([4, 4]);

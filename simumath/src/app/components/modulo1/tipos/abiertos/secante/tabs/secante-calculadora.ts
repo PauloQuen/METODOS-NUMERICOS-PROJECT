@@ -142,7 +142,8 @@ export class SecanteCalculadora {
     if (!fila) return '';
 
     const base =
-      `Iteración ${fila['n']}: xₙ = ${fila['x']}, f(xₙ) = ${fila['fx']}, ` +
+      `Iteración ${fila['n']}: xₙ₋₁ = ${fila['xAnterior']}, f(xₙ₋₁) = ${fila['fxAnterior']}, ` +
+      `xₙ = ${fila['xPrev']}, f(xₙ) = ${fila['fxActual']}, xₙ₊₁ = ${fila['x']}, ` +
       `|Δx| = ${fila['delta'] === '' ? '—' : fila['delta']}.`;
     const ultima = this.filaFinal() === this.paso();
 

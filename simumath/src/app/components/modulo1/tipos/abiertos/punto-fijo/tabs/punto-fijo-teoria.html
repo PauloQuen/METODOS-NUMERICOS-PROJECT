@@ -136,12 +136,12 @@
       @if (filas().length) {
         <p class="ayuda-tabla">Historial de pasos. En pantallas pequeñas, desliza la tabla horizontalmente.</p>
         <div class="tabla-scroll" tabindex="0" role="region" aria-label="Historial de iteraciones de punto fijo">
-          <table>
+          <table class="tabla-iteraciones-abiertos">
             <caption>Iteraciones de la telaraña</caption>
             <thead><tr>
               <th scope="col">n</th>
-              <th scope="col">x<sub>n</sub></th>
-              <th scope="col">g(x<sub>n</sub>) = x<sub>n+1</sub></th>
+              <th scope="col">xₙ</th>
+              <th scope="col">g(xₙ) = xₙ₊₁</th>
               <th scope="col">|Δx|</th>
             </tr></thead>
             <tbody>

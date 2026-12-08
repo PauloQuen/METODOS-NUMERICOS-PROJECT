@@ -87,15 +87,17 @@
       @if (filas().length) {
         <p class="ayuda-tabla">Historial de pasos. En pantallas pequeñas, desliza la tabla horizontalmente.</p>
         <div class="tabla-scroll" tabindex="0" role="region" aria-label="Historial de iteraciones de la secante">
-          <table>
+          <table class="tabla-iteraciones-abiertos">
             <caption>Iteraciones, secante y desplazamiento</caption>
             <thead><tr>
-              <th scope="col">n</th><th scope="col">x<sub>n</sub></th><th scope="col">f(x<sub>n</sub>)</th>
-              <th scope="col">x<sub>n+1</sub></th><th scope="col">|Δx|</th>
+              <th scope="col">n</th><th scope="col">xₙ₋₁</th><th scope="col">xₙ</th>
+              <th scope="col">f(xₙ₋₁)</th><th scope="col">f(xₙ)</th>
+              <th scope="col">xₙ₊₁</th><th scope="col">|Δx|</th>
             </tr></thead>
             <tbody>@for (fila of filas(); track fila.n; let ultima = $last) {
               <tr [class.ultima]="ultima"><th scope="row">{{ fila.n }}</th>
-                <td>{{ formato(fila.x1) }}</td><td>{{ formato(fila.f1) }}</td>
+                <td>{{ formato(fila.x0) }}</td><td>{{ formato(fila.x1) }}</td>
+                <td>{{ formato(fila.f0) }}</td><td>{{ formato(fila.f1) }}</td>
                 <td>{{ formato(fila.xn) }}</td><td>{{ formato(fila.delta) }}</td>
               </tr>
             }</tbody>

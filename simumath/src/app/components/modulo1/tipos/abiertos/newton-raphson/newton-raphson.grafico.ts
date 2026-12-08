@@ -1,16 +1,16 @@
 import type { DibujarMetodo } from '../../../../../shared/models/metodo.model';
 
 export const dibujarNewtonRaphson: DibujarMetodo = (ctx, rect, contexto) => {
-  const { aX, aY, funcion, iteraciones, pasoActual } = contexto;
+  const { aX, aY, iteraciones, pasoActual } = contexto;
   if (!iteraciones.length) return;
   const paso = Math.max(0, pasoActual);
   const fila = iteraciones[paso];
   if (!fila) return;
-  const x = Number((fila as any).x);
-  const fx = Number((fila as any).fx);
-  const fpx = Number((fila as any).fpx);
+  const x = Number(fila['xActual']);
+  const fx = Number(fila['fxActual']);
+  const fpx = Number(fila['fpx']);
   if (!Number.isFinite(x) || !Number.isFinite(fx) || !Number.isFinite(fpx) || Math.abs(fpx) < 1e-12) return;
-  const xNext = x - fx / fpx;
+  const xNext = Number(fila['x']);
   ctx.save();
   ctx.strokeStyle = '#22c55e';
   ctx.lineWidth = 2;

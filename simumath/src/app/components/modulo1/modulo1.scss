@@ -94,3 +94,9 @@
   .katex { font-size: 1em; }
   .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: .3rem; }
 }
+
+:host ::ng-deep :is(.secante, .newton-raphson, .punto-fijo, .biseccion, .regla-falsa)
+  :is(.tabla-iteraciones-abiertos, .tabla-biseccion, .tabla-regla-falsa, .it-table) thead th .katex {
+  font-size: 1.12em;
+  font-weight: 700;
+}

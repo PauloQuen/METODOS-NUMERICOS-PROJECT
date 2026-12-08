@@ -97,7 +97,10 @@ export class SecanteService {
 
     const filasUI: IterRow[] = (res.filas as FilaSecante[]).map((r) => ({
       n: r.n,
+      xAnterior: r.xAnterior,
+      fxAnterior: r.fxAnterior,
       xPrev: r.xPrev,
+      fxActual: r.fxActual,
       x: r.x,
       fx: r.fx,
       delta: r.delta === undefined ? '' : r.delta,
@@ -176,7 +179,10 @@ export class SecanteService {
 
     const filas = r.filas.map((fila: FilaSecante) => ({
       n: fila.n,
+      xAnterior: formatear(fila.xAnterior),
+      fxAnterior: formatear(fila.fxAnterior),
       xPrev: formatear(fila.xPrev),
+      fxActual: formatear(fila.fxActual),
       x: formatear(fila.x),
       fx: formatear(fila.fx),
       delta: fila.delta === undefined ? '—' : formatear(fila.delta),

@@ -82,14 +82,14 @@ export class NewtonRaphsonCalculadora {
     if (!fila) return '';
 
     const n = fila['n'];
-    const x = fila['x'];
-    const fx = fila['fx'];
+    const x = fila['xActual'];
+    const fx = fila['fxActual'];
     const fpx = fila['fpx'];
     const delta = fila['delta'];
     const ultima = e.filaFinal === this.paso();
 
     const base =
-      `Iteración ${n}: x = ${x}, f(x) = ${fx}, f'(x) = ${fpx}, |Δx| = ${delta}.`;
+      `Iteración ${n}: xₙ = ${x}, f(xₙ) = ${fx}, f′(xₙ) = ${fpx}, xₙ₊₁ = ${fila['x']}, |Δx| = ${delta}.`;
 
     return ultima
       ? `${base} Esta es la última: se cumplió el criterio de parada.`

@@ -37,25 +37,16 @@ export class NewtonRaphsonTeoria {
     criterio: 'absoluto',
   }));
 
-  // El motor guarda la aproximación NUEVA en cada fila. Para la demostración
-  // necesitamos el par (xₙ, f(xₙ)) que origina la tangente, así que se
-  // reconstruye a partir de la semilla y de la fila anterior.
-  readonly filas = computed<FilaDemo[]>(() => {
-    const filas: FilaDemo[] = [];
-    let anterior = this.semilla();
-    for (const fila of this.resultado().filas.slice(0, this.paso())) {
-      filas.push({
-        n: fila.n,
-        x: anterior,
-        fx: this.funcion(anterior),
-        fpx: fila.fpx,
-        xn: fila.x,
-        delta: fila.delta ?? Math.abs(fila.x - anterior),
-      });
-      anterior = fila.x;
-    }
-    return filas;
-  });
+  readonly filas = computed<FilaDemo[]>(() =>
+    this.resultado().filas.slice(0, this.paso()).map(fila => ({
+      n: fila.n,
+      x: fila.xActual,
+      fx: fila.fxActual,
+      fpx: fila.fpx,
+      xn: fila.x,
+      delta: fila.delta ?? Math.abs(fila.x - fila.xActual),
+    })),
+  );
 
   readonly actual = computed(() => this.filas().at(-1));
   readonly terminado = computed(() => this.paso() >= this.resultado().filas.length);

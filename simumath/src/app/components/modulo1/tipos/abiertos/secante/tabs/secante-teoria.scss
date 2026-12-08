@@ -28,6 +28,14 @@ p, li { color: var(--c-texto-suave); }
 .demo { display: grid; gap: var(--e-4); min-width: 0; }
 .controles, .acciones { display: flex; flex-wrap: wrap; gap: var(--e-3); align-items: center; }
 .controles { justify-content: space-between; }
+.controles .acciones { gap: var(--e-2) var(--e-3); }
+.control-opcion, .control-botones { display: inline-flex; align-items: center; gap: var(--e-2); }
+.control-opcion label, .control-botones button { white-space: nowrap; }
+.control-opcion input[type='range'] { width: clamp(3.75rem, 7vw, 6rem); margin: 0; }
+.control-opcion select, .control-botones button {
+  padding-inline: var(--e-2);
+  font-size: var(--t-sm);
+}
 .acciones label { font-size: var(--t-xs); color: var(--c-texto-suave); }
 input[type="range"] { accent-color: var(--c-primario); width: 130px; max-width: 100%; }
 input:focus-visible { outline: 3px solid var(--c-acento); outline-offset: 3px; }
@@ -53,8 +61,6 @@ button:focus-visible, select:focus-visible, summary:focus-visible, .tabla-scroll
 .punto-raiz { fill: var(--c-error-texto); }
 .grafica .rotulo { fill: var(--c-primario); font-weight: 700; }
 .grafica .rotulo.raiz { fill: var(--c-error-texto); }
-.grafica .nota { fill: var(--c-texto-suave); }
-.grafica .nota.verde { fill: var(--c-ok-texto); }
 .indicadores { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--e-3); margin: 0; }
 .indicadores div { border: 1px solid var(--c-borde-suave); border-radius: var(--r-md); padding: var(--e-3); min-width: 0; }
 dt { color: var(--c-texto-suave); font-size: var(--t-xs); }
@@ -112,6 +118,7 @@ li + li { margin-top: var(--e-2); }
   .tarjeta { padding: var(--e-4); }
   .teoria { gap: var(--e-6); }
   .acciones { width: 100%; }
-  .acciones button { flex: 1 1 auto; }
+  .control-botones { flex: 1 1 auto; }
+  .control-botones button { flex: 1 1 auto; }
   .formula strong { font-size: 1rem; }
 }
