@@ -1,6 +1,6 @@
 /* ==========================================================================
    Pantalla A — "¿Qué quieres aprender hoy?"
-   Hero navy a todo el ancho + grilla de familias + material general.
+   Hero navy a todo el ancho + grilla de familias + acceso directo a los métodos.
    ========================================================================== */
 
 .inicio {
@@ -189,14 +189,14 @@
   transform: translateX(4px);
 }
 
-/* ── Material general ──────────────────────────────────────────────── */
+/* ── Acceso directo a los métodos ──────────────────────────────────── */
 
-.inicio__material {
+.inicio__metodos {
   padding-top: var(--space-lg);
   border-top: 1px solid var(--outline-variant);
 }
 
-.inicio__material-bajada {
+.inicio__metodos-bajada {
   margin: calc(-1 * var(--space-xs)) 0 var(--space-md);
   max-width: 70ch;
   font-size: var(--text-body-md);
@@ -206,7 +206,7 @@
 
 .inicio__links {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: var(--space-sm);
   margin: 0;
   padding: 0;
@@ -216,11 +216,12 @@
 .inicio__link {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 0.35rem;
   height: 100%;
   padding: var(--space-md);
   background: var(--surface-container-low);
   border: 1px solid transparent;
+  border-left: 4px solid var(--c-acento);
   border-radius: var(--radius-md);
   text-decoration: none;
   color: inherit;
@@ -231,6 +232,7 @@
   &:hover {
     background: var(--surface-container);
     border-color: var(--primary-fixed-dim);
+    border-left-color: var(--c-acento);
   }
 
   &:focus-visible {
@@ -247,6 +249,27 @@
 .inicio__link-desc {
   font-size: var(--text-body-sm);
   line-height: 1.5;
+  color: var(--on-surface-variant);
+}
+
+.inicio__link-formula {
+  display: block;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 0.15rem var(--space-xs);
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: var(--surface-container-high);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-code, "JetBrains Mono", monospace);
+  font-size: var(--text-code, 0.85rem);
+  color: var(--c-acento-oscuro);
+  overflow-wrap: anywhere;
+}
+
+.inicio__link-criterio {
+  font-size: var(--text-body-sm);
+  line-height: 1.45;
   color: var(--on-surface-variant);
 }
 

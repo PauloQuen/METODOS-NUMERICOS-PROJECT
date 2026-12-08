@@ -65,20 +65,25 @@
       </div>
     </section>
 
-    <!-- ── Material transversal, en segundo plano ────────────────── -->
-    <section class="inicio__material" aria-labelledby="inicio-material-t">
-      <h2 id="inicio-material-t" class="inicio__seccion-titulo">Material general del módulo</h2>
-      <p class="inicio__material-bajada">
-        Contenido que atraviesa los cinco métodos: fundamentos del error, ejemplos resueltos y
-        recursos de la asignatura.
+    <!-- ── Acceso directo a los métodos ──────────────────────────── -->
+    <section class="inicio__metodos" aria-labelledby="inicio-metodos-t">
+      <h2 id="inicio-metodos-t" class="inicio__seccion-titulo">Los métodos del módulo</h2>
+      <p class="inicio__metodos-bajada">
+        Cada método trae su teoría, ejemplos resueltos, autoevaluación y calculadora interactiva.
       </p>
 
       <ul class="inicio__links">
-        @for (s of secciones; track s.path) {
+        @for (m of metodos; track m.key) {
           <li>
-            <a class="inicio__link" [routerLink]="['/modulo1', s.path]">
-              <span class="inicio__link-nombre">{{ s.etiqueta }}</span>
-              <span class="inicio__link-desc">{{ s.subtitulo }}</span>
+            <a class="inicio__link" [routerLink]="rutaDe(m)">
+              <span class="inicio__link-nombre">{{ m.nombre }}</span>
+              <span class="inicio__link-desc">{{ m.idea }}</span>
+              @if (m.formulaTex; as tex) {
+                <span class="inicio__link-formula"><app-math [tex]="tex" [ariaLabel]="m.formula" /></span>
+              } @else {
+                <code class="inicio__link-formula">{{ m.formula }}</code>
+              }
+              <span class="inicio__link-criterio">{{ resumenDe(m) }}</span>
             </a>
           </li>
         }

@@ -128,19 +128,24 @@
   <section aria-labelledby="derivacion-titulo">
     <h2 id="derivacion-titulo">De dónde sale la fórmula</h2>
     <p class="subtitulo">Los dos triángulos comparten el ángulo de la recta, por lo que sus lados son proporcionales.</p>
-    <div class="card derivacion">
-      <svg viewBox="0 0 460 230" role="img" aria-label="Triángulos semejantes utilizados para deducir la fórmula">
-        <polygon points="60,190 400,190 400,30" class="triangulo-grande" />
-        <polygon points="166,140 400,140 400,30" class="triangulo-pequeno" />
-        <line x1="20" x2="440" y1="140" y2="140" class="eje" />
-        <circle cx="60" cy="190" r="4" class="punto-grande" /><circle cx="400" cy="30" r="4" class="punto-pequeno" /><circle cx="166" cy="140" r="5" class="punto-c" />
-        <text x="60" y="210" text-anchor="middle">a</text><text x="400" y="210" text-anchor="middle">b</text>
-        <text x="166" y="130" text-anchor="middle" class="rotulo-c">c</text>
-        <text x="230" y="208" text-anchor="middle">b − a</text><text x="283" y="158" text-anchor="middle">b − c</text>
-        <text x="410" y="170">f(b) − f(a)</text><text x="410" y="88">f(b)</text>
+    <div class="tarjeta derivacion">
+      <svg viewBox="0 0 500 180" role="img" aria-label="Triángulos semejantes utilizados para deducir la fórmula">
+        <polygon points="60,150 400,150 400,30" class="triangulo-grande" />
+        <polygon points="179,108 400,108 400,30" class="triangulo-pequeno" />
+        <line x1="20" x2="440" y1="108" y2="108" class="eje" />
+        <circle cx="60" cy="150" r="4" class="punto-grande" />
+        <circle cx="400" cy="30" r="4" class="punto-pequeno" />
+        <circle cx="179" cy="108" r="5" class="punto-c" />
+        <text x="60" y="168" text-anchor="middle">a</text>
+        <text x="400" y="168" text-anchor="middle">b</text>
+        <text x="179" y="98" text-anchor="middle" class="rotulo-c">c</text>
+        <text x="230" y="168" text-anchor="middle">b − a</text>
+        <text x="290" y="127" text-anchor="middle">b − c</text>
+        <text x="410" y="135">f(b) − f(a)</text>
+        <text x="410" y="73">f(b)</text>
       </svg>
       <div>
-        <div class="ecuacion">(b − c) / (b − a) = f(b) / (f(b) − f(a))</div>
+        <div class="ecuacion">{{ proporcionTex }}</div>
         <p>Al despejar c se obtiene la fórmula de arriba. El triángulo verde es proporcional al triángulo rojo.</p>
       </div>
     </div>
@@ -151,7 +156,16 @@
     <p class="subtitulo">Del paso 2 al 7 se repite hasta cumplir el criterio de parada o alcanzar el máximo.</p>
     <ol class="pasos">
       @for (paso of pasos; track $index) {
-        <li><span class="numero" aria-hidden="true">{{ $index + 1 }}</span><div><h3>{{ paso[0] }}</h3><p>{{ paso[1] }}</p></div></li>
+        <li>
+          <span class="numero" aria-hidden="true">{{ $index + 1 }}</span>
+          <div class="paso-contenido">
+            <h3>{{ paso[0] }}</h3>
+            <p>{{ paso[1] }}</p>
+            @if (paso[2]; as formula) {
+              <p class="paso-formula">{{ formula }}</p>
+            }
+          </div>
+        </li>
       }
     </ol>
   </section>

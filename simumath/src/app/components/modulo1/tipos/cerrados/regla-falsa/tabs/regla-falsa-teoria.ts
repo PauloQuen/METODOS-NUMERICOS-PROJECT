@@ -1,6 +1,6 @@
 import { Component, computed, signal } from '@angular/core';
 import { reglaFalsa } from '../regla-falsa.algoritmo';
-import { PASOS_REGLA_FALSA } from '../regla-falsa-pasos';
+import { FORMULA_REGLA_FALSA, PASOS_REGLA_FALSA } from '../regla-falsa-pasos';
 
 @Component({
   selector: 'app-regla-falsa-teoria',
@@ -9,7 +9,8 @@ import { PASOS_REGLA_FALSA } from '../regla-falsa-pasos';
   styleUrls: ['./regla-falsa-teoria.scss', '../../shared/pasos-criterios.scss'],
 })
 export class ReglaFalsaTeoria {
-  readonly formulaTex = String.raw`$c=b-\frac{f(b)(b-a)}{f(b)-f(a)}$`;
+  readonly formulaTex = FORMULA_REGLA_FALSA;
+  readonly proporcionTex = String.raw`$\dfrac{b-c}{b-a}=\dfrac{f(b)}{f(b)-f(a)}$`;
   readonly tolerancia = signal(0.001);
   readonly paso = signal(0);
   readonly funcion = (x: number) => x ** 3 - x - 2;

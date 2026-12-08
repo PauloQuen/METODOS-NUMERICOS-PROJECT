@@ -34,6 +34,7 @@ interface ParInicial {
 })
 export class SecanteTeoria {
   readonly formulaTex = String.raw`$x_{n+1}=x_n-\frac{f(x_n)(x_n-x_{n-1})}{f(x_n)-f(x_{n-1})}$`;
+  readonly proporcionTex = String.raw`$\dfrac{x_1-x_2}{x_0-x_1}=\dfrac{f(x_1)}{f(x_0)-f(x_1)}$`;
   readonly tolerancia = signal(0.001);
   readonly paso = signal(0);
   readonly semilla0 = signal(2.4);

@@ -1,13 +1,16 @@
 import { Component, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SECCIONES_MODULO1 } from '../modulo1';
 import { Breadcrumb, type TramoBreadcrumb } from '../../../shared/layout/breadcrumb/breadcrumb';
+import { MathFormula } from '../../../shared/math/math';
 import { Badge } from '../../../shared/ui/badge/badge';
 import { Btn } from '../../../shared/ui/btn/btn';
 import {
   FAMILIAS,
+  REGISTRO,
   metodosDeFamilia,
+  resumenDeMetodo,
   rutaDeFamilia,
+  rutaDeMetodo,
   type FamiliaKey,
 } from '../../../shared/domain/numerico/registro';
 
@@ -37,17 +40,12 @@ interface TarjetaFamilia {
  * una línea de este componente. Si se escribiera a mano, en dos semanas
  * la landing anunciaría un método que no existe y callaría otro.
  *
- * ── Por qué abajo está el "Material general" ─────────────────────────
- * Las secciones viejas (Teoría, Ejemplos, Calculadoras, Gráficos...)
- * siguen siendo el material transversal de los cinco métodos. No se
- * esconden: se las muestra en un segundo plano, porque el recorrido que
- * queremos es familia → método, pero tirarlas sería perder todo lo que
- * ya está hecho.
+ * Debajo también permite abrir directamente cada método disponible.
  */
 @Component({
   selector: 'app-inicio',
   standalone: true,
-  imports: [RouterLink, Breadcrumb, Badge, Btn],
+  imports: [RouterLink, Breadcrumb, Badge, Btn, MathFormula],
   templateUrl: './inicio.html',
   styleUrl: './inicio.scss',
 })
@@ -72,6 +70,7 @@ export class Inicio {
     }),
   );
 
-  /** Las secciones generales que siguen disponibles (material transversal). */
-  readonly secciones = SECCIONES_MODULO1;
+  readonly metodos = REGISTRO.filter((m) => m.estado === 'implementado');
+  readonly rutaDe = rutaDeMetodo;
+  readonly resumenDe = resumenDeMetodo;
 }
