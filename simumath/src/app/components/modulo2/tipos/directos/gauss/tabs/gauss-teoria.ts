@@ -9,6 +9,8 @@ import {
 import { MatrizVista } from '../../../../../../shared/domain/matriz-vista/matriz-vista';
 import { MathFormula } from '../../../../../../shared/math/math';
 import { MathTexto } from '../../../../../../shared/math/math-texto';
+import { RecursosTeoria } from '../../../../shared/recursos-teoria/recursos-teoria';
+import { RECURSOS_GAUSS } from '../../../../shared/recursos-teoria/recursos-modulo2.data';
 import { TEORIA_GAUSS } from '../gauss.contenido';
 import {
   CASOS_DEMO_GAUSS,
@@ -37,13 +39,14 @@ interface CriterioGauss {
 @Component({
   selector: 'app-gauss-teoria',
   standalone: true,
-  imports: [MathFormula, MathTexto, MatrizVista, GrupoMatrices],
+  imports: [MathFormula, MathTexto, MatrizVista, GrupoMatrices, RecursosTeoria],
   templateUrl: './gauss-teoria.html',
   styleUrl: './gauss-teoria.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GaussTeoria {
   readonly teoria = TEORIA_GAUSS;
+  readonly recursos = RECURSOS_GAUSS;
 
   readonly formulaEliminacion = String.raw`m_{ik} = \frac{a_{ik}}{a_{kk}}, \quad R_i \leftarrow R_i - m_{ik}\,R_k`;
   readonly formulaSustitucion = String.raw`x_i = \frac{c_i - \sum_{j=i+1}^{n} u_{ij}\,x_j}{u_{ii}}`;
