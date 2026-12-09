@@ -24,6 +24,8 @@ describe('Contenido y bancos de métodos iterativos', () => {
       const ejemplos = ejemplosIterativos(metodo);
       expect(ejemplos.length).toBe(4);
       for (const e of [...banco, ...ejemplos]) {
+        expect(e.calculo.tol).toBe(1e-5);
+        expect(e.parametros.find(p => p.etiqueta === 'Tolerancia')?.valor).toBe('0.00001');
         const r = resolverIterativo(e.calculo, metodo);
         expect(r.convergio).withContext(e.id).toBeTrue();
         const exacta = e.resolucion!.valorCorrecto as number[];
