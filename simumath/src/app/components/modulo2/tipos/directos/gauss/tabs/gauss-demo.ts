@@ -105,27 +105,33 @@ function texParen(v: number): string {
   return Number(texto) < 0 ? `(${texto})` : texto;
 }
 
-/** Formatea el sistema inicial A·x = b como llaves de ecuaciones en LaTeX. */
+/** Formatea el sistema inicial A·x = b como llaves de ecuaciones en LaTeX (o forma compacta si n > 6). */
 function sistemaCasesTex(sistema: SistemaLineal): string {
   const n = sistema.A.length;
+  if (n === 0) return String.raw`\text{Sistema vacío}`;
+  if (n > 6) {
+    return String.raw`A\mathbf{x} = \mathbf{b} \quad (${n} \times ${n})`;
+  }
   const filas = sistema.A.map((fila, i) => {
-    const terminos = fila.map((coef, j) => {
+    const terminos: string[] = [];
+    for (let j = 0; j < fila.length; j++) {
+      const coef = fila[j];
+      if (Math.abs(coef) < TOLERANCIA) continue;
       const idx = j + 1;
-      if (j === 0) {
-        if (coef === 1) return `x_${idx}`;
-        if (coef === -1) return `-x_${idx}`;
-        return `${texNumero(coef)}\\,x_${idx}`;
+      const absCoef = Math.abs(coef);
+      const coefTex = Math.abs(absCoef - 1) < TOLERANCIA ? '' : `${texNumero(absCoef)}\\,`;
+      if (terminos.length === 0) {
+        const signo = coef < 0 ? '-' : '';
+        terminos.push(`${signo}${coefTex}x_${idx}`);
+      } else {
+        const signo = coef < 0 ? ' - ' : ' + ';
+        terminos.push(`${signo}${coefTex}x_${idx}`);
       }
-      const signo = coef < 0 ? '-' : '+';
-      const mag = Math.abs(coef);
-      const coefTex = mag === 1 ? '' : `${texNumero(mag)}\\,`;
-      return `${signo} ${coefTex}x_${idx}`;
-    });
-    return `${terminos.join(' ')} = ${texNumero(sistema.b[i] ?? 0)}`;
+    }
+    const izq = terminos.length > 0 ? terminos.join('') : '0';
+    return `${izq} = ${texNumero(sistema.b[i] ?? 0)}`;
   });
-  return n > 0
-    ? String.raw`\begin{cases}${filas.join(String.raw` \\ `)}\end{cases}`
-    : String.raw`\text{Sistema vacío}`;
+  return String.raw`\begin{cases}${filas.join(String.raw` \\ `)}\end{cases}`;
 }
 
 /** Construye la expresión del numerador en sustitución hacia atrás sin usar '/'. */
@@ -155,7 +161,7 @@ function numeradorSustitucionTex(
  */
 export function generarInstantaneasGauss(sistema: SistemaLineal): InstantaneaGauss[] {
   const n = sistema.A.length;
-  const M: number[][] = sistema.A.map((fila, i) => [...fila, sistema.b[i]]);
+  const M: number[][] = sistema.A.map((fila, i) => [...fila, sistema.b[i] ?? 0]);
   const instantaneas: InstantaneaGauss[] = [];
   let paso = 0;
   let intercambios = 0;

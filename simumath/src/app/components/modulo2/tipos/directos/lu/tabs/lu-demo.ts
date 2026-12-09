@@ -251,6 +251,10 @@ function simularDoolittle(
     },
   ];
 
+  if (n === 0) {
+    return { preset, sistemaTex, pasos };
+  }
+
   let indicePaso = 0;
 
   for (let k = 0; k < n - 1; k++) {
@@ -1069,6 +1073,11 @@ function vectorTextoTex(v: number[]): string {
 }
 
 function construirSistemaTex(A: Matriz, b: number[]): string {
+  const n = A.length;
+  if (n === 0) return String.raw`\text{Sistema vacío}`;
+  if (n > 6) {
+    return String.raw`A\mathbf{x} = \mathbf{b} \quad (${n} \times ${n})`;
+  }
   const ecuaciones = A.map((fila, i) => {
     const terminos: string[] = [];
     fila.forEach((coef, j) => {

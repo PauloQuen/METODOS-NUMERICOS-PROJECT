@@ -4,11 +4,10 @@
     <p class="calculadora__intro">
       Escribí la matriz de coeficientes (una fila por ecuación, con los
       coeficientes separados por espacios) y el lado derecho, corré la
-      factorización LU (Doolittle) y seguí paso a paso con el visor.
-      El método es <strong>directo</strong>: no itera, hace un número fijo
-      de operaciones. La diferencia con Gauss es que aquí la descomposición
-      A = L·U se <strong>guarda</strong>: si después querés resolver el
-      mismo sistema con otro lado derecho, solo hacés dos sustituciones.
+      factorización LU (Doolittle) y seguí paso a paso la descomposición y las
+      dos sustituciones. El método es <strong>directo</strong>: la
+      descomposición <app-math tex="A = L \cdot U" /> se <strong>guarda</strong>
+      para reutilizarse con otros lados derechos.
     </p>
   </header>
 
@@ -22,45 +21,246 @@
       (limpiar)="alLimpiar()"
     />
 
-    @if (hayCalculo()) {
-      <div class="calculadora__columna-derecha">
-        <ui-card padding="lg">
-          <h3 class="seccion__titulo">Gráfico</h3>
-          <app-grafico-sistema
-            [sistema]="sistema()"
-            [solucion]="solucion()"
-            [iteraciones]="filas()"
-            [pasoActual]="paso()"
-            [rango]="rango()"
-            [dibujarSistema]="dibujar"
-            [sistemasExtra]="extra()"
-            leyenda="Rectas del sistema y construcción de la solución por sustitución; durante la descomposición se dibuja también el sistema triangular U·x = y"
-          />
-        </ui-card>
+    <div class="calculadora__columna-derecha">
+      @if (!hayCalculo()) {
+        <section class="tarjeta guia-card" aria-labelledby="lu-calc-guia-titulo">
+          <p class="etiqueta">Guía de resultados · Doolittle</p>
+          <h3 id="lu-calc-guia-titulo" class="ejemplo-card__h4">
+            Descomposición LU paso a paso
+          </h3>
+          <p>
+            Ingresá <app-math tex="A" /> y <app-math tex="\mathbf{b}" /> y pulsá
+            <strong>Calcular</strong> para inspeccionar:
+          </p>
+          <ul class="guia-lista">
+            <li>
+              Los factores <app-math tex="L" /> (<strong>triangular inferior</strong>
+              con diagonal unitaria) y <app-math tex="U" /> (<strong>triangular
+              superior</strong>), junto con <app-math tex="\mathbf{y}" /> y
+              <app-math tex="\mathbf{x}" />.
+            </li>
+            <li>
+              La evolución matricial paso a paso de <app-math tex="L" />,
+              <app-math tex="U" />, <app-math tex="\mathbf{y}" /> y
+              <app-math tex="\mathbf{x}" /> en KaTeX.
+            </li>
+            <li>
+              El historial acumulado de multiplicadores y despejes triangulares.
+            </li>
+          </ul>
+        </section>
+      } @else {
+        <section class="tarjeta resumen-card" aria-labelledby="lu-calc-resumen-titulo">
+          <p class="etiqueta">Factorización Doolittle · A = L · U</p>
+          <h3 id="lu-calc-resumen-titulo" class="ejemplo-card__h4">
+            Planteamiento y factores L y U
+          </h3>
 
-        <ui-card padding="lg">
-          <h3 class="seccion__titulo">Paso a paso</h3>
-          <app-pasos-control
-            [total]="total()"
-            [paso]="paso()"
-            [texto]="textoDelPaso()"
-            etiquetaDePaso="Paso"
-            (pasoCambiado)="alCambiarPaso($event)"
-          />
-        </ui-card>
-      </div>
-    }
+          <div class="contexto__sistema">
+            <app-math [display]="true" [tex]="sistemaPlanteadoTex()" />
+          </div>
+
+          <p class="resumen-card__nota">
+            Doolittle descompone <app-math tex="A = L \cdot U" />, donde
+            <app-math tex="L" /> es <strong>triangular inferior</strong> unitaria
+            (<app-math tex="L_{ii} = 1" />) y <app-math tex="U" /> es
+            <strong>triangular superior</strong>.
+          </p>
+
+          @if (factoresMatrices().length > 0) {
+            <app-grupo-matrices
+              [matrices]="factoresMatrices()"
+              [compacta]="true"
+              etiqueta="Factores L triangular inferior y U triangular superior"
+            />
+          }
+
+          @if (solucion()) {
+            <div class="resumen-vectores">
+              <div class="contexto__sistema">
+                <span class="resumen-vectores__etiqueta">
+                  Sustitución hacia adelante (<app-math tex="L\mathbf{y} = \mathbf{b}" />)
+                </span>
+                <app-math [display]="true" [tex]="vectorYTex()" />
+              </div>
+              <div class="contexto__sistema">
+                <span class="resumen-vectores__etiqueta">
+                  Sustitución hacia atrás (<app-math tex="U\mathbf{x} = \mathbf{y}" />)
+                </span>
+                <app-math [display]="true" [tex]="solucionTex()" />
+              </div>
+            </div>
+          } @else {
+            <p class="mensaje fallido" role="status">
+              {{ ultimoPaso()?.mensaje || mensaje() || 'No se pudo completar la factorización LU sin permutación.' }}
+            </p>
+          }
+
+          <dl class="indicadores indicadores--compactos">
+            <div>
+              <dt>Dimensión</dt>
+              <dd>{{ dimension() }} × {{ dimension() }}</dd>
+            </div>
+            <div>
+              <dt>Variante</dt>
+              <dd>Doolittle</dd>
+            </div>
+            <div>
+              <dt>Pasos</dt>
+              <dd>{{ totalPasos() }}</dd>
+            </div>
+            <div>
+              <dt>Residuo ‖Ax − b‖∞</dt>
+              <dd>{{ residuoTexto() }}</dd>
+            </div>
+          </dl>
+        </section>
+      }
+    </div>
   </div>
 
-  @if (hayCalculo()) {
-    <ui-card padding="lg">
-      <h3 class="seccion__titulo">Pasos de la factorización</h3>
-      <app-iteration-table
-        [columns]="columnas"
-        [rows]="filas()"
-        [highlightRowIndex]="filas().length - 1"
-        highlightBadge="Solución hallada"
-      />
-    </ui-card>
+  @if (hayCalculo() && actual(); as inst) {
+    <section class="tarjeta demo" aria-labelledby="lu-calc-demo-titulo">
+      <div class="controles">
+        <div>
+          <h3 id="lu-calc-demo-titulo" class="ejemplo-card__h4">
+            Desarrollo paso a paso
+          </h3>
+          <span class="insignia">Doolittle · {{ inst.etapa }}</span>
+          @if (totalPasos() > 1) {
+            <span class="paso-contador paso-contador--inline">
+              Paso {{ pasoActual() }} de {{ totalPasos() }}
+            </span>
+          }
+        </div>
+        <div class="acciones">
+          <button
+            type="button"
+            class="secundario"
+            (click)="anterior()"
+            [disabled]="pasoActual() === 0"
+          >
+            Paso anterior
+          </button>
+          <button
+            type="button"
+            (click)="siguiente()"
+            [disabled]="terminado()"
+          >
+            Siguiente paso
+          </button>
+          <button
+            type="button"
+            class="secundario"
+            (click)="verTodo()"
+            [disabled]="terminado()"
+          >
+            Ver todo
+          </button>
+          <button
+            type="button"
+            class="secundario"
+            (click)="reiniciarPaso()"
+            [disabled]="pasoActual() === 0"
+          >
+            Reiniciar
+          </button>
+        </div>
+      </div>
+
+      <div class="escenario-matricial bloque-ejemplo__grilla--matrices">
+        <div class="matriz-panel">
+          <span class="matriz-panel__titulo">
+            Estado matricial · {{ inst.etapa }}
+          </span>
+          <app-grupo-matrices
+            [matrices]="inst.matrices"
+            etiqueta="Evolución de L, U, y y x en el paso actual"
+          />
+        </div>
+
+        <div class="operacion-actual">
+          <div class="operacion-actual__etapa">
+            <span class="matriz-panel__titulo">Operación del paso</span>
+            <span class="insignia">{{ inst.etapa }}</span>
+          </div>
+          <div class="operacion-actual__formula">
+            <app-math [display]="true" [tex]="inst.ecuacionTex" />
+          </div>
+          @if (inst.apoyoTex; as apoyo) {
+            <div class="operacion-actual__lista">
+              <div class="operacion-actual__item">
+                <app-math [display]="true" [tex]="apoyo" />
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <dl class="indicadores">
+        <div>
+          <dt>Paso</dt>
+          <dd>{{ pasoActual() }} de {{ totalPasos() }}</dd>
+        </div>
+        <div>
+          <dt>Etapa</dt>
+          <dd>{{ inst.etapa }}</dd>
+        </div>
+        <div>
+          <dt>Pivote o variable</dt>
+          <dd><app-math [tex]="inst.pivoteOVariableTex" /></dd>
+        </div>
+        <div>
+          <dt>Residuo</dt>
+          <dd>{{ inst.residuoTexto }}</dd>
+        </div>
+      </dl>
+
+      <p
+        class="mensaje"
+        [class.completado]="inst.completado"
+        [class.fallido]="inst.fallido"
+        role="status"
+      >
+        {{ inst.mensaje }}
+      </p>
+
+      @if (historial().length > 0) {
+        <p class="ayuda-tabla">
+          Historial acumulado hasta el paso {{ pasoActual() }}. En pantallas
+          pequeñas, desliza la tabla horizontalmente.
+        </p>
+        <div
+          class="tabla-scroll"
+          tabindex="0"
+          role="region"
+          aria-label="Historial acumulado de pasos de la factorización LU"
+        >
+          <table>
+            <caption>Secuencia de descomposición y sustituciones triangulares</caption>
+            <thead>
+              <tr>
+                <th scope="col">Paso</th>
+                <th scope="col" class="col-texto">Etapa</th>
+                <th scope="col" class="col-formula">Operación</th>
+                <th scope="col" class="col-formula">Resultado</th>
+                <th scope="col" class="col-texto">Detalle</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (fila of historial(); track fila.paso) {
+                <tr [class.ultima]="$last">
+                  <th scope="row">{{ fila.paso }}</th>
+                  <td class="col-texto">{{ fila.etapa }}</td>
+                  <td class="col-formula"><app-math [tex]="fila.ecuacionTex" /></td>
+                  <td class="col-formula"><app-math [tex]="fila.resultadoTex" /></td>
+                  <td class="col-texto">{{ fila.detalle }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
   }
 </div>
