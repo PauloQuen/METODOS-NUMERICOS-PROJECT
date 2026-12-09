@@ -1,3 +1,5 @@
+:host { display: block; min-width: 0; }
+
 .ejemplo {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -62,7 +64,7 @@
 .ejemplo summary { cursor: pointer; font-weight: 600; }
 .ejemplo summary:focus-visible { outline: 2px solid var(--c-acento); }
 .ejemplo details[open] summary { margin-bottom: var(--e-2); }
-.conclusion { border-left: 4px solid var(--c-ok-texto); background: var(--c-ok-fondo); }
+.conclusion { border-left: 4px solid var(--c-ok-texto); }
 .conclusion .respuesta { font-weight: 600; }
 
 @media (max-width: 720px) {

@@ -1,14 +1,14 @@
 import { Component } from '@angular/core';
-import { MathTexto } from '../../../../../../shared/math/math-texto';
+import { EjemploNewtonCotes } from '../../../../shared/ejemplo-newton-cotes/ejemplo-newton-cotes';
 import { TrapecioDemostracion } from '../trapecio-demostracion';
 import { EJEMPLOS_TRAPECIO, TEORIA_TRAPECIO } from '../trapecio.contenido';
 
 @Component({
   selector: 'app-trapecio-ejemplos',
   standalone: true,
-  imports: [MathTexto, TrapecioDemostracion],
+  imports: [EjemploNewtonCotes, TrapecioDemostracion],
   templateUrl: './trapecio-ejemplos.html',
-  styleUrls: ['../../../../shared/estilos/lista.scss', './trapecio-ejemplos.scss'],
+  styleUrl: '../../../../shared/estilos/lista.scss',
 })
 export class TrapecioEjemplos {
   protected readonly ejemplos = [

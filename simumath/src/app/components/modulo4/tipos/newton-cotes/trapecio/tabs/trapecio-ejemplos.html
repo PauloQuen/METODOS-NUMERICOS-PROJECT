@@ -9,73 +9,13 @@
   </header>
 
   @for (ejemplo of ejemplos; track ejemplo.id) {
-    <article class="ejemplo" [attr.aria-labelledby]="ejemplo.id + '-caso'">
-      <header>
-        <p class="numero-ejemplo">Ejemplo {{ $index + 1 }}</p>
-        <p class="tipo-ejemplo">{{ ejemplo.tipo === 'numerico' ? 'Ejemplo numérico' : 'Caso de aplicación' }}</p>
-        <h3 [id]="ejemplo.id + '-caso'">{{ ejemplo.titulo }}</h3>
-      </header>
-
-      @if (ejemplo.enunciado; as enunciado) {
-        <section class="seccion-ejemplo">
-          <h4>Enunciado</h4>
-          <p><app-math-texto [texto]="enunciado" /></p>
-        </section>
-      }
-
-      @if (ejemplo.extraccion; as extraccion) {
-        <details class="tarjeta-ejemplo">
-          <summary>Del enunciado a la integral</summary>
-          <p><app-math-texto [texto]="extraccion.busqueda" /></p>
-          <ul>
-            @for (dato of extraccion.datos; track dato.simbolo) {
-              <li>
-                <strong><app-math-texto [texto]="dato.simbolo" />:</strong>
-                <app-math-texto [texto]="dato.valor" />. <app-math-texto [texto]="dato.queEs" />
-              </li>
-            }
-          </ul>
-          <p><app-math-texto [texto]="extraccion.formulacion" /></p>
-        </details>
-      }
-
-      <div class="contexto-ejemplo">
-        <section class="tarjeta-ejemplo seccion-ejemplo">
-          <h4>Planteamiento</h4>
-          <p><app-math-texto [texto]="ejemplo.planteamiento" /></p>
-          <dl class="parametros">
-            @for (parametro of ejemplo.parametros; track parametro.etiqueta) {
-              <div>
-                <dt><app-math-texto [texto]="parametro.etiqueta" /></dt>
-                <dd><app-math-texto [texto]="parametro.valor" /></dd>
-              </div>
-            }
-          </dl>
-        </section>
-        <section class="tarjeta-ejemplo seccion-ejemplo">
-          <h4>Interpretación</h4>
-          <p><app-math-texto [texto]="ejemplo.interpretacion" /></p>
-        </section>
-      </div>
-
-      <section class="seccion-ejemplo" [attr.aria-labelledby]="ejemplo.id + '-grafica'">
-        <h4 class="titulo-seccion" [id]="ejemplo.id + '-grafica'">Pruébalo paso a paso</h4>
-        <app-trapecio-demostracion
-          [idGrafica]="ejemplo.id"
-          [tituloGrafica]="ejemplo.titulo"
-          [datos]="ejemplo.calculo"
-          [valorExactoTex]="ejemplo.valorExactoTex"
-        />
-      </section>
-
-      <section class="tarjeta-ejemplo seccion-ejemplo conclusion">
-        <h4 class="titulo-seccion">Conclusión y respuesta</h4>
-        <p class="respuesta"><app-math-texto [texto]="ejemplo.conclusion" /></p>
-        <details>
-          <summary>Cómo interpretar el error</summary>
-          <p><app-math-texto [texto]="ejemplo.criterio" /></p>
-        </details>
-      </section>
-    </article>
+    <app-ejemplo-newton-cotes [ejemplo]="ejemplo" [numero]="$index + 1">
+      <app-trapecio-demostracion
+        [idGrafica]="ejemplo.id"
+        [tituloGrafica]="ejemplo.titulo"
+        [datos]="ejemplo.calculo"
+        [valorExactoTex]="ejemplo.valorExactoTex"
+      />
+    </app-ejemplo-newton-cotes>
   }
 </div>

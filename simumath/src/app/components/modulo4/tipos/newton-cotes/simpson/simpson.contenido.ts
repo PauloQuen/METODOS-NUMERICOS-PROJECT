@@ -21,7 +21,12 @@ import type {
 /* Teoría                                                              */
 /* ------------------------------------------------------------------ */
 
-export const TEORIA_SIMPSON: TeoriaModulo4 = {
+type EjemploSimpson = EjemploModulo4 & { valorExactoTex: string; limiteSuperiorTex?: string };
+
+export const TEORIA_SIMPSON: TeoriaModulo4 & {
+  ejemploNormal: EjemploSimpson;
+  ejemploCasuistica: EjemploSimpson;
+} = {
   concepto:
     'Simpson aproxima la curva por bloques de dos subintervalos. En cada bloque, ajusta un ' +
     'polinomio de grado a lo sumo dos a partir de tres puntos consecutivos e integra ese ' +
@@ -132,21 +137,18 @@ export const TEORIA_SIMPSON: TeoriaModulo4 = {
     id: 'si-num-1',
     titulo: 'Integral de x² en [0, 1] con Simpson y cuatro subintervalos',
     tipo: 'numerico',
-    planteamiento:
-      'Aproximar ∫₀¹ x² dx con Simpson 1/3 compuesto usando n = 4, y comprobar que el resultado es ' +
-      'exacto.',
+    planteamiento: String.raw`Aproxima $\int_0^1 x^2\,dx$ con $n=4$ y comprueba si el resultado coincide con el valor exacto.`,
+    valorExactoTex: String.raw`\frac{1}{3}`,
     parametros: [
-      { etiqueta: 'f(x)', valor: 'x²' },
-      { etiqueta: 'Intervalo', valor: '[0, 1]' },
-      { etiqueta: 'n', valor: '4 (par)' },
-      { etiqueta: 'Valor exacto', valor: '1/3 = 0.333333' },
+      { etiqueta: '$f(x)$', valor: '$x^2$' },
+      { etiqueta: 'Intervalo', valor: '$[0,1]$' },
+      { etiqueta: 'Subintervalos', valor: '$n=4$ (par)' },
+      { etiqueta: 'Valor exacto', valor: String.raw`$\frac{1}{3}$` },
     ],
     formula: '∫₀¹ x² dx ≈ (0.25/3) · [0 + 4(0.0625) + 2(0.25) + 4(0.5625) + 1]',
     formulaTex:
       '\\int_0^1 x^2\\,dx \\approx \\frac{0.25}{3}\\left[0+4(0.0625)+2(0.25)+4(0.5625)+1\\right]',
-    interpretacion:
-      'x² es una parábola, así que Simpson la reproduce exactamente: el resultado tiene que dar 1/3 ' +
-      'sin error. Es la mejor forma de ver por qué el método es exacto para polinomios de grado ≤ 3.',
+    interpretacion: String.raw`La función $x^2$ es cuadrática, así que coincide con las parábolas de ambos bloques. En la gráfica se superponen: la integral debe dar $\frac{1}{3}$ sin error.`,
     pasos: [
       'h = (1 − 0)/4 = 0.25. Nodos: 0; 0.25; 0.5; 0.75; 1.',
       'f evaluada: 0; 0.0625; 0.25; 0.5625; 1.',
@@ -158,10 +160,7 @@ export const TEORIA_SIMPSON: TeoriaModulo4 = {
     criterio:
       'El error es exactamente cero porque la función es un polinomio de grado 2 y Simpson es ' +
       'exacta hasta grado 3. Si se cambiara por x⁴, ya no sería exacta y habría que aumentar n.',
-    conclusion:
-      'La integral aproximada es 0.333333, idéntica al valor exacto 1/3. El método no tuvo error ' +
-      'porque la parábola que ajusta cada bloque coincide con la función. Esto no pasa con ' +
-      'cualquier función: es una propiedad de los polinomios de grado ≤ 3.',
+    conclusion: String.raw`Se obtiene $S_4=\frac{1}{3}$. No hay error de truncamiento porque el interpolante cuadrático coincide con la función en cada bloque.`,
     calculo: { funcion: 'x^2', a: 0, b: 1, n: 4, valorExacto: 1 / 3, etiqueta: 'x² en [0, 1]' },
   },
 
@@ -172,34 +171,31 @@ export const TEORIA_SIMPSON: TeoriaModulo4 = {
     id: 'si-cas-1',
     titulo: 'Área bajo un arco de seno',
     tipo: 'casuistica',
-    enunciado:
-      'La forma de un techo paraboloide se modela con y = sin(x) entre 0 y π. El área del perfil es ' +
-      'A = ∫ de 0 a π sin(x) dx, que vale exactamente 2. Calcularla con Simpson y n = 6 para verificar el ' +
-      'diseño.',
+    enunciado: String.raw`El perfil de un techo curvo se modela con $y=\sin(x)$, con $x$ entre $0$ y $\pi$. Estima el área del perfil con seis subintervalos.`,
+    valorExactoTex: '2',
+    limiteSuperiorTex: String.raw`\pi`,
     extraccion: {
-      busqueda: 'Se busca el área bajo el perfil del techo, integrando la altura y(x).',
+      busqueda: 'Se busca el área bajo el perfil del techo, integrando la altura en cada punto.',
       datos: [
-        { simbolo: 'y', valor: 'sin(x)', queEs: 'Altura del perfil en cada punto del ancho.' },
-        { simbolo: 'x', valor: 'de 0 a π', queEs: 'Ancho del techo, en radianes.' },
-        { simbolo: 'A', valor: '∫ de 0 a π sin(x) dx', queEs: 'Área del perfil, en unidades cuadradas.' },
+        { simbolo: '$y$', valor: String.raw`$\sin(x)$`, queEs: 'Altura del perfil en cada punto del ancho.' },
+        { simbolo: '$x$', valor: String.raw`$[0,\pi]$`, queEs: 'Coordenada del perfil en el modelo.' },
+        { simbolo: '$A$', valor: String.raw`$\int_0^\pi \sin(x)\,dx$`, queEs: 'Área del perfil, en unidades cuadradas.' },
       ],
       formulacion:
         'El área es la integral de la altura. Como el seno es suave, Simpson con pocos bloques ya ' +
         'da una aproximación excelente: es el caso típico de aplicación en diseño.',
     },
-    planteamiento: 'Aproximar A = ∫ de 0 a π sin(x) dx con Simpson y n = 6, y comparar con 2.',
+    planteamiento: String.raw`Aproxima $A=\int_0^\pi \sin(x)\,dx$ con $n=6$ y compara con el valor exacto.`,
     parametros: [
-      { etiqueta: 'f(x)', valor: 'sin(x)' },
-      { etiqueta: 'Intervalo', valor: '[0, π]' },
-      { etiqueta: 'n', valor: '6 (par)' },
-      { etiqueta: 'Valor exacto', valor: '2' },
+      { etiqueta: '$f(x)$', valor: String.raw`$\sin(x)$` },
+      { etiqueta: 'Intervalo', valor: String.raw`$[0,\pi]$` },
+      { etiqueta: 'Subintervalos', valor: '$n=6$ (par)' },
+      { etiqueta: 'Valor exacto', valor: '$2$' },
     ],
     formula: 'A ≈ (π/18) · [0 + 4(0.5) + 2(0.8660254) + 4(1) + 2(0.8660254) + 4(0.5) + 0]',
     formulaTex:
       'A \\approx \\frac{\\pi}{18}\\left[0+4(0.5)+2(0.8660254)+4(1)+2(0.8660254)+4(0.5)+0\\right]',
-    interpretacion:
-      'Con solo seis subintervalos, tres parábolas cubren todo el arco. El resultado va a quedar muy ' +
-      'cerca de 2: el error de Simpson baja como h⁴, y h = π/6 ≈ 0.52 no es tan chico.',
+    interpretacion: String.raw`Con $h=\frac{\pi}{6}$ se forman tres bloques parabólicos. La suavidad del seno permite aproximar el área con poco error incluso con esta partición.`,
     pasos: [
       'h = π/6 ≈ 0.5235988. Nodos: 0; π/6; π/3; π/2; 2π/3; 5π/6; π.',
       'f evaluada: 0; 0.5; 0.8660254; 1; 0.8660254; 0.5; 0.',
@@ -209,13 +205,8 @@ export const TEORIA_SIMPSON: TeoriaModulo4 = {
     algoritmo:
       'Se evalúa el seno en los siete nodos, se aplican los coeficientes 1-4-2-4-2-4-1 y se ' +
       'multiplica por h/3.',
-    criterio:
-      'El exacto es 2. Simpson da 2.0008632: un 0.043 % alto. Con n = 4, en cambio, el error es ' +
-      '0.228 %: al pasar de 4 a 6 nodos ya mejora unas cinco veces.',
-    conclusion:
-      'El área calculada es 2.0008632, contra 2 exacta: un error de 0.0008632 (0.043 %). Para un ' +
-      'cálculo de diseño es más que suficiente, y con n = 12 el error bajaría a la dieciseisava ' +
-      'parte (0.0027 %).',
+    criterio: String.raw`Con cuatro subintervalos, el error relativo es aproximadamente $0.228\,\%$. Al pasar a seis, baja a alrededor de $0.043\,\%$.`,
+    conclusion: String.raw`Se obtiene $A\approx 2.0008632$ unidades cuadradas, frente al valor exacto $2$. El error absoluto es aproximadamente $0.0008632$.`,
     calculo: {
       funcion: 'sin(x)',
       a: 0,
@@ -231,24 +222,23 @@ export const TEORIA_SIMPSON: TeoriaModulo4 = {
 /* Ejemplos resueltos (2 numéricos + 2 casuísticas)                    */
 /* ------------------------------------------------------------------ */
 
-export const EJEMPLOS_SIMPSON: EjemploModulo4[] = [
+export const EJEMPLOS_SIMPSON: EjemploSimpson[] = [
   {
     id: 'si-num-2',
-    titulo: 'Integral de 1/x en [1, 2] con Simpson',
+    titulo: 'Integral de la función recíproca en [1, 2]',
     tipo: 'numerico',
-    planteamiento: 'Aproximar ∫₁² (1/x) dx con n = 4 y comparar con ln(2) = 0.6931472.',
+    planteamiento: String.raw`Aproxima $\int_1^2 \frac{1}{x}\,dx$ con $n=4$ y compara con el valor exacto.`,
+    valorExactoTex: String.raw`\ln(2)`,
     parametros: [
-      { etiqueta: 'f(x)', valor: '1/x' },
-      { etiqueta: 'Intervalo', valor: '[1, 2]' },
-      { etiqueta: 'n', valor: '4 (par)' },
-      { etiqueta: 'Valor exacto', valor: 'ln 2 = 0.6931472' },
+      { etiqueta: '$f(x)$', valor: String.raw`$\frac{1}{x}$` },
+      { etiqueta: 'Intervalo', valor: '$[1,2]$' },
+      { etiqueta: 'Subintervalos', valor: '$n=4$ (par)' },
+      { etiqueta: 'Valor exacto', valor: String.raw`$\ln(2)$` },
     ],
     formula: '∫₁² (1/x) dx ≈ (0.25/3) · [1 + 4(0.8) + 2(0.6666667) + 4(0.5714286) + 0.5]',
     formulaTex:
       '\\int_1^2 \\frac{1}{x}\\,dx \\approx \\frac{0.25}{3}\\left[1+4(0.8)+2(0.6666667)+4(0.5714286)+0.5\\right]',
-    interpretacion:
-      'Es el mismo ejemplo que en el trapecio, con el mismo n. Comparar los dos resultados deja ver ' +
-      'la diferencia de orden: trapecio 0.6970238, Simpson 0.6932540, exacto 0.6931472.',
+    interpretacion: String.raw`Es el mismo problema que en Trapecio, con $n=4$. Las parábolas de Simpson siguen más de cerca la curva que las rectas de aquel método.`,
     pasos: [
       'h = 0.25. Nodos: 1; 1.25; 1.5; 1.75; 2.',
       'f evaluada: 1; 0.8; 0.6666667; 0.5714286; 0.5.',
@@ -256,47 +246,40 @@ export const EJEMPLOS_SIMPSON: EjemploModulo4[] = [
       'I ≈ (0.25/3)·8.3190476 = 0.6932540. Error: 0.0001068 (0.015 %).',
     ],
     algoritmo: 'Coeficientes 1-4-2-4-1 sobre cuatro subintervalos.',
-    criterio:
-      'ln(2) = 0.6931472. Simpson da 0.6932540: 0.015 % alto, unas 36 veces mejor que el trapecio ' +
-      'con el mismo n (0.56 %).',
-    conclusion:
-      'La integral aproximada es 0.6932540, con un error absoluto de 0.0001068. Frente al trapecio, ' +
-      'que necesitaba duplicar varias veces n para acercarse, Simpson llega con cuatro trozos al ' +
-      'mismo orden de precisión.',
+    criterio: String.raw`El error relativo de Simpson es de aproximadamente $0.015\,\%$, frente a cerca de $0.56\,\%$ en Trapecio con la misma partición.`,
+    conclusion: String.raw`Se obtiene $S_4\approx 0.6932540$, con un error absoluto de aproximadamente $0.0001068$. En este caso, el error es unas 36 veces menor que con Trapecio.`,
     calculo: { funcion: '1/x', a: 1, b: 2, n: 4, valorExacto: Math.LN2, etiqueta: '1/x en [1, 2]' },
   },
   {
     id: 'si-cas-2',
     titulo: 'Volumen de un tanque de perfil cúbico',
     tipo: 'casuistica',
-    enunciado:
-      'Un tanque tiene sección transversal A(h) = h³ + 1 m² a la altura h, entre 0 y 2 m. El volumen ' +
-      'total es V = ∫₀² (h³ + 1) dh, que vale exactamente 6 m³. Verificar el cálculo con Simpson y ' +
-      'n = 4.',
+    enunciado: String.raw`Un tanque tiene sección transversal $A(z)=z^3+1$, en metros cuadrados, a una altura $z$ entre 0 y 2 metros. Calcula el volumen con cuatro subintervalos y compara con el valor exacto.`,
+    valorExactoTex: '6',
     extraccion: {
       busqueda: 'Se busca el volumen acumulado integrando el área de la sección transversal.',
       datos: [
-        { simbolo: 'A(h)', valor: 'h³ + 1 m²', queEs: 'Área de la sección a cada altura.' },
-        { simbolo: 'h', valor: 'de 0 a 2 m', queEs: 'Altura del tanque.' },
-        { simbolo: 'V', valor: '∫₀² A(h) dh', queEs: 'Volumen total, en m³.' },
+        { simbolo: '$A(z)$', valor: '$z^3+1$ metros cuadrados', queEs: 'Área de la sección a cada altura.' },
+        { simbolo: '$z$', valor: 'de 0 a 2 m', queEs: 'Altura del tanque.' },
+        { simbolo: '$V$', valor: String.raw`$\int_0^2 A(z)\,dz$`, queEs: 'Volumen total, en metros cúbicos.' },
       ],
       formulacion:
-        'El volumen es la integral del área por la altura. Como A es un polinomio de grado 3, ' +
-        'Simpson debe dar el valor exacto: es la prueba de que reproduce cúbicas.',
+        'El volumen es la integral del área respecto a la altura. Como la función es cúbica, ' +
+        'Simpson obtiene su integral exacta aunque los tramos interpolantes sean cuadráticos.',
     },
-    planteamiento: 'Aproximar V = ∫₀² (h³ + 1) dh con Simpson y n = 4, y comparar con 6 m³.',
+    planteamiento: String.raw`Aproxima $V=\int_0^2 (z^3+1)\,dz$ con $n=4$ y compara con el valor exacto.`,
     parametros: [
-      { etiqueta: 'A(h)', valor: 'h³ + 1' },
-      { etiqueta: 'Intervalo', valor: '[0, 2] m' },
-      { etiqueta: 'n', valor: '4 (par)' },
-      { etiqueta: 'Valor exacto', valor: '6 m³' },
+      { etiqueta: '$A(z)$', valor: '$z^3+1$' },
+      { etiqueta: 'Intervalo', valor: '$[0,2]$ metros' },
+      { etiqueta: 'Subintervalos', valor: '$n=4$ (par)' },
+      { etiqueta: 'Valor exacto', valor: String.raw`$6\,\mathrm{m}^3$` },
     ],
     formula: 'V ≈ (0.5/3) · [1 + 4(1.125) + 2(2) + 4(4.375) + 9]',
     formulaTex:
       'V \\approx \\frac{0.5}{3}\\left[1+4(1.125)+2(2)+4(4.375)+9\\right]',
     interpretacion:
-      'El área de la sección crece muy rápido con la altura. El trapecio se quedaría corto, pero ' +
-      'Simpson ajusta parábolas y reproduce exactamente el polinomio cúbico.',
+      'El área crece con la altura. La regla del trapecio sobreestima el volumen por la convexidad ' +
+      'del perfil; con Simpson, las diferencias de área dentro de cada bloque se compensan.',
     pasos: [
       'h = (2 − 0)/4 = 0.5. Nodos: 0; 0.5; 1; 1.5; 2.',
       'A evaluada: 1; 1.125; 2; 4.375; 9.',
@@ -307,10 +290,7 @@ export const EJEMPLOS_SIMPSON: EjemploModulo4[] = [
     criterio:
       'El exacto es 6 y Simpson da 6: error cero, porque el integrando es de grado 3. Con el ' +
       'trapecio, en cambio, el resultado sería 6.25, un 4.17 % alto.',
-    conclusion:
-      'El volumen calculado es 6 m³, exactamente el valor analítico. Este ejemplo muestra la ventaja ' +
-      'decisiva de Simpson: para perfiles polinómicos de hasta grado 3 no hay error de truncamiento, ' +
-      'por más grande que sea el intervalo.',
+    conclusion: String.raw`El volumen es $6\,\mathrm{m}^3$, exactamente el valor analítico. Aunque las parábolas no coinciden con la función cúbica, sus integrales sobre los bloques sí coinciden.`,
     calculo: {
       funcion: 'x^3 + 1',
       a: 0,

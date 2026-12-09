@@ -2,25 +2,21 @@
   <header class="lista-m4-tab__encabezado">
     <h2 class="lista-m4-tab__titulo">Ejemplos resueltos</h2>
     <p class="lista-m4-tab__intro">
-      Cuatro ejemplos de Simpson 1/3: dos numéricos y dos de casuística. La tabla con los
-      coeficientes 1-4-2-4-…-1 y el área bajo cada parábola se calculan corriendo el algoritmo, así
-      que podés reproducir todo en la pestaña de la calculadora.
+      Recorre los bloques parabólicos de cuatro problemas resueltos: dos numéricos y dos de
+      aplicación. Como en Teoría, compara la suma acumulada de los bloques con el cálculo
+      directo y el error absoluto.
     </p>
   </header>
 
   @for (ejemplo of ejemplos; track ejemplo.id) {
-    <section class="lista-m4-tab__bloque">
-      <app-bloque-ejemplo-integracion
-        [ejemplo]="ejemplo"
-        [estado]="calculoDe($index)"
-        [columnas]="columnas"
-        [funcion]="funcionDe($index)"
-        [rango]="rangoDe($index)"
-        [dibujarAntes]="dibujoDe($index).antes"
-        [dibujarMetodo]="dibujoDe($index).despues"
-        leyenda="f(x) y las parábolas de la aproximación"
-        tituloTabla="Tabla de nodos, coeficientes y suma"
+    <app-ejemplo-newton-cotes [ejemplo]="ejemplo" [numero]="$index + 1">
+      <app-simpson-demostracion
+        [idGrafica]="ejemplo.id"
+        [tituloGrafica]="ejemplo.titulo"
+        [datos]="ejemplo.calculo"
+        [valorExactoTex]="ejemplo.valorExactoTex"
+        [limiteSuperiorTex]="ejemplo.limiteSuperiorTex ?? ''"
       />
-    </section>
+    </app-ejemplo-newton-cotes>
   }
 </div>
