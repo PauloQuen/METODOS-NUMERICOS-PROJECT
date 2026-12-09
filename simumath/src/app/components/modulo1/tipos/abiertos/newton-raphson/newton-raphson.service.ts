@@ -5,7 +5,7 @@ import type {
   RespuestaCalculadora,
 } from '../../../../../shared/models/metodo.model';
 import { parsearFuncion } from '../../../../../shared/domain/numerico/evaluador-funciones';
-import { newtonRaphson, type FilaNewton } from './newton-raphson.algoritmo';
+import { newtonRaphson, type ResultadoNewton } from './newton-raphson.algoritmo';
 
 /**
  * SERVICIO de Newton-Raphson.
@@ -59,7 +59,7 @@ export class NewtonRaphsonService {
 
     const r = newtonRaphson({ f, x0, tol, maxIter });
 
-    const filas = r.filas.map((fila: FilaNewton) => ({
+    const filas = r.filas.map((fila) => ({
       n: fila.n,
       xActual: formatear(fila.xActual),
       fxActual: formatear(fila.fxActual),
@@ -92,6 +92,7 @@ export class NewtonRaphsonService {
 
     return {
       datos,
+      resultadoNumerico: r,
       filas,
       filaFinal,
       raiz: r.raiz,
@@ -154,6 +155,7 @@ export class NewtonRaphsonService {
 
 export interface NewtonEstado {
   datos: DatosCalculo;
+  resultadoNumerico: ResultadoNewton;
   filas: Record<string, number | string>[];
   filaFinal?: number;
   raiz?: number;
@@ -166,6 +168,7 @@ export interface NewtonEstado {
 function fallo(datos: DatosCalculo, mensaje: string): NewtonEstado {
   return {
     datos,
+    resultadoNumerico: { filas: [], convergio: false, iteraciones: 0, mensaje },
     filas: [],
     iteraciones: 0,
     convergio: false,

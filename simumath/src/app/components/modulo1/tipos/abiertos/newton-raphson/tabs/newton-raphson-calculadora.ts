@@ -1,15 +1,9 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { NewtonRaphsonService } from '../newton-raphson.service';
-import {
-  CAMPOS_CALCULADORA,
-  COLUMNAS_NEWTON,
-  DATOS_POR_DEFECTO,
-} from '../newton-raphson.config';
-import { dibujarNewtonRaphson } from '../newton-raphson.grafico';
+import { CAMPOS_CALCULADORA, DATOS_POR_DEFECTO } from '../newton-raphson.config';
+import { NewtonRaphsonRecorrido } from '../newton-raphson-recorrido';
 import { CalculadoraShell } from '../../../../../../shared/domain/calculadora-shell/calculadora-shell';
-import { IterationTable } from '../../../../../../shared/domain/iteration-table/iteration-table';
-import { PasosControl } from '../../../../../../shared/domain/pasos-control/pasos-control';
-import { GraficoMetodo } from '../../../../../../shared/domain/grafico-metodo/grafico-metodo';
 import { UiCard } from '../../../../../../shared/ui/ui-card/ui-card';
 import type { DatosCalculo } from '../../../../../../shared/models/metodo.model';
 
@@ -27,7 +21,7 @@ import type { DatosCalculo } from '../../../../../../shared/models/metodo.model'
 @Component({
   selector: 'app-newton-raphson-calculadora',
   standalone: true,
-  imports: [CalculadoraShell, IterationTable, PasosControl, GraficoMetodo, UiCard],
+  imports: [CalculadoraShell, NgTemplateOutlet, NewtonRaphsonRecorrido, UiCard],
   templateUrl: './newton-raphson-calculadora.html',
   styleUrl: './newton-raphson-calculadora.scss',
 })
@@ -35,17 +29,19 @@ export class NewtonRaphsonCalculadora {
   private readonly servicio = inject(NewtonRaphsonService);
 
   readonly campos = CAMPOS_CALCULADORA;
-  readonly columnas = COLUMNAS_NEWTON;
-  readonly dibujar = dibujarNewtonRaphson;
+  protected readonly datosPorDefecto = DATOS_POR_DEFECTO;
 
   protected readonly estado = this.servicio.resultado;
-  protected readonly valores = signal<Record<string, string>>({});
-  protected readonly paso = signal(0);
-  protected readonly funcion = signal<(x: number) => number>(() => 0);
-  protected readonly rango = signal<{ min: number; max: number }>({
-    min: -5,
-    max: 5,
-  });
+  private readonly datosIniciales = this.estado()?.datos;
+  protected readonly valores = signal<Record<string, string>>(this.datosIniciales ? {
+    funcion: this.datosIniciales.funcion,
+    x0: String(this.datosIniciales.x0 ?? DATOS_POR_DEFECTO.x0),
+    tol: String(this.datosIniciales.tol ?? DATOS_POR_DEFECTO.tol),
+    maxIter: String(this.datosIniciales.maxIter ?? DATOS_POR_DEFECTO.maxIter),
+  } : {});
+  protected readonly funcion = computed(() =>
+    this.servicio.funcionDesdeTexto(this.estado()?.datos.funcion ?? DATOS_POR_DEFECTO.funcion),
+  );
 
   protected alCalcular(escrito: Record<string, string>): void {
     const datos: DatosCalculo = {
@@ -55,47 +51,13 @@ export class NewtonRaphsonCalculadora {
       maxIter: aNumero(escrito['maxIter'], DATOS_POR_DEFECTO.maxIter),
     };
 
-    const estado = this.servicio.calcular(datos);
-
-    this.funcion.set(this.servicio.funcionDesdeTexto(datos.funcion));
-    this.rango.set(this.servicio.rangoPara(datos, estado.raiz));
-    this.paso.set(0);
-  }
-
-  protected alCambiarPaso(paso: number): void {
-    this.paso.set(paso);
+    this.servicio.calcular(datos);
   }
 
   protected alLimpiar(): void {
     this.servicio.limpiar();
     this.valores.set({});
-    this.paso.set(0);
   }
-
-  protected readonly total = computed(() => this.estado()?.filas.length ?? 0);
-
-  protected readonly textoDelPaso = computed(() => {
-    const e = this.estado();
-    if (!e) return '';
-
-    const fila = e.filas[this.paso()];
-    if (!fila) return '';
-
-    const n = fila['n'];
-    const x = fila['xActual'];
-    const fx = fila['fxActual'];
-    const fpx = fila['fpx'];
-    const delta = fila['delta'];
-    const ultima = e.filaFinal === this.paso();
-
-    const base =
-      `Iteración ${n}: xₙ = ${x}, f(xₙ) = ${fx}, f′(xₙ) = ${fpx}, xₙ₊₁ = ${fila['x']}, |Δx| = ${delta}.`;
-
-    return ultima
-      ? `${base} Esta es la última: se cumplió el criterio de parada.`
-      : `${base} Como |Δx| todavía supera la tolerancia, se traza la ` +
-        'tangente en este punto y se repite desde su cruce con el eje.';
-  });
 }
 
 /** Convierte lo que escribió el alumno, con un valor por defecto. */
