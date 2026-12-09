@@ -10,69 +10,41 @@
     </p>
   </header>
 
-  <!--
-    Arriba: el formulario con su respuesta (los muestra CalculadoraShell,
-    que es genérico y ya los trae) y, al lado, el gráfico.
-
-    Ojo: la respuesta NO se vuelve a mostrar en una tarjeta propia de esta
-    pestaña. Cuando existed, la raíz, las iteraciones y el error
-    aparecían dos veces en pantalla con dos formatos distintos, y el
-    alumno no sabe cuál mirar. El shell los muestra una sola vez.
-  -->
   <div class="calculadora__grilla">
     <app-calculadora-shell
+      #parametros
       [campos]="campos"
       [(valores)]="valores"
       [respuesta]="estado()?.respuesta ?? null"
+      [mostrarRespuesta]="false"
       metodo="Bisección"
       (calcular)="alCalcular($event)"
       (limpiar)="alLimpiar()"
     />
 
     @if (estado(); as e) {
-      @if (e.filas.length > 0) {
-        <div class="calculadora__columna-derecha">
-          <ui-card padding="lg">
-            <h3 class="seccion__titulo">Gráfico</h3>
-            <app-grafico-metodo
-              [funcion]="funcion()"
-              [iteraciones]="e.filas"
-              [pasoActual]="paso()"
-              [rango]="rango()"
-              [dibujarMetodo]="dibujar"
-              [raiz]="e.raiz"
-              leyenda="Bisección: el intervalo se reduce a la mitad en cada paso"
-            />
+      <section class="calculadora__resolucion" aria-labelledby="biseccion-calculadora-resolucion">
+        <h3 class="seccion__titulo" id="biseccion-calculadora-resolucion">Resolución paso a paso</h3>
+        @if (e.filasNumericas.length) {
+          <app-biseccion-recorrido
+            [calculo]="e"
+            [funcion]="funcion()"
+            [rango]="rango()"
+            [leyenda]="e.datos.funcion"
+            etiqueta="Bisección · cálculo"
+            [mostrarPrimerPaso]="true"
+            [mostrarDetalle]="false"
+          >
+            <div class="resolucion__respuesta">
+              <ng-container [ngTemplateOutlet]="parametros.plantillaRespuesta()" />
+            </div>
+          </app-biseccion-recorrido>
+        } @else {
+          <ui-card padding="md">
+            <ng-container [ngTemplateOutlet]="parametros.plantillaRespuesta()" />
           </ui-card>
-          <ui-card padding="lg">
-            <h3 class="seccion__titulo">Paso a paso</h3>
-            <app-pasos-control
-              [total]="total()"
-              [paso]="paso()"
-              [texto]="textoDelPaso()"
-              (pasoCambiado)="alCambiarPaso($event)"
-            />
-          </ui-card>
-        </div>
-      }
+        }
+      </section>
     }
   </div>
-
-  <!-- La tabla y el visor de pasos, solo si hay cálculo -->
-  @if (estado(); as e) {
-    @if (e.filas.length > 0) {
-      <ui-card padding="lg">
-        <h3 class="seccion__titulo">Iteraciones</h3>
-        <p class="ayuda-tabla">{{ leyendaSignos }}</p>
-        <app-iteration-table
-          [columns]="columnas"
-          [rows]="e.filas"
-          [highlightRowIndex]="e.filaFinal"
-          [highlightBadge]="e.filaFinal !== undefined ? 'criterio cumplido' : ''"
-        />
-      </ui-card>
-
-
-    }
-  }
 </div>

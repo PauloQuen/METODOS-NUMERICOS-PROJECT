@@ -113,6 +113,7 @@ export class BiseccionService {
     }));
 
     const filaFinal = r.convergio ? filas.length - 1 : undefined;
+    const raizExacta = r.convergio && r.filas.at(-1)?.fc === 0;
 
     // ── 4. Armar la respuesta que ve el alumno ───────────────────────
     const respuesta: RespuestaCalculadora = r.convergio
@@ -120,12 +121,12 @@ export class BiseccionService {
           exito: true,
           raiz: formatear(r.raiz!),
           iteraciones: r.iteraciones,
-          error: formatear(r.error!),
-          conclusion:
-            `Bisección convergió en ${r.iteraciones} iteraciones. La raíz es ` +
-            `x ≈ ${formatear(r.raiz!)} con un error garantizado menor que ` +
-            `${formatear(r.error!)}. El método se detuvo porque la cota ` +
-            `(b − a)/2 quedó por debajo de la tolerancia ${datos.tol}.`,
+          error: raizExacta ? '0' : formatear(r.error!),
+          conclusion: raizExacta
+            ? `Raíz exacta: x = ${formatear(r.raiz!)}. El método se detuvo porque f(c) = 0.`
+            : `Bisección convergió en ${r.iteraciones} iteraciones. La raíz es ` +
+              `x ≈ ${formatear(r.raiz!)} y la cota de error es ${formatear(r.error!)}. ` +
+              `El método se detuvo porque (b − a)/2 es menor o igual que la tolerancia ${datos.tol}.`,
         }
       : {
           exito: false,
@@ -137,6 +138,7 @@ export class BiseccionService {
     return {
       datos,
       filas,
+      filasNumericas: r.filas,
       filaFinal,
       raiz: r.raiz,
       error: r.error,
@@ -239,6 +241,8 @@ export interface BiseccionEstado {
   datos: DatosCalculo;
   /** Las filas de la tabla de iteraciones, ya formateadas. */
   filas: Record<string, number | string>[];
+  /** Valores sin redondear para el gráfico y los indicadores del recorrido. */
+  filasNumericas: FilaBiseccion[];
   /** Índice de la fila que cumplió el criterio de parada. */
   filaFinal?: number;
   /** La raíz encontrada, como número (para el gráfico). */
@@ -258,6 +262,7 @@ function fallo(datos: DatosCalculo, mensaje: string): BiseccionEstado {
   return {
     datos,
     filas: [],
+    filasNumericas: [],
     iteraciones: 0,
     convergio: false,
     respuesta: { exito: false, conclusion: mensaje },

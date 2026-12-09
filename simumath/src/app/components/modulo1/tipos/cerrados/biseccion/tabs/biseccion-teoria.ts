@@ -68,6 +68,9 @@ export class BiseccionTeoria {
   formato(x: number): string {
     return x.toLocaleString('es-PE', { maximumFractionDigits: 8 });
   }
+  anterior(): void {
+    this.paso.update((paso) => Math.max(0, paso - 1));
+  }
   siguiente(): void {
     if (!this.terminado()) this.paso.update((paso) => paso + 1);
   }

@@ -29,8 +29,14 @@
   </form>
 </ui-card>
 
-@if (respuesta(); as r) {
+@if (mostrarRespuesta() && respuesta()) {
   <ui-card>
+    <ng-container [ngTemplateOutlet]="detalleRespuesta" />
+  </ui-card>
+}
+
+<ng-template #detalleRespuesta>
+  @if (respuesta(); as r) {
     <div class="shell__respuesta-encabezado">
       <h3 class="shell__titulo">Respuesta</h3>
 
@@ -91,5 +97,5 @@
     } @else {
       <p class="shell__error" role="alert">{{ r.conclusion }}</p>
     }
-  </ui-card>
-}
+  }
+</ng-template>

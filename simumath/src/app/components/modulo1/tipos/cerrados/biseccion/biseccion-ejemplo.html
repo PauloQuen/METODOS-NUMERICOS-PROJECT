@@ -53,70 +53,13 @@
   <section [attr.aria-labelledby]="'ejemplo-' + indice() + '-demo'">
     <h4 class="ejemplo-teoria__h2" [id]="'ejemplo-' + indice() + '-demo'">Pruébalo paso a paso</h4>
     <p class="subtitulo">Observa el intervalo de cada iteración: la franja azul se achica y la curva siempre queda visible.</p>
-    <ui-card padding="md">
-      <div class="demo">
-        <div class="controles">
-          <span class="insignia">Bisección · ejemplo {{ indice() + 1 }}</span>
-          <div class="acciones">
-            <span>Tolerancia: {{ formato(ejemplo().calculo.tol) }}</span>
-            <button type="button" (click)="siguiente()" [disabled]="terminado()">Siguiente paso</button>
-            <button type="button" class="secundario" (click)="reiniciar()">Reiniciar</button>
-          </div>
-        </div>
-
-        <app-biseccion-grafico-svg
-          [funcion]="funcion()"
-          [iteraciones]="filas()"
-          [pasoActual]="paso() - 1"
-          [intervaloInicial]="intervalo()"
-          [mostrarControles]="false"
-          [rango]="rango()"
-          [leyenda]="ejemplo().ecuacion"
-        />
-
-        <dl class="indicadores">
-          <div><dt>Iteración</dt><dd>{{ actual()?.n ?? 0 }}</dd></div>
-          <div>
-            <dt>Ancho evaluado</dt>
-            <dd>{{ formato(intervalo().b - intervalo().a) }}</dd>
-          </div>
-          <div><dt>Aproximación c</dt><dd>{{ actual() ? formato(actual()!.c) : '—' }}</dd></div>
-          <div><dt>Cota (b − a)/2</dt><dd>{{ actual() ? formato(actual()!.error) : '—' }}</dd></div>
-        </dl>
-
-        <p class="mensaje" [class.completado]="terminado() && calculo().convergio" role="status">{{ mensaje() }}</p>
-
-        @if (historial().length) {
-          <p class="ayuda-tabla">{{ leyendaSignos }}</p>
-          <div class="tabla-scroll" tabindex="0" role="region" aria-label="Historial de iteraciones de bisección">
-            <table class="tabla-biseccion">
-              <caption>Intervalo y cota de error de cada punto medio</caption>
-              <thead>
-                <tr>
-                  <th scope="col">n</th><th scope="col">a</th><th scope="col">b</th>
-                  <th scope="col" class="columna-signo">f(a)</th><th scope="col" class="columna-signo">f(b)</th>
-                  <th scope="col">c</th><th scope="col" class="columna-signo">f(c)</th><th scope="col">(b − a)/2</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (fila of historial(); track fila.n) {
-                  <tr [class.ultima]="esUltima(fila)" [class.cumple]="cumpleCriterio(fila)">
-                    <th scope="row">{{ fila.n }}</th>
-                    <td>{{ formato(fila.a) }}</td>
-                    <td>{{ formato(fila.b) }}</td>
-                    <td class="columna-signo"><span [class.signo-conservado]="fila.extremoConservado === 'a'" [class.signo-positivo]="fila.signoFa === '+'">{{ fila.signoFa }}</span></td>
-                    <td class="columna-signo"><span [class.signo-conservado]="fila.extremoConservado === 'b'" [class.signo-positivo]="fila.signoFb === '+'">{{ fila.signoFb }}</span></td>
-                    <td>{{ formato(fila.c) }}</td>
-                    <td class="columna-signo"><span [class.signo-conservado]="fila.extremoConservado !== ''" [class.signo-positivo]="fila.signoFc === '+'">{{ fila.signoFc }}</span></td>
-                    <td>{{ formato(fila.error) }}</td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        }
-      </div>
-    </ui-card>
+    <app-biseccion-recorrido
+      [calculo]="calculo()"
+      [funcion]="funcion()"
+      [rango]="rango()"
+      [leyenda]="ejemplo().ecuacion"
+      [etiqueta]="'Bisección · ejemplo ' + (indice() + 1)"
+    />
   </section>
 
 

@@ -40,24 +40,18 @@
   color: var(--on-surface);
 }
 
-.ayuda-tabla {
-  margin: 0 0 var(--e-3);
-  color: var(--c-texto-suave);
-  font-size: var(--t-xs);
-}
-
-/* El formulario con su respuesta a la izquierda, el gráfico a la derecha. */
 .calculadora__grilla {
   display: grid;
-  grid-template-columns: minmax(280px, 380px) 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   gap: 1.5rem;
   align-items: start;
 }
 
-.calculadora__columna-derecha {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
+.calculadora__resolucion { min-width: 0; }
+.resolucion__respuesta {
+  min-width: 0;
+  padding-top: var(--e-4);
+  border-top: 1px solid var(--c-borde-suave);
 }
 
 @media (max-width: 900px) {
