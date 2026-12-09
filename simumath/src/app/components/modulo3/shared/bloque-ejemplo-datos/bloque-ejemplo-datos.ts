@@ -1,7 +1,9 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input, signal } from '@angular/core';
 import { IterationTable } from '../../../../shared/domain/iteration-table/iteration-table';
 import { GraficoMetodo } from '../../../../shared/domain/grafico-metodo/grafico-metodo';
 import { PasosControl } from '../../../../shared/domain/pasos-control/pasos-control';
+import { MathTexto } from '../../../../shared/math/math-texto';
 import { UiCard } from '../../../../shared/ui/ui-card/ui-card';
 import type { Columna, DibujarMetodo } from '../../../../shared/models/metodo.model';
 import type { EjemploModulo3 } from '../../modelos/modulo3.model';
@@ -27,13 +29,15 @@ import type { EjemploModulo3 } from '../../modelos/modulo3.model';
 @Component({
   selector: 'app-bloque-ejemplo-datos',
   standalone: true,
-  imports: [IterationTable, GraficoMetodo, PasosControl, UiCard],
+  imports: [IterationTable, GraficoMetodo, PasosControl, UiCard, MathTexto, NgTemplateOutlet],
   templateUrl: './bloque-ejemplo-datos.html',
   styleUrl: './bloque-ejemplo-datos.scss',
 })
 export class BloqueEjemploDatos {
   /** El ejemplo a mostrar, con su texto y sus datos. */
   readonly ejemplo = input.required<EjemploModulo3>();
+
+  readonly mostrarMatematica = input(false);
 
   /** Posición del ejemplo dentro de la pestaña (empieza en cero). */
   readonly indice = input<number | undefined>(undefined);

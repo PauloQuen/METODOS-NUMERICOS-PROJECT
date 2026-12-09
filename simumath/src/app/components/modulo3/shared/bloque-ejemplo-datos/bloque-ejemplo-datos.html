@@ -1,3 +1,11 @@
+<ng-template #texto let-valor>
+  @if (mostrarMatematica()) {
+    <app-math-texto [texto]="valor" />
+  } @else {
+    {{ valor }}
+  }
+</ng-template>
+
 <div class="bloque-datos">
   <ui-card>
     <div class="bloque-datos__grilla">
@@ -7,14 +15,14 @@
           @if (etiqueta()) {
             <p class="bloque-datos__etiqueta">{{ etiqueta() }}</p>
           }
-          <h3 class="bloque-datos__titulo">{{ ejemplo().titulo }}</h3>
+          <h3 class="bloque-datos__titulo"><ng-container *ngTemplateOutlet="texto; context: { $implicit: ejemplo().titulo }" /></h3>
         </div>
 
         <!-- Enunciado (solo casuísticas) -->
         @if (esCasuistica() && ejemplo().enunciado) {
           <section class="bloque-datos__seccion">
             <h4 class="bloque-datos__subtitulo">Enunciado</h4>
-            <p class="bloque-datos__parrafo">{{ ejemplo().enunciado }}</p>
+            <p class="bloque-datos__parrafo"><ng-container *ngTemplateOutlet="texto; context: { $implicit: ejemplo().enunciado }" /></p>
           </section>
         }
 
@@ -22,7 +30,7 @@
         @if (esCasuistica() && ejemplo().extraccion) {
           <section class="bloque-datos__seccion">
             <h4 class="bloque-datos__subtitulo">Extracción de datos</h4>
-            <p class="bloque-datos__parrafo">{{ ejemplo().extraccion!.busqueda }}</p>
+            <p class="bloque-datos__parrafo"><ng-container *ngTemplateOutlet="texto; context: { $implicit: ejemplo().extraccion!.busqueda }" /></p>
             <div class="bloque-datos__tabla-scroll">
               <table class="bloque-datos__tabla-datos">
                 <thead>
@@ -35,26 +43,26 @@
                 <tbody>
                   @for (d of ejemplo().extraccion!.datos; track d.simbolo) {
                     <tr>
-                      <td>{{ d.simbolo }}</td>
-                      <td>{{ d.valor }}</td>
-                      <td>{{ d.queEs }}</td>
+                      <td><ng-container *ngTemplateOutlet="texto; context: { $implicit: d.simbolo }" /></td>
+                      <td><ng-container *ngTemplateOutlet="texto; context: { $implicit: d.valor }" /></td>
+                      <td><ng-container *ngTemplateOutlet="texto; context: { $implicit: d.queEs }" /></td>
                     </tr>
                   }
                 </tbody>
               </table>
             </div>
-            <p class="bloque-datos__parrafo">{{ ejemplo().extraccion!.formulacion }}</p>
+            <p class="bloque-datos__parrafo"><ng-container *ngTemplateOutlet="texto; context: { $implicit: ejemplo().extraccion!.formulacion }" /></p>
           </section>
         }
 
         <!-- Planteamiento y parámetros -->
         <section class="bloque-datos__seccion">
           <h4 class="bloque-datos__subtitulo">Planteamiento</h4>
-          <p class="bloque-datos__parrafo">{{ ejemplo().planteamiento }}</p>
+          <p class="bloque-datos__parrafo"><ng-container *ngTemplateOutlet="texto; context: { $implicit: ejemplo().planteamiento }" /></p>
           @if (ejemplo().parametros.length > 0) {
             <ul class="bloque-datos__lista">
               @for (p of ejemplo().parametros; track p.etiqueta) {
-                <li><strong>{{ p.etiqueta }}:</strong> {{ p.valor }}</li>
+                <li><strong><ng-container *ngTemplateOutlet="texto; context: { $implicit: p.etiqueta }" />:</strong> <ng-container *ngTemplateOutlet="texto; context: { $implicit: p.valor }" /></li>
               }
             </ul>
           }
@@ -88,7 +96,7 @@
         <!-- Interpretación -->
         <section class="bloque-datos__seccion">
           <h4 class="bloque-datos__subtitulo">Interpretación</h4>
-          <p class="bloque-datos__parrafo">{{ ejemplo().interpretacion }}</p>
+          <p class="bloque-datos__parrafo"><ng-container *ngTemplateOutlet="texto; context: { $implicit: ejemplo().interpretacion }" /></p>
         </section>
 
         <!-- Pasos -->
@@ -96,18 +104,18 @@
           <h4 class="bloque-datos__subtitulo">Pasos (cuentas a mano)</h4>
           @for (p of ejemplo().pasos; track $index; let i = $index) {
             <p class="bloque-datos__paso"><strong>Paso {{ i + 1 }}</strong></p>
-            <p class="bloque-datos__parrafo">{{ p }}</p>
+            <p class="bloque-datos__parrafo"><ng-container *ngTemplateOutlet="texto; context: { $implicit: p }" /></p>
           }
         </section>
 
         <section class="bloque-datos__seccion">
           <h4 class="bloque-datos__subtitulo">Algoritmo aplicado</h4>
-          <p class="bloque-datos__parrafo">{{ ejemplo().algoritmo }}</p>
+          <p class="bloque-datos__parrafo"><ng-container *ngTemplateOutlet="texto; context: { $implicit: ejemplo().algoritmo }" /></p>
         </section>
 
         <section class="bloque-datos__seccion">
           <h4 class="bloque-datos__subtitulo">Criterio</h4>
-          <p class="bloque-datos__parrafo">{{ ejemplo().criterio }}</p>
+          <p class="bloque-datos__parrafo"><ng-container *ngTemplateOutlet="texto; context: { $implicit: ejemplo().criterio }" /></p>
         </section>
       </div>
 
@@ -126,9 +134,14 @@
             <app-pasos-control
               [total]="filas().length"
               [paso]="pasoActual()"
-              [texto]="textoPaso(pasoActual())"
+              [texto]="mostrarMatematica() ? '' : textoPaso(pasoActual())"
               (pasoCambiado)="alCambiarPaso($event)"
             />
+            @if (mostrarMatematica()) {
+              <p class="bloque-datos__parrafo" aria-live="polite">
+                <app-math-texto [texto]="textoPaso(pasoActual())" />
+              </p>
+            }
           </div>
         </ui-card>
       </div>
@@ -139,7 +152,7 @@
       <section class="bloque-datos__seccion">
         <h4 class="bloque-datos__subtitulo">Conclusión y respuesta</h4>
         <p class="bloque-datos__parrafo bloque-datos__parrafo--destacado">
-          {{ ejemplo().conclusion }}
+          <ng-container *ngTemplateOutlet="texto; context: { $implicit: ejemplo().conclusion }" />
         </p>
       </section>
     }

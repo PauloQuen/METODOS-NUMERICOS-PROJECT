@@ -1,44 +1,32 @@
-<app-teoria-contenido
+<app-teoria-modulo3
   [teoria]="teoria"
-  [mostrarIntro]="true"
-  introTitulo="El polinomio que pasa por todos los datos"
-  introFormula="P(x) = Σ yᵢ · Lᵢ(x)"
-  introFormulaDetalle="Cada base Lᵢ vale 1 en su nodo y 0 en los demás."
-  introFormulaNota="Pasa exactamente por los n + 1 puntos."
-  [terceraTexto]="teoria.precision"
-  terceraTitulo="¿Qué precisión se puede esperar?"
-  terceraIcono="straighten"
-  videoEtiqueta="Video · ejemplo resuelto"
+  titulo="Interpolación de Lagrange (Mejorado)"
+  modelo="P(x)=\sum_{i=0}^{n} y_i L_i(x)"
+  lecturaEjemplo="Avanza por los aportes de la tabla. En $x_i$ solo queda el aporte $y_i L_i(x_i)=y_i$ porque las demás bases valen cero en ese nodo."
   videoTitulo="Ver «Interpolación de Lagrange. Ejemplo resuelto»"
-  videoDescripcion="Explicación paso a paso del armado de las bases Lᵢ(x)."
+  videoDescripcion="Explicación paso a paso del armado de las bases $L_i(x)$."
 >
-  <!-- 7. Ejemplo numérico -->
-  <section class="teoria-m3__seccion">
-    <h2 class="teoria-m3__titulo">Ejemplo numérico resuelto</h2>
-    <app-bloque-ejemplo-datos
-      [ejemplo]="teoria.ejemploNormal"
-      [filas]="estadoNormal.filas"
-      [columnas]="columnas"
-      [funcion]="funcionNormal"
-      [rango]="rangoNormal"
-      [dibujarMetodo]="dibujoNormal"
-      leyenda="Polinomio interpolante P(x)"
-      tituloTabla="Aporte de cada dato al polinomio"
-    />
-  </section>
+  <app-bloque-ejemplo-datos
+    [mostrarMatematica]="true"
+    [ejemplo]="teoria.ejemploNormal"
+    [filas]="estadoNormal.filas"
+    [columnas]="columnas"
+    [funcion]="funcionNormal"
+    [rango]="rangoNormal"
+    [dibujarMetodo]="dibujoNormal"
+    leyenda="Polinomio interpolante P(x)"
+    tituloTabla="Aporte de cada dato al polinomio"
+  />
 
-  <!-- 8. Ejemplo de casuística -->
-  <section class="teoria-m3__seccion">
-    <h2 class="teoria-m3__titulo">Ejemplo desde una casuística real</h2>
-    <app-bloque-ejemplo-datos
-      [ejemplo]="teoria.ejemploCasuistica"
-      [filas]="estadoCasuistica.filas"
-      [columnas]="columnas"
-      [funcion]="funcionCasuistica"
-      [rango]="rangoCasuistica"
-      [dibujarMetodo]="dibujoCasuistica"
-      leyenda="Polinomio interpolante P(T)"
-      tituloTabla="Aporte de cada dato al polinomio"
-    />
-  </section>
-</app-teoria-contenido>
+  <app-bloque-ejemplo-datos
+    [mostrarMatematica]="true"
+    [ejemplo]="teoria.ejemploCasuistica"
+    [filas]="estadoCasuistica.filas"
+    [columnas]="columnas"
+    [funcion]="funcionCasuistica"
+    [rango]="rangoCasuistica"
+    [dibujarMetodo]="dibujoCasuistica"
+    leyenda="Polinomio interpolante P(T)"
+    tituloTabla="Aporte de cada dato al polinomio"
+  />
+</app-teoria-modulo3>

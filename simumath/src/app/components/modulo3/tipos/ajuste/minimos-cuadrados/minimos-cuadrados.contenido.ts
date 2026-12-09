@@ -28,24 +28,26 @@ export const TEORIA_MINIMOS_CUADRADOS: TeoriaModulo3 = {
     'minimizando la suma de los residuos al cuadrado.',
 
   fundamento:
-    'Se define el error total como S(a₀, a₁) = Σ(yᵢ − a₀ − a₁xᵢ)², que es una función de los dos ' +
-    'coeficientes que queremos elegir. S es una parábola en (a₀, a₁) que abre hacia arriba, así que ' +
-    'tiene un único mínimo. Igualar sus derivadas parciales a cero da las dos ECUACIONES NORMALES, ' +
-    'y despejar de ahí produce las fórmulas cerradas de a₀ y a₁. El cuadrado es lo que hace que los ' +
-    'errores por encima y por debajo no se cancelen, y lo que da más peso a los apartamientos grandes.',
+    'El residuo $r_i=y_i-\\hat{y}_i$ mide la separación vertical entre el dato y la recta. ' +
+    'Al elevarlo al cuadrado, las desviaciones de signos opuestos no se cancelan y las grandes pesan más. ' +
+    'La suma a minimizar es $$S(a_0,a_1)=\\sum_{i=1}^{n}(y_i-a_0-a_1x_i)^2.$$ ' +
+    'Si hay al menos dos abscisas distintas, esta función cuadrática tiene un mínimo único. ' +
+    'Al igualar a cero las derivadas parciales respecto de $a_0$ y $a_1$ se obtienen las ecuaciones normales. ' +
+    '$$\\begin{aligned}na_0+a_1\\sum_i x_i &= \\sum_i y_i \\\\ a_0\\sum_i x_i+a_1\\sum_i x_i^2 &= \\sum_i x_i y_i\\end{aligned}$$ ' +
+    'Al resolverlas se obtienen la pendiente y la ordenada al origen.',
 
   cuandoFalla:
-    'Falla cuando la relación entre x e y no es lineal: una recta no puede representar una curva, ' +
+    'Falla cuando la relación entre $x$ e $y$ no es lineal: una recta no puede representar una curva, ' +
     'por más que el programa la dibuje. Un solo dato atípico (outlier) mueve la recta entera, porque ' +
     'los residuos entran al cuadrado. También engaña al extrapolar lejos del rango medido, y hay que ' +
-    'recordar que una correlación alta NO demuestra causalidad: r mide asociación lineal, no causa.',
+    'recordar que una correlación alta NO demuestra causalidad: el coeficiente $r$ mide asociación lineal.',
 
   precision:
-    'Tres números dicen qué tan bueno es el ajuste: r (correlación, entre −1 y 1) indica dirección e ' +
-    'intensidad; r² (coeficiente de determinación) es la fracción de la variación de y que el modelo ' +
-    'explica (0.95 = 95 %); y el error estándar de la estimación Sᵧ/ₓ = √(Σrᵢ²/(n−2)) da el error típico ' +
-    'en las MISMAS unidades de y, que es lo más fácil de interpretar. Además hay que mirar los residuos: ' +
-    'si tienen patrón (curva, embudo), el modelo lineal no corresponde aunque r² sea alto.',
+    'El coeficiente $r$ indica la dirección y la intensidad de la asociación lineal ($-1\\le r\\le 1$). ' +
+    'En la regresión simple con intercepto, $r^2$ es la fracción de la variación de $y$ que explica la recta. ' +
+    'Por ejemplo, $0.95$ representa el 95 %. El error estándar de la estimación, para $n>2$, es ' +
+    '$$s_{y\\mid x}=\\sqrt{\\frac{\\sum_{i=1}^{n}r_i^2}{n-2}}.$$ ' +
+    'Se expresa en las unidades de $y$. Una curva o un embudo en los residuos merece atención, incluso con $r^2$ alto.',
 
   videoUrl: 'https://www.youtube.com/watch?v=S0J8yZ9-Ydg',
 
@@ -72,13 +74,13 @@ export const TEORIA_MINIMOS_CUADRADOS: TeoriaModulo3 = {
       titulo: 'Coeficiente de determinación (Wikipedia, inglés)',
       url: 'https://en.wikipedia.org/wiki/Coefficient_of_determination',
       tipo: 'lectura',
-      descripcion: 'Qué es realmente r² y por qué no siempre basta para validar un modelo.',
+      descripcion: 'Qué es realmente $r^2$ y por qué no siempre basta para validar un modelo.',
     },
     {
       titulo: 'Least-Squares Regression (PhET, simulación)',
       url: 'https://phet.colorado.edu/es/simulations/least-squares-regression',
       tipo: 'interactivo',
-      descripcion: 'Arrastrá puntos y mirá en vivo cómo se mueve la recta y cambia r².',
+      descripcion: 'Arrastrá puntos y mirá en vivo cómo se mueve la recta y cambia $r^2$.',
     },
     {
       titulo: 'Videos de repaso: regresión por mínimos cuadrados',
@@ -89,54 +91,53 @@ export const TEORIA_MINIMOS_CUADRADOS: TeoriaModulo3 = {
   ],
 
   algoritmo: {
-    formula:
-      'a₁ = (n·Σxᵢyᵢ − Σxᵢ·Σyᵢ) / (n·Σxᵢ² − (Σxᵢ)²)      a₀ = ȳ − a₁·x̄',
+    formula: String.raw`\begin{gathered}a_1=\frac{n\sum_i x_i y_i-(\sum_i x_i)(\sum_i y_i)}{n\sum_i x_i^2-(\sum_i x_i)^2}\\a_0=\bar y-a_1\bar x\end{gathered}`,
     criterios: [
       {
-        nombre: 'Coeficiente r',
+        nombre: 'Coeficiente $r$',
         explicacion:
-          'Entre −1 y 1. El signo dice si y sube o baja con x; el valor absoluto, qué tan cerca de una recta están los puntos.',
+          'Entre $-1$ y $1$. El signo indica si $y$ sube o baja con $x$; el valor absoluto, qué tan cerca de una recta están los puntos.',
       },
       {
-        nombre: 'Coeficiente de determinación r²',
+        nombre: 'Coeficiente de determinación $r^2$',
         explicacion:
-          'Fracción de la variación de y explicada por x. 0.95 significa 95 %. Cercano a 1 = buen ajuste lineal.',
+          'Fracción de la variación de $y$ explicada por la recta. 0.95 significa 95 %. Cercano a 1 = buen ajuste lineal.',
       },
       {
-        nombre: 'Error estándar Sᵧ/ₓ',
+        nombre: 'Error estándar $s_{y\\mid x}$',
         explicacion:
-          '√(Σrᵢ²/(n − 2)): el error típico de la predicción, en las mismas unidades que y. Es el más interpretable.',
+          '$s_{y\\mid x}=\\sqrt{\\frac{\\sum_i r_i^2}{n-2}}$: la dispersión típica alrededor de la recta, en las mismas unidades que y. Es el más interpretable.',
       },
       {
         nombre: 'Residuos',
         explicacion:
-          'rᵢ = yᵢ − ŷᵢ. Deben verse repartidos al azar alrededor de cero. Si hay patrón, el modelo no corresponde.',
+          '$r_i=y_i-\\hat y_i$. Deben verse repartidos al azar alrededor de cero. Si hay patrón, el modelo no corresponde.',
       },
     ],
     pasos: [
       'Graficar los datos para ver si una recta es razonable (si es una curva, este método no es el indicado).',
-      'Armar las columnas auxiliares: xᵢ² y xᵢ·yᵢ, y sumar cada columna.',
-      'Calcular la pendiente a₁ con la fórmula de las sumatorias.',
-      'Calcular la ordenada al origen a₀ con los promedios: a₀ = ȳ − a₁·x̄.',
-      'Evaluar el ajuste: r, r² y error estándar; revisar los residuos.',
+      'Armar las columnas auxiliares: $x_i^2$ y $x_i y_i$, y sumar cada columna.',
+      'Calcular la pendiente $a_1$ con la fórmula de las sumatorias.',
+      'Calcular la ordenada al origen $a_0$ con los promedios: $a_0=\\bar y-a_1\\bar x$.',
+      'Evaluar el ajuste: $r$, r² y error estándar; revisar los residuos.',
       'Usar la recta para predecir, con cuidado de no alejarse del rango medido.',
     ],
     ventajas: [
       'Da la mejor recta en el sentido de los cuadrados: es un óptimo demostrado, no una elección a ojo.',
       'Las fórmulas son cerradas: no se itera ni se prueba, se calcula directo.',
       'Los datos con error no "contaminan" la curva, porque la recta no está obligada a pasar por ellos.',
-      'Trae medidas de bondad (r, r², error estándar) que permiten decidir si el modelo sirve.',
+      'Trae medidas de bondad ($r$, r², error estándar) que permiten decidir si el modelo sirve.',
     ],
     limitaciones: [
       'Solo modela relaciones lineales (o linealizables): una curva no se arregla con una recta.',
       'Los outliers pesan mucho, porque el error se eleva al cuadrado.',
-      'No dice nada sobre causalidad: r alto significa asociación, no causa.',
+      'No dice nada sobre causalidad: $r$ alto significa asociación, no causa.',
       'La extrapolación lejos del rango medido no está respaldada por los datos.',
-      'Con muy pocos puntos (n ≤ 2) el ajuste no tiene valor estadístico.',
+      'Con $n\\le 2$ no quedan grados de libertad para estimar la dispersión residual.',
     ],
     recomendaciones: [
       'Graficá siempre los datos y los residuos antes de dar por bueno el modelo.',
-      'Reportá r² y el error estándar juntos: r² puede ser alto y el error grande para datos de gran magnitud.',
+      'Reportá $r^2$ y el error estándar juntos: $r^2$ puede ser alto y el error grande para datos de gran magnitud.',
       'Si los residuos forman curva, probá ajuste polinómico o una transformación (log, raíz) de los datos.',
       'Descartá o trata aparte los outliers, pero nunca los borres sin justificar.',
       'No extrapoles más allá de los datos; si hace falta, buscá un modelo físico, no estadístico.',
@@ -152,30 +153,30 @@ export const TEORIA_MINIMOS_CUADRADOS: TeoriaModulo3 = {
     tipo: 'numerico',
     planteamiento:
       'Con los datos (1; 1.8), (2; 3.9), (3; 6.1), (4; 7.9) y (5; 10.2), ajustar la recta por mínimos ' +
-      'cuadrados, medir la bondad del ajuste y predecir el valor en x = 6.',
+      'cuadrados, medir la bondad del ajuste y predecir el valor en $x=6$.',
     parametros: [
       { etiqueta: 'Datos', valor: '(1; 1.8), (2; 3.9), (3; 6.1), (4; 7.9), (5; 10.2)' },
       { etiqueta: 'n', valor: '5' },
-      { etiqueta: 'Predecir en', valor: 'x = 6' },
+      { etiqueta: 'Predecir en', valor: '$x=6$' },
     ],
     interpretacion:
       'Los puntos suben de forma casi perfectamente recta (son y ≈ 2x − 0.3 con algo de error). ' +
-      'Esperamos un r² muy alto y una predicción en x = 6 que continúe la tendencia.',
+      'Esperamos un $r^2$ muy alto y una predicción en $x=6$ que continúe la tendencia.',
     pasos: [
-      'Sumatorias: Σxᵢ = 15, Σyᵢ = 29.9, Σxᵢ² = 55, Σxᵢyᵢ = 110.5. Promedios: x̄ = 3, ȳ = 5.98.',
-      'Pendiente: a₁ = (5·110.5 − 15·29.9) / (5·55 − 15²) = (552.5 − 448.5) / (275 − 225) = 104/50 = 2.08.',
-      'Ordenada: a₀ = ȳ − a₁·x̄ = 5.98 − 2.08·3 = 5.98 − 6.24 = −0.26.',
-      'La recta es ŷ = −0.26 + 2.08x. Predicción: ŷ(6) = −0.26 + 12.48 = 12.22.',
+      'Sumatorias: $\\sum_i x_i=15$, $\\sum_i y_i=29.9$, $\\sum_i x_i^2=55$, $\\sum_i x_i y_i=110.5$. Promedios: $\\bar x=3$, $\\bar y=5.98$.',
+      'Pendiente: $$\\begin{aligned}a_1&=\\frac{5\\cdot110.5-15\\cdot29.9}{5\\cdot55-15^2}\\\\&=\\frac{552.5-448.5}{275-225}=\\frac{104}{50}=2.08\\end{aligned}$$',
+      'Ordenada: $$a_0=\\bar y-a_1\\bar x=5.98-2.08\\cdot3=-0.26.$$',
+      'La recta es $\\hat y=-0.26+2.08x$. Predicción: $\\hat y(6)=-0.26+12.48=12.22$.',
     ],
     algoritmo:
-      'Se arman las columnas xᵢ² y xᵢ·yᵢ para obtener las cuatro sumatorias, y con ellas se aplican ' +
-      'las fórmulas de a₁ y a₀. La recta se evalúa en x = 6 para predecir.',
+      'Se arman las columnas $x_i^2$ y $x_i y_i$ para obtener las cuatro sumatorias, y con ellas se aplican ' +
+      'las fórmulas de $a_1$ y $a_0$. La recta se evalúa en $x=6$ para predecir.',
     criterio:
-      'Se evalúa con r y r². Acá r = 0.9995 → casi una recta exacta, y r² = 0.99898: el 99.9 % de la ' +
+      'Se evalúa con r y $r^2$. Acá $r\\approx0.9995$ → casi una recta exacta, y $r^2\\approx0.99898$: el 99.9 % de la ' +
       'variación de y queda explicada por x. El error estándar es 0.1211.',
     conclusion:
-      'La recta ajustada es y = −0.26 + 2.08x, con r = 0.99949 y r² = 0.99898. Para x = 6 la predicción ' +
-      'es ŷ ≈ 12.22. El ajuste es excelente: los residuos son todos menores que 0.2 en valor absoluto.',
+      'La recta ajustada es $\\hat y=-0.26+2.08x$, con $r\\approx0.99949$ y $r^2\\approx0.99898$. Para $x=6$ la predicción ' +
+      'es $\\hat y\\approx12.22$. El ajuste es excelente: los residuos son todos menores que 0.2 en valor absoluto.',
     calculo: {
       puntos: [
         { x: 1, y: 1.8 },
@@ -201,43 +202,43 @@ export const TEORIA_MINIMOS_CUADRADOS: TeoriaModulo3 = {
       '4 kg → 2.9 cm; 6 kg → 4.3 cm; 8 kg → 5.8 cm; y 10 kg → 7.2 cm. Hallar la recta que relaciona ' +
       'carga y alargamiento, usarla para predecir el alargamiento con 7 kg y estimar la constante elástica.',
     extraccion: {
-      busqueda: 'Se busca el alargamiento Δl en función de la carga m (aplicada).',
+      busqueda: 'Se busca el alargamiento $\\Delta l$ en función de la carga m (aplicada).',
       datos: [
         { simbolo: 'm', valor: '2, 4, 6, 8, 10 kg', queEs: 'Carga colgada (variable independiente).' },
-        { simbolo: 'Δl', valor: '1.4, 2.9, 4.3, 5.8, 7.2 cm', queEs: 'Alargamiento medido (variable dependiente).' },
+        { simbolo: '$\\Delta l$', valor: '1.4, 2.9, 4.3, 5.8, 7.2 cm', queEs: 'Alargamiento medido (variable dependiente).' },
         { simbolo: 'm*', valor: '7 kg', queEs: 'Carga donde se predice el alargamiento.' },
       ],
       formulacion:
-        'La ley de Hooke dice que el alargamiento es proporcional a la carga: Δl = (g/k)·m. ' +
+        'La ley de Hooke dice que el alargamiento es proporcional a la carga: $\\Delta l=\\frac{g}{k}m$. ' +
         'Es una relación lineal sin término independiente, pero se ajusta con la forma completa ' +
-        'Δl = a₀ + a₁·m para verificar si a₀ es despreciable (lo sería en un resorte ideal).',
+        '$\\Delta l=a_0+a_1m$ para verificar si $a_0$ es despreciable (lo sería en un resorte ideal).',
     },
     planteamiento:
-      'Datos (m; Δl): (2; 1.4), (4; 2.9), (6; 4.3), (8; 5.8), (10; 7.2). Ajustar Δl = a₀ + a₁·m y predecir en m = 7.',
+      'Datos (m; $\\Delta l$): (2; 1.4), (4; 2.9), (6; 4.3), (8; 5.8), (10; 7.2). Ajustar $\\Delta l=a_0+a_1m$ y predecir en m = 7.',
     parametros: [
-      { etiqueta: 'Datos (m; Δl)', valor: '(2; 1.4), (4; 2.9), (6; 4.3), (8; 5.8), (10; 7.2)' },
+      { etiqueta: 'Datos (m; $\\Delta l$)', valor: '(2; 1.4), (4; 2.9), (6; 4.3), (8; 5.8), (10; 7.2)' },
       { etiqueta: 'n', valor: '5' },
       { etiqueta: 'Predecir en', valor: 'm = 7 kg' },
     ],
     interpretacion:
       'Los puntos están prácticamente sobre una recta: el resorte es ideal en el rango medido. ' +
-      'La pendiente a₁ será el alargamiento por kilogramo, y con ella se puede estimar la constante k. ' +
-      'El valor a₀ debería dar cercano a 0 (resorte sin deformación inicial).',
+      'La pendiente $a_1$ será el alargamiento por kilogramo, y con ella se puede estimar la constante k. ' +
+      'El valor $a_0$ debería dar cercano a 0 (resorte sin deformación inicial).',
     pasos: [
-      'Sumatorias: Σm = 30, ΣΔl = 21.6, Σm² = 220, Σ(m·Δl) = 158.6. Promedios: m̄ = 6 kg, Δl̄ = 4.32 cm.',
-      'Pendiente: a₁ = (5·158.6 − 30·21.6) / (5·220 − 30²) = (793 − 648) / (1100 − 900) = 145/200 = 0.725 cm/kg.',
-      'Ordenada: a₀ = 4.32 − 0.725·6 = 4.32 − 4.35 = −0.03 cm.',
-      'Recta: Δl = −0.03 + 0.725m. Predicción: Δl(7) = −0.03 + 5.075 = 5.045 cm.',
+      'Sumatorias: $\\sum_i m_i=30$, $\\sum_i \\Delta l_i=21.6$, $\\sum_i m_i^2=220$, $\\sum_i m_i\\Delta l_i=158.6$. Promedios: $\\bar m=6$ kg, $\\overline{\\Delta l}=4.32$ cm.',
+      'Pendiente: $$\\begin{aligned}a_1&=\\frac{5\\cdot158.6-30\\cdot21.6}{5\\cdot220-30^2}\\\\&=\\frac{793-648}{1100-900}=\\frac{145}{200}=0.725\\,\\mathrm{cm/kg}\\end{aligned}$$',
+      'Ordenada: $$a_0=4.32-0.725\\cdot6=-0.03\\,\\mathrm{cm}.$$',
+      'Recta: $\\Delta l=-0.03+0.725m$. Predicción: $\\Delta l(7)=-0.03+5.075=5.045\\,\\mathrm{cm}$.',
     ],
     algoritmo:
-      'Se aplican las fórmulas de mínimos cuadrados con m como x y Δl como y, y se evalúa la recta en m = 7.',
+      'Se aplican las fórmulas de mínimos cuadrados con m como x y $\\Delta l$ como y, y se evalúa la recta en m = 7.',
     criterio:
-      'r = 0.99993 y r² = 0.99986: la relación es lineal en el rango medido. El valor a₀ = −0.03 es ' +
-      'de 0.7 % del alargamiento máximo, o sea experimentalmente despreciable (el error del instrumento es mayor).',
+      '$r\\approx0.99993$ y $r^2\\approx0.99986$: la relación es lineal en el rango medido. El valor $a_0=-0.03$ es ' +
+      'del orden del 0.4 % del alargamiento máximo, o sea experimentalmente despreciable (el error del instrumento es mayor).',
     conclusion:
-      'La recta es Δl = −0.03 + 0.725·m, con r² = 0.99986. Con 7 kg el alargamiento esperado es 5.045 cm. ' +
-      'La pendiente da la constante elástica: a₁ = Δl/m = g/k, de donde k = g/a₁ = 9.81/0.0725 m/cm → ' +
-      'k ≈ 135 N/m. El término a₀ ≈ 0 confirma que el resorte se comporta como ideal en este rango.',
+      'La recta es $\\Delta l=-0.03+0.725m$, con $r^2\\approx0.99986$. Con 7 kg el alargamiento esperado es 5.045 cm. ' +
+      'La pendiente es $a_1=\\frac{g}{k}=0.00725\\,\\mathrm{m/kg}$. Entonces ' +
+      '$$k=\\frac{g}{a_1}\\approx\\frac{9.81}{0.00725}\\,\\mathrm{N/m}\\approx1353\\,\\mathrm{N/m}.$$ El término $a_0$ es compatible con el modelo ideal en este rango.',
     calculo: {
       puntos: [
         { x: 2, y: 1.4 },

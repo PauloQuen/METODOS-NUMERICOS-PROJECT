@@ -1,0 +1,106 @@
+<article>
+  <header class="introduccion">
+    <div>
+      <h2>{{ titulo() }}</h2>
+      <p><app-math-texto [texto]="teoria().concepto" /></p>
+    </div>
+    <div class="formula">
+      <app-math [tex]="modelo()" [display]="true" />
+    </div>
+  </header>
+
+  <section>
+    <h3>Cómo se construye el modelo</h3>
+    <p><app-math-texto [texto]="teoria().fundamento" /></p>
+    <div class="formula">
+      <app-math [tex]="teoria().algoritmo.formula" [display]="true" />
+    </div>
+  </section>
+
+  <section>
+    <h3>Pasos del método</h3>
+    <ol class="pasos">
+      @for (paso of teoria().algoritmo.pasos; track $index) {
+        <li><app-math-texto [texto]="paso" /></li>
+      }
+    </ol>
+  </section>
+
+  <section>
+    <h3>Qué observar en la gráfica</h3>
+    <p class="observacion"><app-math-texto [texto]="lecturaEjemplo()" /></p>
+    <div class="ejemplos"><ng-content /></div>
+  </section>
+
+  <section>
+    <h3>Precisión y diagnóstico</h3>
+    <p><app-math-texto [texto]="teoria().precision" /></p>
+    @for (criterio of teoria().algoritmo.criterios; track criterio.nombre) {
+      <details [open]="$first">
+        <summary><app-math-texto [texto]="criterio.nombre" /></summary>
+        <p><app-math-texto [texto]="criterio.explicacion" /></p>
+      </details>
+    }
+  </section>
+
+  <section>
+    <h3>Ventajas y limitaciones</h3>
+    <div class="grilla">
+      <ui-card class="ventajas">
+        <h4>Ventajas</h4>
+        <ul>
+          @for (ventaja of teoria().algoritmo.ventajas; track ventaja) {
+            <li><app-math-texto [texto]="ventaja" /></li>
+          }
+        </ul>
+      </ui-card>
+      <ui-card class="limitaciones">
+        <h4>Limitaciones</h4>
+        <ul>
+          @for (limitacion of teoria().algoritmo.limitaciones; track limitacion) {
+            <li><app-math-texto [texto]="limitacion" /></li>
+          }
+        </ul>
+      </ui-card>
+    </div>
+    <details>
+      <summary>¿Cuándo falla?</summary>
+      <p><app-math-texto [texto]="teoria().cuandoFalla" /></p>
+    </details>
+  </section>
+
+  <section>
+    <h3>Recomendaciones de uso</h3>
+    <ui-card>
+      <ul>
+        @for (recomendacion of teoria().algoritmo.recomendaciones; track recomendacion) {
+          <li><app-math-texto [texto]="recomendacion" /></li>
+        }
+      </ul>
+    </ui-card>
+  </section>
+
+  <section aria-labelledby="recursos-teoria-m3">
+    <h3 id="recursos-teoria-m3">Recursos para ampliar</h3>
+    <ul class="recursos">
+      @if (teoria().videoUrl; as videoUrl) {
+        <li>
+          <a [href]="videoUrl" target="_blank" rel="noopener noreferrer">
+            <span>Video guiado</span>
+            <strong>{{ videoTitulo() }}</strong>
+            <app-math-texto [texto]="videoDescripcion()" />
+          </a>
+        </li>
+      }
+      @for (recurso of teoria().recursos; track recurso.url) {
+        <li>
+          <a [href]="recurso.url" target="_blank" rel="noopener noreferrer">
+            <span>{{ recurso.tipo }}</span>
+            <strong>{{ recurso.titulo }}</strong>
+            <app-math-texto [texto]="recurso.descripcion" />
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+</article>
