@@ -9,55 +9,16 @@ import {
   type IteracionSistema,
   type ResultadoIterativo,
 } from './iterativo.algoritmo';
-import { CONFIG_ITERATIVOS, METODO_ITERATIVO, numero } from './iterativo.config';
-
-interface FilaBarrida {
-  indice: number;
-  origenTexto: string;
-  formulaTex: string;
-}
-
-const SUBINDICES = ['₀', '₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈', '₉'];
-const SUPERINDICES: Record<string, string> = {
-  '0': '⁰',
-  '1': '¹',
-  '2': '²',
-  '3': '³',
-  '4': '⁴',
-  '5': '⁵',
-  '6': '⁶',
-  '7': '⁷',
-  '8': '⁸',
-  '9': '⁹',
-  '-': '⁻',
-};
-
-function subindice(n: number): string {
-  return String(n)
-    .split('')
-    .map((c) => SUBINDICES[Number(c)] ?? c)
-    .join('');
-}
-
-function superindicePaso(k: number): string {
-  const digitos = String(k)
-    .split('')
-    .map((c) => SUPERINDICES[c] ?? c)
-    .join('');
-  return `⁽${digitos}⁾`;
-}
-
-function numeroLatex(n: number): string {
-  if (!Number.isFinite(n)) return String.raw`\text{—}`;
-  if (n === 0) return '0';
-  const texto = Number(n.toPrecision(6)).toString();
-  const [mantisa, exponente] = texto.split('e');
-  return exponente === undefined ? mantisa : `${mantisa}\\times 10^{${Number(exponente)}}`;
-}
-
-function tuplaLatex(valores: readonly number[]): string {
-  return `(${valores.map(numeroLatex).join(',\\;')})`;
-}
+import {
+  CONFIG_ITERATIVOS,
+  desgloseBarridaLatex,
+  METODO_ITERATIVO,
+  numero,
+  numeroLatex,
+  sistemaEcuacionesLatex,
+  tuplaLatex,
+  type FilaBarrida,
+} from './iterativo.config';
 
 @Component({
   selector: 'app-ejemplo-iterativo',
@@ -341,7 +302,7 @@ export class EjemploIterativo {
     resolverIterativo(this.ejemplo().calculo, this.metodo),
   );
 
-  readonly tolerancia = computed(() => this.ejemplo().calculo.tol ?? 1e-6);
+  readonly tolerancia = computed(() => this.ejemplo().calculo.tol ?? 1e-5);
 
   readonly estados = computed<IteracionSistema[]>(() => {
     const r = this.resultado();
@@ -377,25 +338,7 @@ export class EjemploIterativo {
 
   readonly sistemaEcuacionesTex = computed<string>(() => {
     const { A, b } = this.ejemplo().calculo;
-    const ecuaciones = A.map((fila, i) => {
-      const terminos: string[] = [];
-      for (let j = 0; j < fila.length; j++) {
-        const coef = fila[j];
-        if (coef === 0) continue;
-        const absCoef = Math.abs(coef);
-        const factor = absCoef === 1 ? '' : `${numeroLatex(absCoef)}\\,`;
-        if (terminos.length === 0) {
-          const signo = coef < 0 ? '-' : '';
-          terminos.push(`${signo}${factor}x_${j + 1}`);
-        } else {
-          const signo = coef > 0 ? ' + ' : ' - ';
-          terminos.push(`${signo}${factor}x_${j + 1}`);
-        }
-      }
-      const lhs = terminos.length > 0 ? terminos.join('') : '0';
-      return `${lhs} = ${numeroLatex(b[i])}`;
-    });
-    return `\\begin{cases}${ecuaciones.join(String.raw` \\ `)} \\end{cases}`;
+    return sistemaEcuacionesLatex(A, b);
   });
 
   readonly resumenVectorPaso = computed<string>(() => {
@@ -409,62 +352,7 @@ export class EjemploIterativo {
 
   readonly desgloseBarrida = computed<FilaBarrida[]>(() => {
     const { A, b } = this.ejemplo().calculo;
-    const actual = this.estadoActual();
-    const anterior = this.estadoAnterior();
-    const esJacobi = this.esJacobi;
-
-    return A.map((fila, i) => {
-      const diag = numeroLatex(fila[i]);
-      let num = numeroLatex(b[i]);
-
-      if (!anterior) {
-        for (let j = 0; j < fila.length; j++) {
-          if (i === j || fila[j] === 0) continue;
-          const coef = -fila[j];
-          const absCoef = Math.abs(coef);
-          const signo = coef > 0 ? ' + ' : ' - ';
-          const factor = absCoef === 1 ? '' : `${numeroLatex(absCoef)}\\,`;
-          const superIdx = !esJacobi && j < i ? 'k+1' : 'k';
-          num += `${signo}${factor}x_${j + 1}^{(${superIdx})}`;
-        }
-        const origenTexto = esJacobi
-          ? 'Usa únicamente valores de x⁽ᵏ⁾'
-          : i === 0
-            ? 'Usa componentes de x⁽ᵏ⁾'
-            : i === 1
-              ? 'Reutiliza x₁⁽ᵏ⁺¹⁾ con x⁽ᵏ⁾ restante'
-              : `Reutiliza x₁…x${subindice(i)}⁽ᵏ⁺¹⁾ con x⁽ᵏ⁾ restante`;
-        return {
-          indice: i + 1,
-          origenTexto,
-          formulaTex: `x_${i + 1}^{(k+1)} = \\frac{${num}}{${diag}}`,
-        };
-      }
-
-      for (let j = 0; j < fila.length; j++) {
-        if (i === j || fila[j] === 0) continue;
-        const coef = -fila[j];
-        const absCoef = Math.abs(coef);
-        const signo = coef > 0 ? ' + ' : ' - ';
-        const valorUsado = !esJacobi && j < i ? actual.x[j] : anterior.x[j];
-        const factor = absCoef === 1 ? '' : `${numeroLatex(absCoef)}\\cdot`;
-        num += `${signo}${factor}(${numeroLatex(valorUsado)})`;
-      }
-      const supAnterior = superindicePaso(anterior.k);
-      const supActual = superindicePaso(actual.k);
-      const origenTexto = esJacobi
-        ? `Usa únicamente valores de x${supAnterior}`
-        : i === 0
-          ? `Usa componentes de x${supAnterior}`
-          : i === 1
-            ? `Reutiliza x₁${supActual} con x${supAnterior} restante`
-            : `Reutiliza x₁…x${subindice(i)}${supActual} con x${supAnterior} restante`;
-      return {
-        indice: i + 1,
-        origenTexto,
-        formulaTex: `x_${i + 1}^{(${actual.k})} = \\frac{${num}}{${diag}} = ${numeroLatex(actual.x[i])}`,
-      };
-    });
+    return desgloseBarridaLatex(A, b, this.metodo, this.estadoActual(), this.estadoAnterior());
   });
 
   readonly notaBarrida = computed(() => {

@@ -1,10 +1,10 @@
-<div class="calc-m4">
-  <header class="calc-m4__encabezado">
-    <h2 class="calc-m4__titulo">{{ titulo() }}</h2>
-    <p class="calc-m4__intro">{{ intro() }}</p>
+<div class="calc-m5">
+  <header class="calc-m5__encabezado">
+    <h2 class="calc-m5__titulo">{{ titulo() }}</h2>
+    <p class="calc-m5__intro">{{ intro() }}</p>
   </header>
 
-  <div class="calc-m4__grilla">
+  <div class="calc-m5__grilla">
     <app-panel-calculadora-edo
       [campos]="campos()"
       [valores]="valores()"
@@ -14,121 +14,607 @@
       (limpiar)="alLimpiar()"
     />
 
-    @if (estado(); as e) {
-      @if (e.filas.length > 0) {
-        <div class="calc-m4__columna-derecha">
-          <ui-card padding="lg">
-            <h3 class="calc-m4__titulo-seccion">Aproximación y solución exacta</h3>
-            <app-grafico-metodo
-              [funcion]="exacta() ?? sinCurva"
-              [iteraciones]="e.filas"
-              [pasoActual]="paso()"
-              [rango]="rango()"
-              [rangoY]="rangoY()"
-              [dibujarMetodo]="dibujo.despues"
-              leyenda="la poligonal de la aproximación frente a la solución exacta"
-            />
-          </ui-card>
-
-          <ui-card padding="lg">
-            <h3 class="calc-m4__titulo-seccion">Paso a paso</h3>
-            <app-pasos-control
-              [total]="total()"
-              [paso]="paso()"
-              [texto]="textoDelPaso()"
-              (pasoCambiado)="alCambiarPaso($event)"
-            />
-          </ui-card>
+    @if (hayCalculo() && estado(); as e) {
+      <section class="tarjeta calc-m5__planteamiento" aria-label="Planteamiento del PVI y resumen">
+        <h3 class="calc-m5__titulo-seccion">Planteamiento del PVI y resumen</h3>
+        <div class="contexto__formula">
+          <app-math [display]="true" [tex]="pviTex()" />
         </div>
-      }
+
+        @if (exactaTex(); as exTex) {
+          <div class="calc-m5__exacta">
+            <span class="calc-m5__etiqueta-exacta">Solución exacta</span>
+            <div class="contexto__formula">
+              <app-math [display]="true" [tex]="exTex" />
+            </div>
+          </div>
+        }
+
+        <dl class="indicadores indicadores--resumen">
+          <div>
+            <dt>Pasos</dt>
+            <dd>{{ e.pasos }}</dd>
+          </div>
+          <div>
+            <dt><app-math tex="t_{\text{final}}" /></dt>
+            <dd>{{ fmt(e.datos.tFin, 4) }}</dd>
+          </div>
+          <div>
+            <dt><app-math tex="y(t_{\text{final}})" /></dt>
+            <dd>{{ fmt(e.yFinal, 6) }}</dd>
+          </div>
+          <div>
+            @if (tieneExacta()) {
+              <dt>Error <app-math tex="|y_N - y(t_N)|" /></dt>
+              <dd>{{ fmt(e.errorFinal, 6) }}</dd>
+            } @else {
+              <dt>Orden del método</dt>
+              <dd>
+                {{ esRk4() ? '4' : '1' }}
+                (<app-math [tex]="esRk4() ? 'O(h^4)' : 'O(h)'" />)
+              </dd>
+            }
+          </div>
+        </dl>
+      </section>
+    } @else {
+      <section class="tarjeta calc-m5__guia" aria-label="Guía de la calculadora">
+        <h3 class="calc-m5__titulo-seccion">¿Qué verás al calcular?</h3>
+        <p class="calc-m5__guia-texto">
+          Ingresá los parámetros del problema de valor inicial y pulsá <strong>Calcular</strong> para
+          explorar la solución interactiva:
+        </p>
+        <ul class="calc-m5__guia-lista">
+          <li>Simulación SVG con campo de direcciones, poligonal y pendientes tangentes.</li>
+          <li>Desglose numérico paso a paso en KaTeX y gráfica de error absoluto por paso.</li>
+          <li>Tabla completa de pasos con copia al portapapeles y descarga en CSV.</li>
+          <li>Comparación directa Euler vs RK4 con el mismo <app-math tex="h" /> y estudio de convergencia.</li>
+        </ul>
+      </section>
     }
   </div>
 
-  @if (estado(); as e) {
-    @if (e.filas.length > 0) {
-      <ui-card padding="lg">
-        <div class="calc-m4__tabla-cabecera">
-          <h3 class="calc-m4__titulo-seccion">Tabla de pasos</h3>
-          <div class="calc-m4__acciones">
-            <button type="button" class="calc-m4__boton" (click)="copiarCsv()">
-              {{ copiado() ? 'Copiado' : 'Copiar tabla' }}
+  @if (hayCalculo() && estado(); as e) {
+    <section [attr.aria-labelledby]="baseId() + '-demo'">
+      <h3 class="calc-m5__subtitulo" [id]="baseId() + '-demo'">Pruébalo paso a paso</h3>
+
+      <div class="tarjeta demo">
+        <div class="controles">
+          <span class="insignia">
+            @if (esRk4()) {
+              RK4 · orden 4 · <app-math [tex]="'h = ' + fmt(e.datos.h, 4)" />
+            } @else {
+              Euler · paso <app-math [tex]="'h = ' + fmt(e.datos.h, 4)" />
+            }
+          </span>
+
+          <div class="acciones">
+            @if (esRk4()) {
+              <label class="comparar-toggle">
+                <input
+                  type="checkbox"
+                  [checked]="compararEuler()"
+                  (change)="cambiarCompararEuler($event)"
+                />
+                Comparar con Euler (mismo <app-math tex="h" />)
+              </label>
+            }
+
+            <button type="button" class="secundario" (click)="anterior()" [disabled]="paso() <= 0">
+              Paso anterior
             </button>
-            <button type="button" class="calc-m4__boton" (click)="descargarCsv()">
-              Descargar CSV
+            <button type="button" (click)="siguiente()" [disabled]="terminado()">
+              Siguiente paso
+            </button>
+            <button type="button" class="secundario" (click)="verTodo()" [disabled]="terminado()">
+              Ver todo
+            </button>
+            <button type="button" class="secundario" (click)="reiniciar()" [disabled]="paso() === 0">
+              Reiniciar
             </button>
           </div>
         </div>
-        <app-iteration-table [columns]="columnas()" [rows]="e.filas" />
-        @if (e.filasOcultas > 0) {
-          <p class="calc-m4__nota">
-            La tabla muestra los primeros 1 000 pasos; se omitieron {{ e.filasOcultas }}. El
-            resultado final corresponde al cálculo completo.
-          </p>
+
+        @if (totalPasos() > 10) {
+          <div class="deslizador-pasos">
+            <label [for]="baseId() + '-rango'">Ir al paso</label>
+            <input
+              [id]="baseId() + '-rango'"
+              type="range"
+              min="0"
+              [max]="totalPasos()"
+              [value]="paso()"
+              (input)="alDeslizarPaso($event)"
+            />
+            <span class="deslizador-pasos__valor">Paso {{ paso() }} de {{ totalPasos() }}</span>
+          </div>
         }
-      </ui-card>
 
-      @if (comparacion(); as comparacion) {
-        <ui-card padding="lg">
-          <h3 class="calc-m4__titulo-seccion">Comparación Euler vs RK4 con el mismo h</h3>
-          <div class="calc-m4__tabla-scroll">
-            <table class="calc-m4__tabla">
-              <thead>
-                <tr>
-                  <th>Método</th>
-                  <th>y(t final)</th>
-                  <th>Error absoluto</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (fila of comparacion; track fila.metodo) {
-                  <tr>
-                    <td>{{ fila.metodo }}</td>
-                    <td>{{ fila.valor }}</td>
-                    <td>{{ fila.error ?? '—' }}</td>
-                  </tr>
-                }
-              </tbody>
-            </table>
+        <svg
+          class="grafica"
+          viewBox="0 0 600 300"
+          role="img"
+          [attr.aria-labelledby]="baseId() + '-grafica-titulo ' + baseId() + '-grafica-desc'"
+        >
+          <title [id]="baseId() + '-grafica-titulo'">
+            Simulación SVG de {{ esRk4() ? 'Runge-Kutta 4' : 'Euler explícito' }}
+          </title>
+          <desc [id]="baseId() + '-grafica-desc'">
+            Campo de direcciones y trayectoria paso a paso hasta el paso {{ paso() }} de {{ totalPasos() }}.
+          </desc>
+
+          <defs>
+            <clipPath [id]="clipId()">
+              <rect x="54" y="20" width="518" height="236" />
+            </clipPath>
+          </defs>
+
+          @for (mt of escala().marcasT; track mt) {
+            <line
+              class="rejilla"
+              [attr.x1]="escala().pt(mt)"
+              [attr.x2]="escala().pt(mt)"
+              [attr.y1]="vista.arriba"
+              [attr.y2]="vista.abajo"
+            />
+            <text [attr.x]="escala().pt(mt)" y="274" text-anchor="middle">{{ fmt(mt, 2) }}</text>
+          }
+
+          @for (my of escala().marcasY; track my) {
+            <line
+              class="rejilla"
+              [attr.x1]="vista.izq"
+              [attr.x2]="vista.der"
+              [attr.y1]="escala().py(my)"
+              [attr.y2]="escala().py(my)"
+            />
+            <text x="48" [attr.y]="escala().py(my) + 4" text-anchor="end">{{ fmt(my, 2) }}</text>
+          }
+
+          <line
+            class="eje"
+            [attr.x1]="vista.izq"
+            [attr.x2]="vista.izq"
+            [attr.y1]="vista.arriba"
+            [attr.y2]="vista.abajo"
+          />
+          <line
+            class="eje"
+            [attr.x1]="vista.izq"
+            [attr.x2]="vista.der"
+            [attr.y1]="vista.abajo"
+            [attr.y2]="vista.abajo"
+          />
+          @if (ejeCeroY(); as y0Px) {
+            <line class="eje" [attr.x1]="vista.izq" [attr.x2]="vista.der" [attr.y1]="y0Px" [attr.y2]="y0Px" />
+          }
+
+          <text x="582" y="260" text-anchor="start">t</text>
+          <text x="54" y="13" text-anchor="start">y(t)</text>
+
+          <g [attr.clip-path]="'url(#' + clipId() + ')'">
+            @for (seg of campo(); track $index) {
+              <line
+                class="campo-pendiente"
+                [attr.x1]="seg.x1"
+                [attr.y1]="seg.y1"
+                [attr.x2]="seg.x2"
+                [attr.y2]="seg.y2"
+              />
+            }
+
+            @if (curvaExacta(); as dExacta) {
+              <path class="curva-exacta" [attr.d]="dExacta" />
+            }
+
+            @if (esRk4() && compararEuler() && paso() > 0 && poligonalEulerComp()) {
+              <path class="poligonal-euler-comp" [attr.d]="poligonalEulerComp()" />
+              @for (ptEu of nodosEulerCompVisibles(); track ptEu.idx) {
+                <circle class="nodo-euler-comp" [attr.cx]="ptEu.cx" [attr.cy]="ptEu.cy" r="3.8" />
+              }
+            }
+
+            @if (paso() > 0) {
+              <path class="poligonal-metodo" [attr.d]="poligonalPrincipal()" />
+            }
+
+            @if (saltoEuler(); as salto) {
+              <polygon class="paso-triangulo" [attr.points]="salto.trianguloPoints" />
+              <line
+                class="paso-tangente"
+                [attr.x1]="salto.tangente.x1"
+                [attr.y1]="salto.tangente.y1"
+                [attr.x2]="salto.tangente.x2"
+                [attr.y2]="salto.tangente.y2"
+              />
+              <line
+                class="paso-tangente"
+                [attr.x1]="salto.x1"
+                [attr.y1]="salto.y1"
+                [attr.x2]="salto.x2"
+                [attr.y2]="salto.y2"
+              />
+              @if (salto.yExactaPx !== null) {
+                <line
+                  class="linea-error"
+                  [attr.x1]="salto.x2"
+                  [attr.y1]="salto.y2"
+                  [attr.x2]="salto.x2"
+                  [attr.y2]="salto.yExactaPx"
+                />
+                <circle class="nodo-exacto" [attr.cx]="salto.x2" [attr.cy]="salto.yExactaPx" r="4.5" />
+              }
+            }
+
+            @if (detalleRk4(); as det) {
+              <line
+                class="guia-paso"
+                [attr.x1]="escala().pt(det.tMedio)"
+                [attr.x2]="escala().pt(det.tMedio)"
+                [attr.y1]="vista.arriba"
+                [attr.y2]="vista.abajo"
+              />
+              <line
+                class="guia-paso"
+                [attr.x1]="escala().pt(det.tCurr)"
+                [attr.x2]="escala().pt(det.tCurr)"
+                [attr.y1]="vista.arriba"
+                [attr.y2]="vista.abajo"
+              />
+
+              <line
+                class="pendiente-k1"
+                [attr.x1]="det.seg1.x1"
+                [attr.y1]="det.seg1.y1"
+                [attr.x2]="det.seg1.x2"
+                [attr.y2]="det.seg1.y2"
+              />
+              <line
+                class="pendiente-k2"
+                [attr.x1]="det.seg2.x1"
+                [attr.y1]="det.seg2.y1"
+                [attr.x2]="det.seg2.x2"
+                [attr.y2]="det.seg2.y2"
+              />
+              <line
+                class="pendiente-k3"
+                [attr.x1]="det.seg3.x1"
+                [attr.y1]="det.seg3.y1"
+                [attr.x2]="det.seg3.x2"
+                [attr.y2]="det.seg3.y2"
+              />
+              <line
+                class="pendiente-k4"
+                [attr.x1]="det.seg4.x1"
+                [attr.y1]="det.seg4.y1"
+                [attr.x2]="det.seg4.x2"
+                [attr.y2]="det.seg4.y2"
+              />
+
+              <circle class="punto-k1" [attr.cx]="escala().pt(det.p1.t)" [attr.cy]="escala().py(det.p1.y)" r="4.5" />
+              <circle class="punto-k2" [attr.cx]="escala().pt(det.p2.t)" [attr.cy]="escala().py(det.p2.y)" r="4.5" />
+              <circle class="punto-k3" [attr.cx]="escala().pt(det.p3.t)" [attr.cy]="escala().py(det.p3.y)" r="4.5" />
+              <circle class="punto-k4" [attr.cx]="escala().pt(det.p4.t)" [attr.cy]="escala().py(det.p4.y)" r="4.5" />
+            }
+
+            @for (nodo of nodosVisibles(); track nodo.n) {
+              <circle
+                [class.nodo]="!nodo.esActivo"
+                [class.nodo-activo]="nodo.esActivo"
+                [attr.cx]="nodo.cx"
+                [attr.cy]="nodo.cy"
+                [attr.r]="nodo.esActivo ? 5.5 : 4"
+              >
+                <title>Paso {{ nodo.n }}: t = {{ fmt(nodo.t, 4) }}, y = {{ fmt(nodo.y, 5) }}</title>
+              </circle>
+            }
+
+            @if (etiquetaFinal(); as etq) {
+              <text class="rotulo-svg" [attr.x]="etq.x" [attr.y]="etq.y" [attr.text-anchor]="etq.anchor">
+                <title>{{ etq.titulo }}</title>
+                {{ etq.texto }}
+              </text>
+            }
+          </g>
+        </svg>
+
+        <div class="leyenda-svg" aria-label="Leyenda de la gráfica">
+          @if (tieneExacta()) {
+            <span class="leyenda-item">
+              <span class="muestra muestra--exacta" aria-hidden="true"></span> Solución exacta
+            </span>
+          }
+          <span class="leyenda-item">
+            <span class="muestra muestra--metodo" aria-hidden="true"></span>
+            {{ esRk4() ? 'Poligonal RK4' : 'Poligonal Euler' }}
+          </span>
+          <span class="leyenda-item">
+            <span class="muestra muestra--campo" aria-hidden="true"></span> Campo de direcciones
+          </span>
+          @if (!esRk4() && tieneExacta()) {
+            <span class="leyenda-item">
+              <span class="muestra muestra--error" aria-hidden="true"></span>
+              Error <app-math tex="|y_n - y(t_n)|" />
+            </span>
+          }
+          @if (esRk4()) {
+            @if (compararEuler()) {
+              <span class="leyenda-item">
+                <span class="muestra muestra--euler" aria-hidden="true"></span>
+                Euler (mismo <app-math tex="h" />)
+              </span>
+            }
+            <span class="leyenda-item">
+              <span class="muestra muestra--k1" aria-hidden="true"></span> <app-math tex="k_1" />
+            </span>
+            <span class="leyenda-item">
+              <span class="muestra muestra--k2" aria-hidden="true"></span> <app-math tex="k_2" />
+            </span>
+            <span class="leyenda-item">
+              <span class="muestra muestra--k3" aria-hidden="true"></span> <app-math tex="k_3" />
+            </span>
+            <span class="leyenda-item">
+              <span class="muestra muestra--k4" aria-hidden="true"></span> <app-math tex="k_4" />
+            </span>
+          }
+        </div>
+
+        <div class="operacion-actual">
+          @if (paso() === 0) {
+            <div class="operacion-actual__etapa">
+              <span>Condición inicial · listo para evaluar el primer paso</span>
+              <span class="insignia"><app-math tex="n = 0" /></span>
+            </div>
+            <div class="operacion-actual__formula">
+              <app-math [display]="true" [tex]="formulaInicialTex()" />
+              <app-math [display]="true" [tex]="formulaGeneralMetodoTex()" />
+            </div>
+          } @else if (esRk4() && detalleRk4(); as det) {
+            <div class="operacion-actual__etapa">
+              <span>Pendientes y combinación del paso {{ paso() }} de {{ totalPasos() }}</span>
+              <span class="insignia"><app-math [tex]="'n = ' + paso()" /></span>
+            </div>
+            <div class="operacion-actual__formula">
+              <app-math [display]="true" [tex]="det.pendientesTex" />
+              <app-math [display]="true" [tex]="det.combinacionTex" />
+            </div>
+          } @else {
+            <div class="operacion-actual__etapa">
+              <span>Salto tangente del paso {{ paso() }} de {{ totalPasos() }}</span>
+              <span class="insignia"><app-math [tex]="'n = ' + paso()" /></span>
+            </div>
+            <div class="operacion-actual__formula">
+              <app-math [display]="true" [tex]="formulaPendienteEulerTex()" />
+              <app-math [display]="true" [tex]="formulaPasoEulerTex()" />
+            </div>
+          }
+        </div>
+
+        <dl class="indicadores">
+          <div>
+            <dt>Paso <app-math tex="n" /></dt>
+            <dd>{{ paso() }} de {{ totalPasos() }}</dd>
           </div>
-          <p class="calc-m4__nota">
-            Con el mismo esfuerzo de paso, RK4 suele quedar varios órdenes de magnitud más cerca
-            del valor exacto. Si no hay solución exacta, la columna de error queda vacía.
-          </p>
-        </ui-card>
+          <div>
+            <dt>Nodo <app-math tex="(t_n, y_n)" /></dt>
+            <dd>({{ fmt(actual()?.t, 4) }}, {{ fmt(actual()?.y, 5) }})</dd>
+          </div>
+          <div>
+            @if (esRk4()) {
+              <dt>Pendiente media</dt>
+            } @else {
+              <dt>Pendiente <app-math tex="k_1" /></dt>
+            }
+            <dd>{{ pendienteIndicador() }}</dd>
+          </div>
+          <div>
+            @if (tieneExacta()) {
+              <dt>Error <app-math tex="|y_n - y(t_n)|" /></dt>
+              <dd>{{ fmt(actual()?.error, 6) }}</dd>
+            } @else {
+              <dt>Resultado <app-math tex="y_n" /></dt>
+              <dd>{{ fmt(actual()?.y, 5) }}</dd>
+            }
+          </div>
+        </dl>
+
+        @if (tieneExacta()) {
+          <div class="grafica-error">
+            <h4>Error absoluto por paso</h4>
+            <svg viewBox="0 0 600 130" role="img" aria-label="Barras de error absoluto por cada paso">
+              <line class="rejilla" x1="54" x2="580" y1="20" y2="20" />
+              <line class="rejilla" x1="54" x2="580" y1="62" y2="62" />
+              <line class="eje" x1="54" x2="580" y1="104" y2="104" />
+              <text x="48" y="24" text-anchor="end">{{ fmt(maxErrorSerie(), 4) }}</text>
+              <text x="48" y="108" text-anchor="end">0</text>
+              @for (barra of barrasError(); track barra.n) {
+                <rect
+                  class="barra-error"
+                  [class.barra-error--activa]="barra.activa"
+                  [attr.x]="barra.x"
+                  [attr.y]="barra.y"
+                  [attr.width]="barra.ancho"
+                  [attr.height]="barra.alto"
+                >
+                  <title>Paso {{ barra.n }}: error {{ fmt(barra.error, 6) }}</title>
+                </rect>
+                @if (barra.mostrarEtiqueta) {
+                  <text [attr.x]="barra.labelX" y="121" text-anchor="middle">{{ barra.n }}</text>
+                }
+              }
+            </svg>
+            <p class="cap">
+              Cada barra mide <app-math tex="|y_n - y(t_n)|" />; la barra roja resalta el paso activo.
+            </p>
+          </div>
+        }
+
+        <p class="mensaje" [class.completado]="terminado()" role="status">
+          <app-math-texto [texto]="mensaje()" />
+        </p>
+      </div>
+    </section>
+
+    <section class="tarjeta calc-m5__bloque-tabla" aria-label="Tabla de pasos">
+      <div class="calc-m5__tabla-cabecera">
+        <h3 class="calc-m5__titulo-seccion">Tabla de pasos</h3>
+        <div class="calc-m5__acciones">
+          <button type="button" class="calc-m5__boton" (click)="copiarCsv()">
+            {{ copiado() ? 'Copiado' : 'Copiar tabla' }}
+          </button>
+          <button type="button" class="calc-m5__boton" (click)="descargarCsv()">
+            Descargar CSV
+          </button>
+        </div>
+      </div>
+
+      <p class="ayuda-tabla">
+        La fila resaltada corresponde al paso activo (<app-math [tex]="'n = ' + paso()" />).
+      </p>
+
+      <div class="tabla-scroll" tabindex="0" role="region" aria-label="Tabla de valores paso a paso">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col"><app-math tex="n" /></th>
+              <th scope="col"><app-math tex="t_n" /></th>
+              <th scope="col"><app-math tex="y_n" /></th>
+              <th scope="col"><app-math tex="k_1" /></th>
+              @if (esRk4()) {
+                <th scope="col"><app-math tex="k_2" /></th>
+                <th scope="col"><app-math tex="k_3" /></th>
+                <th scope="col"><app-math tex="k_4" /></th>
+              }
+              @if (tieneExacta()) {
+                <th scope="col"><app-math tex="y(t_n)" /></th>
+                <th scope="col"><app-math tex="|y_n - y(t_n)|" /></th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (fila of filasPagina(); track fila.n) {
+              <tr [class.ultima]="esFilaActiva(fila.n)">
+                <th scope="row">{{ fila.n }}</th>
+                <td>{{ fmt(fila.t, 4) }}</td>
+                <td>{{ fmt(fila.y, 6) }}</td>
+                <td>{{ fmt(fila.k1, 5) }}</td>
+                @if (esRk4()) {
+                  <td>{{ fmt(fila.k2, 5) }}</td>
+                  <td>{{ fmt(fila.k3, 5) }}</td>
+                  <td>{{ fmt(fila.k4, 5) }}</td>
+                }
+                @if (tieneExacta()) {
+                  <td>{{ fmt(fila.exacta, 6) }}</td>
+                  <td>{{ fmt(fila.error, 6) }}</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (necesitaPaginacion()) {
+        <div class="paginacion-tabla">
+          <button
+            type="button"
+            class="calc-m5__boton"
+            (click)="paginaAnterior()"
+            [disabled]="paginaTabla() <= 0"
+          >
+            Filas anteriores
+          </button>
+          <span class="paginacion-tabla__estado">
+            {{ rangoPagina().inicio + 1 }} a {{ rangoPagina().fin }} de {{ rangoPagina().total }}
+          </span>
+          <button
+            type="button"
+            class="calc-m5__boton"
+            (click)="paginaSiguiente()"
+            [disabled]="paginaTabla() >= totalPaginas() - 1"
+          >
+            Filas siguientes
+          </button>
+        </div>
       }
 
-      @if (convergencia().length > 0) {
-        <ui-card padding="lg">
-          <h3 class="calc-m4__titulo-seccion">Convergencia: error al reducir h</h3>
-          <div class="calc-m4__tabla-scroll">
-            <table class="calc-m4__tabla">
-              <thead>
-                <tr>
-                  <th>h</th>
-                  <th>Pasos</th>
-                  <th>y(t final)</th>
-                  <th>Error absoluto</th>
-                  <th>Error anterior / actual</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (fila of convergencia(); track fila.h) {
-                  <tr>
-                    <td>{{ fila.h }}</td>
-                    <td>{{ fila.pasos }}</td>
-                    <td>{{ fila.yFinal }}</td>
-                    <td>{{ fila.error }}</td>
-                    <td>{{ fila.razon }}</td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-          <p class="calc-m4__nota">
-            En Euler la razón se acerca a 2; en RK4, a 16. Es la firma del orden del método.
-          </p>
-        </ui-card>
+      @if (e.filasOcultas > 0) {
+        <p class="calc-m5__nota">
+          La tabla muestra los primeros 1 000 pasos; se omitieron {{ e.filasOcultas }}. El
+          resultado final corresponde al cálculo completo.
+        </p>
       }
+    </section>
+
+    @if (comparacion(); as comp) {
+      <section class="tarjeta calc-m5__bloque-tabla" aria-label="Comparación Euler vs RK4">
+        <h3 class="calc-m5__titulo-seccion">
+          Comparación Euler vs RK4 con el mismo <app-math tex="h" />
+        </h3>
+        <div class="tabla-scroll" tabindex="0" role="region" aria-label="Comparación Euler vs RK4">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Método</th>
+                <th scope="col"><app-math tex="y(t_{\text{final}})" /></th>
+                <th scope="col"><app-math tex="|y - y_{\text{exacta}}|" /></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (fila of comp; track fila.metodo) {
+                <tr>
+                  <th scope="row">{{ fila.metodo }}</th>
+                  <td>{{ fmt(fila.valor, 8) }}</td>
+                  <td>{{ fila.error !== undefined ? fmt(fila.error, 8) : '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="calc-m5__nota">
+          Con el mismo esfuerzo de paso, RK4 suele quedar varios órdenes de magnitud más cerca del
+          valor exacto. Si no hay solución exacta, la columna de error queda vacía.
+        </p>
+      </section>
+    }
+
+    @if (convergencia().length > 0) {
+      <section class="tarjeta calc-m5__bloque-tabla" aria-label="Convergencia al reducir h">
+        <h3 class="calc-m5__titulo-seccion">
+          Convergencia: error al reducir <app-math tex="h" />
+        </h3>
+        <div class="tabla-scroll" tabindex="0" role="region" aria-label="Tabla de convergencia">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col"><app-math tex="h" /></th>
+                <th scope="col">Pasos</th>
+                <th scope="col"><app-math tex="y(t_{\text{final}})" /></th>
+                <th scope="col"><app-math tex="|y - y_{\text{exacta}}|" /></th>
+                <th scope="col">
+                  <app-math
+                    tex="\frac{E_{\text{ant}}}{E_{\text{act}}}"
+                    ariaLabel="Error anterior sobre error actual"
+                  />
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (fila of convergencia(); track fila.h) {
+                <tr>
+                  <th scope="row">{{ fila.h }}</th>
+                  <td>{{ fila.pasos }}</td>
+                  <td>{{ fila.yFinal }}</td>
+                  <td>{{ fila.error }}</td>
+                  <td>{{ fila.razon }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="calc-m5__nota">
+          En Euler la razón se acerca a 2; en RK4, a 16. Es la firma del orden del método.
+        </p>
+      </section>
     }
   }
 </div>

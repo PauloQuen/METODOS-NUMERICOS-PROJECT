@@ -1,49 +1,36 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { LuService } from '../lu.service';
-import { CAMPOS_CALCULADORA, COLUMNAS_LU } from '../lu.config';
-import { dibujarLu } from '../lu.grafico';
+import { CAMPOS_CALCULADORA } from '../lu.config';
 import { formatearResiduo, formatearSolucion } from '../lu.algoritmo';
 import { CalculadoraShell } from '../../../../../../shared/domain/calculadora-shell/calculadora-shell';
-import { IterationTable } from '../../../../../../shared/domain/iteration-table/iteration-table';
-import { PasosControl } from '../../../../../../shared/domain/pasos-control/pasos-control';
-import { GraficoSistema } from '../../../../../../shared/domain/grafico-sistema/grafico-sistema';
-import { UiCard } from '../../../../../../shared/ui/ui-card/ui-card';
+import {
+  GrupoMatrices,
+  type MatrizPresentada,
+} from '../../../../../../shared/domain/matriz-vista/grupo-matrices';
+import { formatearNumero } from '../../../../../../shared/domain/numerico/matriz';
+import { MathFormula } from '../../../../../../shared/math/math';
 import type { RespuestaCalculadora } from '../../../../../../shared/models/metodo.model';
+import {
+  simularLu,
+  type FilaHistorialLu,
+  type PasoDemoLu,
+  type SimulacionLu,
+} from './lu-demo';
 
 /**
- * PESTAÑA DE CALCULADORA de la factorización LU.
+ * PESTAÑA DE CALCULADORA de la factorización LU (variante Doolittle).
  *
- * ── Quién hace qué ────────────────────────────────────────────────────
- * `CalculadoraShell` solo junta lo que el alumno escribe: no sabe qué
- * método es ni qué es una matriz. Este componente recibe ese evento, se
- * lo pasa al `LuService`, y reparte el resultado entre la tabla, el
- * visor de pasos y el gráfico. La matemática vive en el servicio y en el
- * motor; esta pantalla solo las conecta.
- *
- * ── Por qué el estado vive en el servicio ──────────────────────────────
- * El resultado se lee de los signals del servicio, no de signals
- * propios: si fuera local, el cálculo moriría al salir de la pestaña.
- * El alumno puede ir a Teoría, volver, y seguir con la misma cuenta.
- *
- * ── Lo que LU muestra y Gauss no ──────────────────────────────────────
- * Además de la solución, LU muestra las matrices L y U que produjo y el
- * vector y de la sustitución hacia adelante. Son el resultado de la
- * descomposición, y son justo lo que hay que guardar para reutilizarlo:
- * si el alumno ve que L y U se quedan ahí, entendió para qué sirve el
- * método.
- *
- * ── "Pasos" y no "iteraciones" ────────────────────────────────────────
- * Un método directo NO itera: hace una cantidad fija de operaciones. Por
- * eso la respuesta usa `conteo` con la etiqueta "Pasos", y no el
- * `iteraciones` del Módulo 1. Decir "iteraciones" acá sería mentirle
- * al alumno.
+ * Conecta `CalculadoraShell` con `LuService` para conservar el último
+ * cálculo al cambiar de pestaña y reconstruye la simulación matricial
+ * paso a paso de L, U, y y x mediante `simularLu`.
  */
 @Component({
   selector: 'app-lu-calculadora',
   standalone: true,
-  imports: [CalculadoraShell, IterationTable, PasosControl, GraficoSistema, UiCard],
+  imports: [CalculadoraShell, GrupoMatrices, MathFormula],
   templateUrl: './lu-calculadora.html',
   styleUrl: './lu-calculadora.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LuCalculadora {
   private readonly servicio = inject(LuService);
@@ -51,22 +38,15 @@ export class LuCalculadora {
   /** Los campos del formulario: los define `lu.config.ts`. */
   readonly campos = CAMPOS_CALCULADORA;
 
-  /** Las columnas de la tabla de pasos. */
-  readonly columnas = COLUMNAS_LU;
-
-  /** El dibujo del método (las rectas auxiliares de la sustitución). */
-  readonly dibujar = dibujarLu;
-
   /** Lo que el alumno escribió. Va en dos direcciones con el shell. */
   protected readonly valores = signal<Record<string, string>>({});
 
-  /** Qué paso está mostrando el visor de pasos. */
+  /** Qué paso está mostrando el desarrollo paso a paso. */
   protected readonly paso = signal(0);
 
   // ── Lectura del estado del servicio ────────────────────────────────
   protected readonly sistema = this.servicio.sistema;
   protected readonly filas = this.servicio.filas;
-  protected readonly textosPasos = this.servicio.textosPasos;
   protected readonly solucion = this.servicio.solucion;
   protected readonly residuo = this.servicio.residuo;
   protected readonly mensaje = this.servicio.mensaje;
@@ -74,48 +54,16 @@ export class LuCalculadora {
   protected readonly matrizU = this.servicio.matrizU;
   protected readonly vectorY = this.servicio.vectorY;
 
-  /** ¿Hay cálculo para mostrar? La tabla y el gráfico se ocultan sin filas. */
-  protected readonly hayCalculo = computed(() => this.filas().length > 0);
-
-  /**
-   * El rango del gráfico.
-   *
-   * Lo arma el servicio con la solución y los cortes de las rectas: si
-   * el sistema es de 3 ecuaciones, el gráfico avisa que no aplica (eso
-   * lo resuelve el propio `grafico-sistema`) y el rango queda en el
-   * genérico.
-   */
-  protected readonly rango = computed(() =>
-    this.servicio.rangoPara(this.servicio.sistema(), this.servicio.solucion()),
+  /** ¿Hay cálculo para mostrar? Incluye fallos de pivote nulo en columna 1. */
+  protected readonly hayCalculo = computed(
+    () =>
+      this.filas().length > 0 ||
+      (this.matrizL() !== undefined && this.matrizU() !== undefined),
   );
-
-  /**
-   * El sistema triangular que se dibuja de apoyo.
-   *
-   * Solo durante la descomposición: es la respuesta de esa etapa, y
-   * después desaparece para que el gráfico no tenga dos juegos de rectas
-   * superpuestos sin sentido.
-   */
-  protected readonly extra = computed(() => {
-    const estado = {
-      sistema: this.sistema(),
-      filas: this.filas(),
-      textosPasos: this.textosPasos(),
-      solucion: this.solucion(),
-      L: this.matrizL(),
-      U: this.matrizU(),
-      y: this.vectorY(),
-    };
-    return this.servicio.sistemasExtraDe(estado, this.paso());
-  });
 
   /**
    * La respuesta que muestra el shell, armada desde los signals del
    * servicio.
-   *
-   * Es `null` mientras no haya cálculo: el shell no dibuja nada. Si el
-   * alumno escribió algo inválido, el servicio deja un mensaje y se
-   * muestra como respuesta fallida.
    */
   protected readonly respuesta = computed<RespuestaCalculadora | null>(() => {
     const filas = this.filas();
@@ -156,49 +104,121 @@ export class LuCalculadora {
     };
   });
 
-  /** Cuántos pasos hay, para el total del visor de pasos. */
-  protected readonly total = computed(() => this.filas().length);
-
-  /**
-   * La explicación del paso que se está mirando.
-   *
-   * Sale del motor (`textosPasos`), no de un texto escrito a mano: así
-   * la narración y los números de la tabla no pueden contradecirse.
-   */
-  protected readonly textoDelPaso = computed(() => {
-    const textos = this.textosPasos();
-    const indice = this.paso();
-    const texto = textos[indice];
-    if (!texto) return '';
-
-    const fila = this.filas()[indice];
-    const etapa = fila?.['etapa'] ?? '';
-    const ultima = indice === this.filas().length - 1;
-
-    return ultima
-      ? `${texto} Este es el último paso: con la sustitución hacia atrás ` +
-        'completa, el sistema queda resuelto.'
-      : `${texto} Etapa: ${etapa}.`;
+  /** Simulación paso a paso (Doolittle) para el sistema ingresado. */
+  protected readonly simulacion = computed<SimulacionLu | null>(() => {
+    if (!this.hayCalculo()) return null;
+    const { A, b } = this.sistema();
+    return simularLu({
+      id: 'lu-calculadora',
+      variante: 'doolittle',
+      etiqueta: 'Calculadora',
+      titulo: 'Factorización LU (Doolittle)',
+      descripcion: '',
+      A,
+      b,
+    });
   });
 
-  /**
-   * El alumno apretó Calcular.
-   *
-   * Los dos campos llegan como strings porque así los da el input: la
-   * matriz es un textarea y el lado derecho un input de texto. El
-   * servicio se encarga de parsearlos y de avisar si no tienen sentido.
-   */
+  protected readonly totalPasos = computed(() => {
+    const sim = this.simulacion();
+    return sim ? Math.max(0, sim.pasos.length - 1) : 0;
+  });
+
+  protected readonly pasoActual = computed(() =>
+    Math.min(this.paso(), this.totalPasos()),
+  );
+
+  protected readonly actual = computed<PasoDemoLu | undefined>(() => {
+    const sim = this.simulacion();
+    if (!sim) return undefined;
+    return sim.pasos[this.pasoActual()] ?? sim.pasos[0];
+  });
+
+  protected readonly ultimoPaso = computed<PasoDemoLu | undefined>(() => {
+    const sim = this.simulacion();
+    return sim ? sim.pasos[sim.pasos.length - 1] : undefined;
+  });
+
+  protected readonly terminado = computed(
+    () => this.pasoActual() >= this.totalPasos(),
+  );
+
+  protected readonly historial = computed<readonly FilaHistorialLu[]>(() => {
+    const sim = this.simulacion();
+    if (!sim) return [];
+    return sim.pasos
+      .slice(1, this.pasoActual() + 1)
+      .flatMap((p) => (p.historial ? [p.historial] : []));
+  });
+
+  protected readonly dimension = computed(() => this.sistema().A.length);
+
+  protected readonly residuoTexto = computed(() =>
+    this.solucion() ? formatearResiduo(this.residuo()) : 'No resuelto',
+  );
+
+  protected readonly sistemaPlanteadoTex = computed(() => {
+    const sim = this.simulacion();
+    if (!sim) return '';
+    const n = this.dimension();
+    return n > 6
+      ? String.raw`A\mathbf{x} = \mathbf{b} \quad (A \in \mathbb{R}^{${n}\times ${n}},\; \mathbf{b} \in \mathbb{R}^{${n}})`
+      : sim.sistemaTex;
+  });
+
+  protected readonly factoresMatrices = computed<readonly MatrizPresentada[]>(() => {
+    const L = this.matrizL();
+    const U = this.matrizU();
+    if (!L || !U) return [];
+    const resuelto = this.solucion() !== undefined;
+    return [
+      {
+        titulo: resuelto ? 'L (triangular inferior)' : 'L (parcial)',
+        valores: L,
+      },
+      {
+        titulo: resuelto ? 'U (triangular superior)' : 'U (parcial)',
+        valores: U,
+        operador: '·',
+      },
+    ];
+  });
+
+  protected readonly vectorYTex = computed(() => {
+    const y = this.vectorY();
+    if (!y || y.length === 0) return '';
+    return String.raw`\mathbf{y} = \begin{bmatrix} ${y.map((v) => formatearNumero(v)).join(' & ')} \end{bmatrix}^{\top}`;
+  });
+
+  protected readonly solucionTex = computed(() => {
+    const sol = this.solucion();
+    if (!sol || sol.length === 0) return '';
+    return String.raw`\mathbf{x} = \begin{bmatrix} ${sol.map((v) => formatearNumero(v)).join(' & ')} \end{bmatrix}^{\top}`;
+  });
+
+  protected anterior(): void {
+    this.paso.set(Math.max(0, this.pasoActual() - 1));
+  }
+
+  protected siguiente(): void {
+    this.paso.set(Math.min(this.totalPasos(), this.pasoActual() + 1));
+  }
+
+  protected verTodo(): void {
+    this.paso.set(this.totalPasos());
+  }
+
+  protected reiniciarPaso(): void {
+    this.paso.set(0);
+  }
+
+  /** El alumno apretó Calcular. */
   protected alCalcular(escrito: Record<string, string>): void {
     this.servicio.calcular(
       escrito['matriz'] ?? '',
       escrito['ladoDerecho'] ?? '',
     );
     this.paso.set(0);
-  }
-
-  /** El visor de pasos pasó a otro paso. */
-  protected alCambiarPaso(paso: number): void {
-    this.paso.set(paso);
   }
 
   /** El alumno apretó Limpiar: se borra el cálculo. */

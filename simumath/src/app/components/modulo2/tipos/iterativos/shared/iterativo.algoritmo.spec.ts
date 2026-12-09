@@ -37,6 +37,14 @@ describe('Jacobi y Gauss-Seidel', () => {
       expect(previo.residuoRelativo).toBeLessThanOrEqual(simple.tol!);
     });
 
+    it('aplica 1e-5 como tolerancia por defecto cuando no se especifica tol', () => {
+      const r = resolverIterativo({ A: simple.A, b: simple.b, x0: simple.x0 }, metodo);
+      expect(r.convergio).toBeTrue();
+      const ultimo = r.iteracionesDetalle.at(-1)!;
+      expect(ultimo.cambioRelativo).toBeLessThanOrEqual(1e-5);
+      expect(ultimo.residuoRelativo).toBeLessThanOrEqual(1e-5);
+    });
+
     it('resuelve sistemas de distintas dimensiones y conserva los datos originales', () => {
       for (const n of [1, 3, 4, 8]) {
         const A = Array.from({ length: n }, (_, i) => Object.freeze(Array.from({ length: n }, (_, j) => i === j ? n + 3 : 1)));
@@ -108,7 +116,7 @@ describe('Jacobi y Gauss-Seidel', () => {
     const g = ejecutarGaussSeidel(entrada);
     expect(g.convergio).toBeTrue();
     expect(g.diagonalDominante).toBeFalse();
-    g.solucion!.forEach(x => expect(x).toBeCloseTo(1, 5));
+    g.solucion!.forEach(x => expect(x).toBeCloseTo(1, 4));
   });
 
   const invalidas: Partial<EntradaIterativa>[] = [

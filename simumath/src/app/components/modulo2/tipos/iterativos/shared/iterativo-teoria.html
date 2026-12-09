@@ -75,7 +75,7 @@
           <select id="iter-teoria-tolerancia" [value]="tolerancia()" (change)="cambiarTolerancia($event)">
             <option value="0.01">0,01</option>
             <option value="0.001">0,001</option>
-            <option value="0.000001">0,000001</option>
+            <option value="0.00001">0,00001</option>
           </select>
           <button type="button" class="secundario" (click)="anterior()" [disabled]="paso() <= 0">Barrida anterior</button>
           <button type="button" (click)="siguiente()" [disabled]="paso() >= totalBarridas()">Siguiente barrida</button>

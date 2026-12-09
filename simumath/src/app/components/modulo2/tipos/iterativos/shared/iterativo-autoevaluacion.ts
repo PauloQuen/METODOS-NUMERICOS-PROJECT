@@ -22,7 +22,7 @@ import { GraficoIterativo } from './grafico-iterativo';
             [filaFinal]="vistas()[i].filas.length - 1" highlightBadge="Cumple tolerancia" tituloPasos="Desarrollo de las barridas"
             etiquetaPaso="Estado" tituloCriterio="Cambio y residuo" (pasoCambiado)="cambiarPaso(ejercicio.id, $event)">
             <app-grafico-iterativo slot="grafico" [resultado]="vistas()[i].resultado" [paso]="pasos()[ejercicio.id] ?? 0"
-              [tolerancia]="ejercicio.calculo.tol ?? 0.000001" [nombre]="config.nombre" />
+              [tolerancia]="ejercicio.calculo.tol ?? 0.00001" [nombre]="config.nombre" />
           </app-bloque-ejercicio>
         </section>
       }

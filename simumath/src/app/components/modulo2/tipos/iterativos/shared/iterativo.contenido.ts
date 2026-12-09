@@ -44,7 +44,7 @@ export function teoriaIterativa(metodo: MetodoIterativo): TeoriaPlantillaVista &
 
 function construir(metodo: MetodoIterativo, id: string, titulo: string, A: number[][], exacta: number[], tipo: 'numerico' | 'casuistica', enunciado?: string, x0 = A.map(() => 0)): ConGuia<EjercicioSistema> {
   const b = A.map(f => f.reduce((s, a, j) => s + a * exacta[j], 0));
-  const calculo = { A, b, x0, tol: 1e-6, maxIter: 500 };
+  const calculo = { A, b, x0, tol: 1e-5, maxIter: 500 };
   const resultado = resolverIterativo(calculo, metodo);
   if (!resultado.convergio || !resultado.solucion) throw new Error(`El ejercicio ${id} debe converger.`);
   const config = CONFIG_ITERATIVOS[metodo];
@@ -84,7 +84,7 @@ function construir(metodo: MetodoIterativo, id: string, titulo: string, A: numbe
   return {
     id, titulo, tipo, enunciado, calculo, guia, cuestionario: q,
     ecuacion: A.map((f, i) => f.map((a, j) => `(${a})x${j + 1}`).join(' + ') + ` = ${b[i]}`).join('\n'),
-    parametros: [{ etiqueta: 'Matriz A', valor: JSON.stringify(A) }, { etiqueta: 'Vector b', valor: JSON.stringify(b) }, { etiqueta: 'Vector inicial', valor: JSON.stringify(x0) }, { etiqueta: 'Tolerancia', valor: '0.000001' }],
+    parametros: [{ etiqueta: 'Matriz A', valor: JSON.stringify(A) }, { etiqueta: 'Vector b', valor: JSON.stringify(b) }, { etiqueta: 'Vector inicial', valor: JSON.stringify(x0) }, { etiqueta: 'Tolerancia', valor: '0.00001' }],
     interpretacion: tipo === 'casuistica' ? 'Cada columna representa una cantidad desconocida y cada fila un balance de recursos. Los coeficientes y totales son datos simulados para practicar.' : 'Cada fila es una ecuación; las columnas conservan el mismo orden de incógnitas en todos los vectores.',
     pasos: [], algoritmo: config.formula, criterio: 'Exigir δ ≤ tol y η ≤ tol; detenerse si se alcanza el límite, aparece un valor no finito o hay estancamiento.',
     conclusion: `La aproximación x ≈ ${vector(ultima.x)} cumple los criterios en ${resultado.iteraciones} barridas. Residuo relativo η ≈ ${numero(ultima.residuoRelativo)}.`,

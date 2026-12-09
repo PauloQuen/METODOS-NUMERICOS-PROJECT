@@ -32,7 +32,7 @@ for (const metodo of ['jacobi', 'gauss-seidel'] as const) describe('Calculadora 
     s.paso.set(2);
     s.reiniciar();
     expect(s.resultado()).toBeNull(); expect(s.comparacion()).toBeNull(); expect(s.datos()).toBeNull();
-    expect(s.paso()).toBe(0); expect(s.valores()['tol']).toBe('0.000001');
+    expect(s.paso()).toBe(0); expect(s.valores()['tol']).toBe('0.00001');
   });
 
   const invalidas = [
@@ -54,6 +54,7 @@ for (const metodo of ['jacobi', 'gauss-seidel'] as const) describe('Calculadora 
     const s = TestBed.inject(IterativoService);
     s.probarDivergencia();
     expect(s.resultado()!.estado).toBe('limite'); expect(s.resultado()!.iteraciones).toBe(12);
+    expect(s.datos()!.tol).toBe(1e-5);
     expect(s.resultado()!.aproximacion).toBeDefined(); expect(s.respuesta()!.exito).toBeFalse();
     expect(s.respuesta()!.solucion).toBeUndefined();
   });

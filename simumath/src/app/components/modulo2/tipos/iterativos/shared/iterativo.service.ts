@@ -70,7 +70,7 @@ export class IterativoService {
   }
 
   probarDivergencia(): void {
-    this.calcular({ matriz: '1 2\n2 1', ladoDerecho: '3 3', x0: '0 0', tol: '0.000001', maxIter: '12' });
+    this.calcular({ matriz: '1 2\n2 1', ladoDerecho: '3 3', x0: '0 0', tol: '0.00001', maxIter: '12' });
   }
 
   reiniciar(): void {

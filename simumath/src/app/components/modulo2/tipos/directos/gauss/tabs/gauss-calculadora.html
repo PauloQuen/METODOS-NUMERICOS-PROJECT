@@ -4,21 +4,13 @@
     <p class="calculadora__intro">
       Escribí la matriz de coeficientes (una fila por ecuación, con los
       coeficientes separados por espacios) y el lado derecho, corré la
-      eliminación con pivoteo parcial y seguí paso a paso con el visor.
-      El método es <strong>directo</strong>: no itera, hace un número fijo
-      de operaciones y despeja la solución por sustitución hacia atrás.
+      eliminación con pivoteo parcial y seguí paso a paso el desarrollo
+      matricial. El método es <strong>directo</strong>: no itera, hace un
+      número fijo de operaciones y despeja la solución por sustitución hacia
+      atrás.
     </p>
   </header>
 
-  <!--
-    Arriba: el formulario con su respuesta (los muestra CalculadoraShell,
-    que es genérico y ya los trae) y, al lado, el gráfico.
-
-    Ojo: la respuesta NO se vuelve a mostrar en una tarjeta propia de esta
-    pestaña. La solución, el conteo de pasos y el residuo aparecen una
-    sola vez, en el shell, para que el alumno no tenga que decidir
-    cuál de los dos números mira.
-  -->
   <div class="calculadora__grilla">
     <app-calculadora-shell
       [campos]="campos"
@@ -29,45 +21,235 @@
       (limpiar)="alLimpiar()"
     />
 
-    @if (hayCalculo()) {
-      <div class="calculadora__columna-derecha">
-        <ui-card padding="lg">
-          <h3 class="seccion__titulo">Gráfico</h3>
-          <app-grafico-sistema
-            [sistema]="sistema()"
-            [solucion]="solucion()"
-            [iteraciones]="filas()"
-            [pasoActual]="paso()"
-            [rango]="rango()"
-            [dibujarSistema]="dibujar"
-            leyenda="Rectas del sistema y construcción de la solución por sustitución hacia atrás"
-          />
-        </ui-card>
+    <div class="calculadora__columna-derecha">
+      @if (!hayCalculo()) {
+        <section class="tarjeta guia-card" aria-labelledby="gauss-calc-guia-titulo">
+          <p class="etiqueta">Guía de resultados</p>
+          <h3 id="gauss-calc-guia-titulo" class="ejemplo-card__h4">
+            Desarrollo matricial paso a paso
+          </h3>
+          <p>
+            Ingresá la matriz <app-math tex="A" /> y el vector
+            <app-math tex="\mathbf{b}" /> y pulsá <strong>Calcular</strong>. A la
+            derecha y debajo del formulario verás:
+          </p>
+          <ul class="guia-lista">
+            <li>
+              El <strong>planteamiento y resumen</strong> del sistema en KaTeX
+              junto con su solución o diagnóstico de singularidad.
+            </li>
+            <li>
+              El <strong>sistema aumentado</strong>
+              <app-math tex="[A \mid \mathbf{b}]" /> en cada intercambio de
+              pivoteo, eliminación por fila y sustitución hacia atrás.
+            </li>
+            <li>
+              La <strong>operación matricial paso a paso</strong> con los
+              multiplicadores y el <strong>historial acumulado</strong> en tabla.
+            </li>
+          </ul>
+        </section>
+      } @else {
+        <section class="tarjeta resumen-card" aria-labelledby="gauss-calc-resumen-titulo">
+          <p class="etiqueta">Sistema ingresado · Pivoteo parcial</p>
+          <h3 id="gauss-calc-resumen-titulo" class="ejemplo-card__h4">
+            Planteamiento y resumen
+          </h3>
 
-        <ui-card padding="lg">
-          <h3 class="seccion__titulo">Paso a paso</h3>
-          <app-pasos-control
-            [total]="total()"
-            [paso]="paso()"
-            [texto]="textoDelPaso()"
-            etiquetaDePaso="Paso"
-            (pasoCambiado)="alCambiarPaso($event)"
-          />
-        </ui-card>
-      </div>
-    }
+          <div class="contexto__sistema">
+            <app-math [display]="true" [tex]="sistemaPlanteadoTex()" />
+          </div>
+
+          @if (solucion()) {
+            <div class="contexto__sistema">
+              <app-math [display]="true" [tex]="solucionTex()" />
+            </div>
+          } @else {
+            <p class="mensaje fallido" role="status">
+              {{ ultimaInstantanea()?.mensaje || mensaje() || 'Sistema singular: no existe solución única.' }}
+            </p>
+          }
+
+          <dl class="indicadores indicadores--compactos">
+            <div>
+              <dt>Dimensión</dt>
+              <dd>{{ dimension() }} × {{ dimension() }}</dd>
+            </div>
+            <div>
+              <dt>Intercambios de pivoteo</dt>
+              <dd>{{ intercambiosTotales() }}</dd>
+            </div>
+            <div>
+              <dt>Pasos</dt>
+              <dd>{{ totalPasos() }}</dd>
+            </div>
+            <div>
+              <dt>Residuo ‖Ax − b‖∞</dt>
+              <dd>{{ residuoTexto() }}</dd>
+            </div>
+          </dl>
+        </section>
+      }
+    </div>
   </div>
 
-  <!-- La tabla completa de pasos, solo si hay cálculo -->
-  @if (hayCalculo()) {
-    <ui-card padding="lg">
-      <h3 class="seccion__titulo">Pasos de la eliminación</h3>
-      <app-iteration-table
-        [columns]="columnas"
-        [rows]="filas()"
-        [highlightRowIndex]="filas().length - 1"
-        highlightBadge="Solución hallada"
-      />
-    </ui-card>
+  @if (hayCalculo() && actual(); as inst) {
+    <section class="tarjeta demo" aria-labelledby="gauss-calc-demo-titulo">
+      <div class="controles">
+        <div>
+          <h3 id="gauss-calc-demo-titulo" class="ejemplo-card__h4">
+            Desarrollo paso a paso
+          </h3>
+          <span class="insignia">{{ inst.etapa }}</span>
+          @if (totalPasos() > 1) {
+            <span class="paso-contador paso-contador--inline">
+              Paso {{ inst.paso }} de {{ totalPasos() }}
+            </span>
+          }
+        </div>
+        <div class="acciones">
+          <button
+            type="button"
+            class="secundario"
+            (click)="anterior()"
+            [disabled]="pasoActual() === 0"
+          >
+            Paso anterior
+          </button>
+          <button
+            type="button"
+            (click)="siguiente()"
+            [disabled]="terminado()"
+          >
+            Siguiente paso
+          </button>
+          <button
+            type="button"
+            class="secundario"
+            (click)="verTodo()"
+            [disabled]="terminado()"
+          >
+            Ver todo
+          </button>
+          <button
+            type="button"
+            class="secundario"
+            (click)="reiniciarPaso()"
+            [disabled]="pasoActual() === 0"
+          >
+            Reiniciar
+          </button>
+        </div>
+      </div>
+
+      <div class="escenario-matricial bloque-ejemplo__grilla--matrices">
+        <div class="matriz-panel">
+          <span class="matriz-panel__titulo">
+            {{
+              inst.solucionParcial
+                ? 'Sistema aumentado [A | b] y solución parcial'
+                : 'Sistema aumentado [A | b]'
+            }}
+          </span>
+          @if (inst.solucionParcial) {
+            <app-grupo-matrices
+              [matrices]="matricesConSolucion()"
+              etiqueta="Sistema aumentado y vector solución parcial"
+            />
+          } @else {
+            <app-matriz-vista
+              [valores]="inst.matriz"
+              titulo="Sistema aumentado [A | b]"
+              [aumentada]="true"
+              [filaActiva]="inst.filaActiva"
+              [columnaActiva]="inst.columnaActiva"
+            />
+          }
+        </div>
+
+        <div class="operacion-actual">
+          <div class="operacion-actual__etapa">
+            <span class="insignia">{{ inst.etapa }}</span>
+            <span class="paso-contador">Paso {{ inst.paso }} de {{ totalPasos() }}</span>
+          </div>
+          <div class="operacion-actual__formula">
+            <app-math [display]="true" [tex]="inst.ecuacionTex" />
+          </div>
+          <p class="operacion-actual__detalle">
+            <app-math-texto [texto]="inst.explicacion" />
+          </p>
+          @if (inst.paso > 0) {
+            <div class="operacion-actual__lista">
+              <div class="operacion-actual__item">
+                <app-math [display]="true" [tex]="inst.resumenTex" />
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <dl class="indicadores">
+        <div>
+          <dt>Paso</dt>
+          <dd>{{ inst.paso }} de {{ totalPasos() }}</dd>
+        </div>
+        <div>
+          <dt>Etapa</dt>
+          <dd>{{ inst.etapa }}</dd>
+        </div>
+        <div>
+          <dt>Pivote y factor</dt>
+          <dd><app-math [tex]="pivoteFactorTexDe(inst)" /></dd>
+        </div>
+        <div>
+          <dt>Residuo</dt>
+          <dd>{{ residuoDePaso(inst) }}</dd>
+        </div>
+      </dl>
+
+      <p
+        class="mensaje"
+        [class.completado]="inst.completado && !inst.esSingular"
+        [class.fallido]="inst.esSingular"
+        role="status"
+      >
+        {{ inst.mensaje }}
+      </p>
+
+      @if (historial().length > 0) {
+        <p class="ayuda-tabla">
+          Historial acumulado hasta el paso {{ inst.paso }}. En pantallas pequeñas,
+          desliza la tabla horizontalmente.
+        </p>
+        <div
+          class="tabla-scroll"
+          tabindex="0"
+          role="region"
+          aria-label="Historial acumulado de operaciones de eliminación gaussiana"
+        >
+          <table>
+            <caption>Operaciones matriciales acumuladas hasta el paso {{ inst.paso }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">Paso</th>
+                <th scope="col" class="col-texto">Etapa</th>
+                <th scope="col" class="col-formula">Operación</th>
+                <th scope="col" class="col-texto">Detalle</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of historial(); track item.paso) {
+                <tr [class.ultima]="$last">
+                  <th scope="row">{{ item.paso }}</th>
+                  <td class="col-texto">{{ item.etapa }}</td>
+                  <td class="col-formula"><app-math [tex]="item.resumenTex" /></td>
+                  <td class="col-texto">{{ item.mensaje }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
   }
 </div>

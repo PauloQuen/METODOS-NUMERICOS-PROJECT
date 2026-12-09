@@ -43,7 +43,7 @@ export function validarEntrada(entrada: EntradaIterativa): string | undefined {
     return 'Los coeficientes de A y b deben ser números finitos.';
   if (x0 && (x0.length !== n || x0.some(v => !Number.isFinite(v))))
     return 'El vector inicial debe tener un número finito por incógnita.';
-  const tol = entrada.tol ?? 1e-6;
+  const tol = entrada.tol ?? 1e-5;
   const maxIter = entrada.maxIter ?? 200;
   if (!Number.isFinite(tol) || tol <= 0) return 'La tolerancia debe ser un número finito mayor que cero.';
   if (!Number.isInteger(maxIter) || maxIter < 1 || maxIter > MAX_ITERACIONES)
@@ -73,7 +73,7 @@ export function resolverIterativo(entrada: EntradaIterativa, metodo: MetodoItera
   if (error) return { estado: 'entrada-invalida', convergio: false, mensaje: error, iteraciones: 0,
     iteracionesDetalle: [], diagonalDominante: false };
   const { A, b } = entrada;
-  const tol = entrada.tol ?? 1e-6;
+  const tol = entrada.tol ?? 1e-5;
   const maxIter = entrada.maxIter ?? 200;
   const diagonalDominante = A.every((fila, i) => Math.abs(fila[i]) > fila.reduce((s, a, j) => s + (i === j ? 0 : Math.abs(a)), 0));
   const normaA = Math.max(...A.map(f => f.reduce((s, a) => s + Math.abs(a), 0)));
