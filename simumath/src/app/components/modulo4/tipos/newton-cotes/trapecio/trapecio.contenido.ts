@@ -31,33 +31,18 @@ import type {
 
 export const TEORIA_TRAPECIO: TeoriaModulo4 = {
   concepto:
-    'Una integral definida es un área. Cuando f(x) no tiene primitiva elemental, o solo se ' +
-    'conocen algunos valores medidos, esa área no se puede calcular con una fórmula exacta: se ' +
-    'aproxima. El trapecio hace la aproximación más simple posible: parte el intervalo en trozos ' +
-    'iguales y, en cada trozo, cambia la curva por la recta que une los dos extremos. El área de ' +
-    'cada trozo es la de un trapecio, y la integral es la suma de todos.',
+    'Si no dispones de una primitiva elemental o solo conoces valores medidos, puedes aproximar ' +
+    'la integral definida. Divide el intervalo en tramos iguales, une los puntos consecutivos ' +
+    'con rectas y suma el área con signo de los trapecios que se forman.',
 
   fundamento:
-    'En un trozo de ancho h, el área del trapecio es (h/2)·(f izquierda + f derecha). Al sumar los ' +
-    'n trozos, cada nodo interior se cuenta dos veces (es el borde derecho de un trapecio y el ' +
-    'izquierdo del siguiente) y los extremos una sola vez. De ahí sale la fórmula compuesta: ' +
-    'I ≈ (h/2)·[f(x₀) + 2f(x₁) + … + 2f(xₙ₋₁) + f(xₙ)]. No es una regla mágica: es la suma de ' +
-    'áreas de trapecios, y se puede reconstruir en una hoja.',
+    'La integral exacta de esa recta en el tramo es el ancho por el promedio de las dos alturas. ' +
+    'Por encima del eje el aporte es positivo; por debajo, negativo. La aproximación cambia ' +
+    'cuanto más se separa la recta de la curva entre nodos.',
 
-  cuandoFalla:
-    'Falla cuando la función cambia mucho dentro de un trozo: el trapecio une dos puntos con una ' +
-    'recta y no ve lo que pasa en el medio. Con curvas muy pronunciadas hace falta un n grande, y ' +
-    'entonces conviene pasar a Simpson. Tampoco sirve si la función no está definida en todo ' +
-    '[a, b] (por ejemplo ln(x) con a = 0) o si tiene una discontinuidad dentro del intervalo: ahí ' +
-    'la suma de trapecios no converge al área. Y ojo con los datos tabulados: el trapecio supone ' +
-    'que entre dos mediciones la variable se comporta linealmente, lo cual es una decisión, no un hecho.',
+  cuandoFalla: String.raw`Una partición gruesa puede ocultar picos, oscilaciones o discontinuidades. Si conoces un salto, integra a cada lado por separado; si hay una singularidad como $\ln(x)$ en $x=0$, la regla no se puede aplicar directamente en ese extremo. Con datos tabulados, revisa que los nodos sean equidistantes antes de aplicar la fórmula compuesta con un ancho común.`,
 
-  precision:
-    'El error de un trapecio es proporcional a h³ y a la segunda derivada. Al sumar n trozos queda ' +
-    'de orden h²: si se duplica n, el error baja a la cuarta parte. Eso se ve en la calculadora ' +
-    'pasando de n = 4 a n = 8 y a n = 16. La curva del error es una parábola en h, y por eso el ' +
-    'trapecio se llama método de orden 2. Cuando f es una recta, el error es exactamente cero: ' +
-    'la recta del trapecio coincide con la función.',
+  precision: String.raw`Para una función suave, el error de un trapecio es $O(h^3)$ y el error total es $O(h^2)$. Al reducir el ancho a la mitad, la cota se divide por cuatro. Si la función es lineal, la regla es exacta.`,
 
   videoUrl: 'https://www.youtube.com/results?search_query=regla+del+trapecio+compuesta+ejemplo',
 
@@ -97,7 +82,7 @@ export const TEORIA_TRAPECIO: TeoriaModulo4 = {
   algoritmo: {
     formula:
       'I ≈ (h/2) · [ f(x₀) + 2f(x₁) + 2f(x₂) + … + 2f(xₙ₋₁) + f(xₙ) ]      h = (b − a)/n',
-    formulaTex: String.raw`I \approx \frac{h}{2}\left[f(x_0)+2f(x_1)+2f(x_2)+\cdots+2f(x_{n-1})+f(x_n)\right], \quad h=\frac{b-a}{n}`,
+    formulaTex: String.raw`T_n=\frac{h}{2}\left[f(x_0)+2\sum_{i=1}^{n-1}f(x_i)+f(x_n)\right]`,
     criterios: [
       {
         nombre: 'Ancho h',
@@ -121,30 +106,30 @@ export const TEORIA_TRAPECIO: TeoriaModulo4 = {
       },
     ],
     pasos: [
-      'Identificar f(x), el intervalo [a, b] y la cantidad de subintervalos n.',
-      'Calcular h = (b − a)/n y los nodos xᵢ = a + i·h, para i = 0, 1, …, n.',
-      'Evaluar f en cada nodo y armar la tabla con su coeficiente (1 en los extremos, 2 en los interiores).',
-      'Sumar los aportes coeficiente · f(xᵢ) para obtener la suma ponderada.',
-      'Multiplicar por h/2: ese es el valor aproximado de la integral.',
-      'Si se conoce el valor exacto, medir el error. Si no, repetir con n duplicado y comparar.',
+      String.raw`Identifica $f(x)$, el intervalo $[a,b]$ con $a<b$ y el número entero de tramos $n\geq 1$.`,
+      String.raw`Calcula $h=\frac{b-a}{n}$ y los $n+1$ nodos $x_i=a+ih$, con $i=0,\ldots,n$.`,
+      String.raw`Evalúa $f(x_i)$. Asigna peso $1$ a los dos extremos y $2$ a cada nodo interior.`,
+      String.raw`Multiplica cada valor por su peso y suma los productos.`,
+      String.raw`Multiplica la suma ponderada por $\frac{h}{2}$ para obtener $T_n$.`,
+      String.raw`Si conoces el valor exacto, calcula el error. Si no, compara $T_n$ con $T_{2n}$.`,
     ],
     ventajas: [
       'Es el método más fácil de explicar y de hacer a mano: cada trozo es un trapecio.',
       'Funciona con datos tabulados, sin necesidad de conocer la fórmula de f.',
       'Es exacta para funciones lineales y muy robusta frente a funciones suaves.',
-      'El error se puede estimar sin conocer f′ ni f″: alcanza con comparar dos valores de n.',
+      'Comparar dos particiones permite observar la mejora sin calcular derivadas.',
     ],
     limitaciones: [
       'Necesita muchos subintervalos para competir en precisión con Simpson.',
-      'Si la función tiene curvatura fuerte, el error baja lento (orden h²).',
+      String.raw`Si la función tiene mucha curvatura, puede requerir muchos tramos: el error global es $O(h^2)$.`,
       'No detecta lo que pasa dentro de un trozo: una discontinuidad escondida pasa desapercibida.',
       'Con datos tabulados, supone comportamiento lineal entre mediciones, lo que puede ser falso.',
     ],
     recomendaciones: [
-      'Empezá con n = 4 u 8 para ver la tabla y el dibujo, y después duplicá para medir la mejora.',
-      'Graficá siempre los trapecios: donde la curva es cóncava, se ve si el área sobra o falta.',
-      'Si el error no baja como h², sospechá de una discontinuidad o de un error en la función.',
-      'Para mayor precisión con el mismo n, usá Simpson (pero recordá que exige n par).',
+      String.raw`Empieza con $n=4$ u $8$ para interpretar la figura y luego duplica $n$ para comparar.`,
+      'Si la curva es convexa, las rectas quedan por encima y la integral se sobreestima. Si es cóncava, ocurre lo contrario.',
+      'Si el resultado casi no mejora al refinar, revisa la función, el intervalo y la partición.',
+      String.raw`Si la función es suave y buscas mayor precisión con el mismo $n$, compara con Simpson, que exige $n$ par.`,
     ],
   },
 

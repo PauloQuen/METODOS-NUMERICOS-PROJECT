@@ -1,0 +1,214 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.teoria {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--e-7);
+  line-height: var(--t-linea-libre);
+}
+
+h2, h3, p, figure { margin: 0; }
+h2 {
+  margin-bottom: var(--e-3);
+  font-size: clamp(1.3rem, 3vw, 1.75rem);
+  line-height: var(--t-linea-titulo);
+}
+h3 { font-size: var(--t-base); }
+p, li { color: var(--c-texto-suave); }
+.subtitulo { margin-bottom: var(--e-4); max-width: 75ch; }
+
+.introduccion, .balance, .pasos, .recursos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--e-4);
+}
+
+.introduccion { align-items: center; gap: var(--e-6); }
+.etiqueta {
+  margin-bottom: var(--e-2);
+  color: var(--c-acento);
+  font-size: var(--t-xs);
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.formula, .tarjeta, .fundamento {
+  padding: var(--e-5);
+  border-radius: var(--r-lg);
+}
+
+.formula {
+  border: 2px solid var(--c-primario);
+  background: var(--c-superficie);
+  text-align: center;
+}
+.formula app-math, .balance app-math { color: var(--c-primario); }
+.formula app-math { font-size: clamp(1rem, 2vw, 1.4rem); }
+.formula small { color: var(--c-acento-oscuro); }
+.formula-compuesta { margin-bottom: var(--e-4); }
+.integral-principal h3 { margin-bottom: var(--e-2); }
+.datos-particion {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: var(--e-3);
+  margin: var(--e-4) 0 0;
+  padding-top: var(--e-4);
+  border-top: 1px solid var(--c-borde-suave);
+}
+.datos-particion div {
+  min-width: 0;
+  padding: var(--e-3);
+  border-radius: var(--r-md);
+  background: var(--c-fondo);
+}
+.datos-particion dt { font-weight: 600; }
+.datos-particion app-math { color: var(--c-texto); font-size: var(--t-base); }
+.fundamento { border-left: 4px solid var(--c-acento); background: var(--c-acento-suave); }
+.fundamento h3, .fundamento summary { margin-bottom: var(--e-2); }
+details.fundamento { margin-top: var(--e-4); }
+details:not([open]) summary { margin-bottom: 0; }
+summary { cursor: pointer; font-weight: 600; }
+
+.tarjeta {
+  min-width: 0;
+  border: 1px solid var(--c-borde-suave);
+  background: var(--c-superficie);
+}
+.demo { display: grid; gap: var(--e-4); }
+.controles, .acciones, figcaption { display: flex; flex-wrap: wrap; gap: var(--e-3); align-items: center; }
+.controles { justify-content: space-between; }
+.acciones label, figcaption { font-size: var(--t-xs); }
+.insignia {
+  padding: var(--e-1) var(--e-3);
+  border-radius: var(--r-full);
+  color: var(--c-acento-oscuro);
+  background: var(--c-acento-suave);
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
+
+button, select {
+  min-height: 44px;
+  padding: var(--e-2) var(--e-3);
+  border: 1px solid var(--c-primario);
+  border-radius: var(--r-sm);
+  font: inherit;
+}
+button { background: var(--c-primario); color: var(--c-sobre-primario); cursor: pointer; }
+button:hover:not(:disabled) { background: var(--c-primario-hover); color: var(--c-sobre-primario); }
+button.secundario, select { background: var(--c-superficie); color: var(--c-primario); }
+button:disabled { opacity: .5; cursor: default; }
+:is(button, select, summary, a):focus-visible { outline: 3px solid var(--c-acento); outline-offset: 3px; }
+
+.grafica {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--c-borde-suave);
+  border-radius: var(--r-md);
+  background: var(--c-fondo);
+}
+.grafica text { fill: var(--c-texto-suave); font-size: 17px; }
+.eje { fill: none; stroke: var(--c-borde); }
+.rejilla { stroke: var(--c-borde); stroke-dasharray: 3 5; opacity: .6; }
+.curva { fill: none; stroke: var(--c-texto); stroke-width: 2.5; }
+.trapecio { fill: var(--c-acento-suave); stroke: var(--c-acento); stroke-width: 1.4; }
+.trapecio.activo { fill: var(--c-aviso-fondo); stroke: var(--c-aviso-texto); stroke-width: 3; }
+.curva, .trapecio { vector-effect: non-scaling-stroke; }
+figcaption { margin-top: var(--e-2); color: var(--c-texto-suave); }
+figcaption span::before {
+  display: inline-block;
+  width: 1em;
+  height: .65em;
+  margin-right: var(--e-2);
+  border: 1px solid;
+  content: '';
+}
+.leyenda-curva::before { height: 0; color: var(--c-texto); vertical-align: middle; }
+.leyenda-trapecios::before { color: var(--c-acento); background: var(--c-acento-suave); }
+.leyenda-activo::before { color: var(--c-aviso-texto); background: var(--c-aviso-fondo); }
+.aplicacion {
+  display: grid;
+  gap: var(--e-3);
+  padding-top: var(--e-4);
+  border-top: 1px solid var(--c-borde-suave);
+}
+.calculos-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--e-5);
+}
+.calculos-demo .tarjeta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--e-2);
+  padding: clamp(var(--e-4), 4vw, var(--e-6));
+  background: var(--c-fondo);
+}
+.calculos-demo .calculo-activo {
+  border-color: var(--c-aviso-texto);
+  border-left-width: 4px;
+  background: var(--c-aviso-fondo);
+}
+.calculo-activo h4, .calculo-activo app-math { color: var(--c-aviso-texto); }
+.calculo-activo__formula { font-size: clamp(1rem, 2vw, 1.2rem); }
+.calculo-integral__formula { font-size: clamp(1.05rem, 2vw, 1.25rem); }
+.insignia-activa {
+  justify-self: start;
+  margin-bottom: var(--e-1);
+  color: var(--c-aviso-fondo);
+  background: var(--c-aviso-texto);
+}
+.aplicacion h4 { margin: 0; }
+dt { color: var(--c-texto-suave); font-size: var(--t-xs); }
+dd { margin: var(--e-1) 0 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.pasos, .recursos { margin: 0; padding: 0; list-style: none; }
+.pasos li {
+  --color-paso: var(--c-primario);
+
+  display: flex;
+  gap: var(--e-3);
+  padding: var(--e-4);
+  border: 1px solid var(--c-borde-suave);
+  border-left: 4px solid var(--color-paso);
+  border-radius: var(--r-md);
+  background: var(--c-superficie);
+}
+.pasos li:first-child { --color-paso: var(--c-error-texto); }
+.pasos li:nth-child(2) { --color-paso: var(--c-acento); }
+.pasos li:nth-child(5) { --color-paso: var(--c-ok-texto); }
+.pasos li:last-child { --color-paso: var(--c-texto); }
+.pasos h3 { color: var(--c-texto); }
+.numero {
+  display: grid;
+  flex: 0 0 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-paso);
+  color: var(--c-sobre-primario);
+  font-weight: 700;
+}
+.balance ul, .consejos ul { margin-bottom: 0; padding-left: var(--e-5); }
+.balance li + li, .consejos li + li { margin-top: var(--e-2); }
+.ventajas { border-top: 4px solid var(--c-ok-texto); }
+.limitaciones { border-top: 4px solid var(--c-error-texto); }
+.ventajas h3 { color: var(--c-ok-texto); }
+.limitaciones h3 { color: var(--c-error-texto); }
+.consejos { border-top: 4px solid var(--c-primario); }
+.recursos a { display: grid; gap: var(--e-1); height: 100%; text-decoration: none; }
+.recursos a:hover { border-color: var(--c-primario); }
+.recursos small { color: var(--c-acento-oscuro); font-weight: 600; text-transform: capitalize; }
+.recursos span { color: var(--c-texto-suave); }
+
+@media (max-width: 720px) {
+  .teoria { gap: var(--e-6); }
+  .introduccion, .balance, .pasos, .recursos { grid-template-columns: minmax(0, 1fr); }
+  .tarjeta, .fundamento, .formula { padding: var(--e-4); }
+  .grafica text { font-size: 23px; }
+  .calculo-integral__formula { margin-inline: calc(-1 * var(--e-2)); }
+}

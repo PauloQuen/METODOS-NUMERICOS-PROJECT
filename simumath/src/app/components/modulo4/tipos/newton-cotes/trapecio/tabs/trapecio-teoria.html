@@ -1,42 +1,232 @@
-<app-teoria-contenido
-  [teoria]="teoria"
-  [formulaTex]="teoria.algoritmo.formulaTex ?? ''"
-  [terceraTexto]="teoria.precision"
-  terceraTitulo="¿Qué precisión se puede esperar?"
-  terceraIcono="straighten"
-  videoEtiqueta="Video · método explicado"
-  videoTitulo="Ver «Regla del trapecio compuesta»"
-  videoDescripcion="Armado de la tabla de nodos y coeficientes, con comparación contra el valor exacto."
->
-  <!-- Ejemplo numérico -->
-  <section class="teoria-m3__seccion">
-    <h2 class="teoria-m3__titulo">Ejemplo numérico resuelto</h2>
-    <app-bloque-ejemplo-integracion
-      [ejemplo]="teoria.ejemploNormal"
-      [estado]="estadoNormal"
-      [columnas]="columnas"
-      [funcion]="funcionNormal"
-      [rango]="rangoNormal"
-      [dibujarAntes]="dibujoNormal.antes"
-      [dibujarMetodo]="dibujoNormal.despues"
-      leyenda="f(x) = x² y los cuatro trapecios"
-      tituloTabla="Tabla de nodos, coeficientes y suma"
-    />
+<article class="teoria">
+  <header class="introduccion">
+    <div>
+      <p class="etiqueta">La idea del método</p>
+      <h2>Aproximar la integral, un trapecio a la vez</h2>
+      <p><app-math-texto [texto]="teoria.concepto" /></p>
+    </div>
+    <div class="formula">
+      <app-math tex="A_i=\frac{h}{2}\bigl[f(x_i)+f(x_{i+1})\bigr]" [display]="true"
+        ariaLabel="Área con signo: ancho por el promedio de las dos alturas." />
+      <p>Ancho × altura promedio</p>
+      <small>El aporte de un subintervalo</small>
+    </div>
+  </header>
+
+  <aside class="fundamento">
+    <h3>¿Por qué funciona? Sustituimos la curva por una recta</h3>
+    <p><app-math-texto [texto]="teoria.fundamento" /></p>
+  </aside>
+
+  <section aria-labelledby="trapecio-demo">
+    <h2 id="trapecio-demo">Explora la aproximación paso a paso</h2>
+    <p class="subtitulo">
+      Aproxima <app-math tex="\int_0^1 x^2\,dx" />, cuyo valor exacto es
+      <app-math tex="\frac{1}{3}" />. Recorre los trapecios y duplica el número de
+      subintervalos para ver cómo cambian la figura y el error.
+    </p>
+    <div class="tarjeta demo">
+      <div class="controles">
+        <span class="insignia">Trapecio compuesto · demostración</span>
+        <div class="acciones">
+          <div class="acciones">
+            <label for="trapecio-subintervalos">Subintervalos</label>
+            <select id="trapecio-subintervalos" #selector (change)="cambiarParticion(+selector.value)">
+              @for (n of particiones; track n) {
+                <option [value]="n" [selected]="n === subintervalos()">{{ n }}</option>
+              }
+            </select>
+          </div>
+          <div class="acciones">
+            <button type="button" class="secundario" (click)="paso.set(paso() - 1)"
+              [disabled]="paso() === 0">Anterior</button>
+            <button type="button" (click)="paso.set(paso() + 1)"
+              [disabled]="paso() === subintervalos() - 1">Siguiente</button>
+          </div>
+        </div>
+      </div>
+
+      <figure>
+        <svg class="grafica" viewBox="0 0 620 264" role="img"
+          aria-labelledby="trapecio-grafica-titulo trapecio-grafica-desc">
+          <title id="trapecio-grafica-titulo">Aproximación de la integral de x al cuadrado</title>
+          <desc id="trapecio-grafica-desc">
+            Los {{ subintervalos() }} trapecios cubren el intervalo de 0 a 1. Sus lados superiores
+            quedan por encima de la curva. Se destaca el trapecio {{ paso() + 1 }}.
+          </desc>
+          @for (marca of [0.25, 0.5, 0.75, 1]; track marca) {
+            <line class="rejilla" [attr.x1]="px(marca)" [attr.x2]="px(marca)" y1="32" y2="224" />
+            <text [attr.x]="px(marca)" y="248" text-anchor="middle">{{ marca }}</text>
+          }
+          @for (trapecio of trapecios(); track $index; let i = $index) {
+            <polygon class="trapecio" [class.activo]="paso() === i" [attr.points]="trapecio.puntos" />
+          }
+          <path class="eje" d="M48 32 V224 H604" />
+          <polyline class="curva" [attr.points]="curva" />
+          <text x="48" y="248" text-anchor="middle">0</text>
+          <text x="601" y="212">x</text>
+          <text x="14" y="25">f(x)</text>
+        </svg>
+        <figcaption>
+          <span class="leyenda-curva">Curva de la función</span>
+          <span class="leyenda-trapecios">Trapecios de la partición</span>
+          <span class="leyenda-activo">Trapecio seleccionado</span>
+        </figcaption>
+      </figure>
+
+      <section class="aplicacion" aria-labelledby="trapecio-aplicacion">
+        <h3 id="trapecio-aplicacion">Así se aplica la fórmula</h3>
+        <p>
+          En <app-math tex="[0,1]" />, el ancho es
+          <app-math [tex]="'h=\\frac{1-0}{' + subintervalos() + '}=' + resultado().h" />.
+          Compara el área que vas acumulando con la integral aproximada de toda la partición.
+        </p>
+        <div class="calculos-demo">
+          <div class="tarjeta calculo-activo">
+            <p class="insignia insignia-activa" role="status">
+              Trapecios acumulados · {{ paso() + 1 }} de {{ subintervalos() }}
+            </p>
+            <h4>1. Cálculo de la integral aproximada con sumatoria de trapecios</h4>
+            <p>
+              Parte de <app-math tex="C_0=0" />. En cada paso, suma el área del trapecio activo al
+              total anterior. <app-math tex="A_i" /> es el aporte del trapecio que empieza en
+              <app-math tex="x_i" /> y <app-math tex="C_k" /> es el área acumulada de los primeros
+              <app-math tex="k" /> trapecios.
+            </p>
+            <app-math class="calculo-activo__formula" [tex]="sustitucionAcumulada()" [display]="true" />
+            @if (paso() + 1 === subintervalos()) {
+              <p><strong>Partición completa:</strong> el acumulado coincide con <app-math tex="T_n" />.</p>
+            }
+          </div>
+          <div class="tarjeta">
+            <h4>2. Cálculo de la integral aproximada con fórmula</h4>
+            <p>
+              Aplica directamente la fórmula compuesta: cuenta una vez los extremos de la
+              partición y dos veces la suma de las alturas interiores.
+            </p>
+            <app-math class="calculo-integral__formula" [tex]="sustitucionIntegral()" [display]="true" />
+          </div>
+          <div class="tarjeta">
+            <h4>3. Cálculo del error absoluto</h4>
+            <p>
+              Resta la aproximación <app-math tex="T_n" /> del valor exacto
+              <app-math tex="I=\frac{1}{3}" /> y toma el valor absoluto.
+            </p>
+            <app-math [tex]="sustitucionErrorAbsoluto()" [display]="true" />
+          </div>
+        </div>
+      </section>
+    </div>
   </section>
 
-  <!-- Ejemplo de casuística -->
-  <section class="teoria-m3__seccion">
-    <h2 class="teoria-m3__titulo">Ejemplo desde una casuística real</h2>
-    <app-bloque-ejemplo-integracion
-      [ejemplo]="teoria.ejemploCasuistica"
-      [estado]="estadoCasuistica"
-      [columnas]="columnas"
-      [funcion]="funcionCasuistica"
-      [rango]="rangoCasuistica"
-      [dibujarAntes]="dibujoCasuistica.antes"
-      [dibujarMetodo]="dibujoCasuistica.despues"
-      leyenda="F(x) = 200/(x + 1) y los ocho trapecios"
-      tituloTabla="Tabla de fuerza, coeficientes y suma"
-    />
+  <section aria-labelledby="trapecio-algoritmo">
+    <h2 id="trapecio-algoritmo">Los pasos del algoritmo</h2>
+    <p class="subtitulo">Al sumar las áreas individuales, cada nodo interior aporta a dos trapecios; los extremos, a uno.</p>
+    <div class="formula formula-compuesta">
+      <div class="integral-principal">
+        <h3>Fórmula de la integral aproximada</h3>
+        <app-math [tex]="teoria.algoritmo.formulaTex ?? ''" [display]="true"
+          ariaLabel="T sub n es h dividido por dos por la suma de los valores en los extremos y el doble de la suma interior." />
+      </div>
+      <dl class="datos-particion">
+        <div>
+          <dt>Ancho de cada subintervalo</dt>
+          <dd><app-math tex="h=\frac{b-a}{n}" [display]="true" /></dd>
+        </div>
+        <div>
+          <dt>Posición del nodo <app-math tex="i" /></dt>
+          <dd><app-math tex="x_i=a+ih" [display]="true" /></dd>
+        </div>
+      </dl>
+    </div>
+    <ol class="pasos">
+      @for (paso of teoria.algoritmo.pasos; track $index) {
+        <li>
+          <span class="numero" aria-hidden="true">{{ $index + 1 }}</span>
+          <div>
+            <h3>{{ pasosTitulos[$index] }}</h3>
+            <p><app-math-texto [texto]="paso" /></p>
+          </div>
+        </li>
+      }
+    </ol>
   </section>
-</app-teoria-contenido>
+
+  <section aria-labelledby="trapecio-precision">
+    <h2 id="trapecio-precision">¿Qué precisión puedes esperar?</h2>
+    <p class="subtitulo"><app-math-texto [texto]="teoria.precision" /></p>
+    <div class="balance">
+      <div class="tarjeta">
+        <h3>Cota de error para funciones suaves</h3>
+        <app-math tex="\lvert I-T_n\rvert\leq\frac{(b-a)h^2}{12}M"
+          [display]="true" ariaLabel="El error absoluto es a lo sumo b menos a por h al cuadrado por M, dividido por doce. M es el máximo del valor absoluto de la segunda derivada." />
+        <p>
+          Aquí <app-math tex="M=\max_{x\in[a,b]}|f''(x)|" />. La cota vale si la segunda derivada es
+          continua en el intervalo. En el simulador, al duplicar la partición, el error baja
+          exactamente a la cuarta parte.
+        </p>
+      </div>
+      <div class="tarjeta">
+        <h3>Comprobación con la integral exacta</h3>
+        <app-math tex="E_a=|I-T_n|,\qquad E_r=\frac{E_a}{|I|}" [display]="true"
+          ariaLabel="El error absoluto es la diferencia en valor absoluto; el relativo divide el error absoluto por el valor exacto en valor absoluto." />
+        <p>El error relativo requiere un valor exacto distinto de cero. Si no conoces la integral, compara dos particiones: la diferencia indica cuánto cambió el resultado, pero no es una cota garantizada.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="trapecio-balance">
+    <h2 id="trapecio-balance">Ventajas y limitaciones</h2>
+    <div class="balance">
+      <div class="tarjeta ventajas">
+        <h3>Ventajas</h3>
+        <ul>
+          @for (ventaja of teoria.algoritmo.ventajas; track ventaja) {
+            <li><app-math-texto [texto]="ventaja" /></li>
+          }
+        </ul>
+      </div>
+      <div class="tarjeta limitaciones">
+        <h3>Limitaciones</h3>
+        <ul>
+          @for (limitacion of teoria.algoritmo.limitaciones; track limitacion) {
+            <li><app-math-texto [texto]="limitacion" /></li>
+          }
+        </ul>
+      </div>
+    </div>
+    <details class="fundamento">
+      <summary>¿En qué casos conviene revisar la partición?</summary>
+      <p><app-math-texto [texto]="teoria.cuandoFalla" /></p>
+    </details>
+  </section>
+
+  <section class="tarjeta consejos" aria-labelledby="trapecio-consejos">
+    <h2 id="trapecio-consejos">Recomendaciones de uso</h2>
+    <ul>
+      @for (recomendacion of teoria.algoritmo.recomendaciones; track recomendacion) {
+        <li><app-math-texto [texto]="recomendacion" /></li>
+      }
+    </ul>
+  </section>
+
+  <section aria-labelledby="trapecio-recursos">
+    <h2 id="trapecio-recursos">Para ampliar (recursos en internet)</h2>
+    <ul class="recursos">
+      @if (teoria.videoUrl; as videoUrl) {
+        <li><a class="tarjeta" [href]="videoUrl" target="_blank" rel="noopener noreferrer">
+          <small>Video · método explicado</small>
+          <strong>Ver «Regla del trapecio compuesta»</strong>
+          <span>Armado de la tabla de nodos y coeficientes, con comparación contra el valor exacto.</span>
+        </a></li>
+      }
+      @for (recurso of teoria.recursos; track recurso.url) {
+        <li><a class="tarjeta" [href]="recurso.url" target="_blank" rel="noopener noreferrer">
+          <small>{{ recurso.tipo }}</small>
+          <strong>{{ recurso.titulo }}</strong>
+          <span>{{ recurso.descripcion }}</span>
+        </a></li>
+      }
+    </ul>
+  </section>
+</article>
