@@ -1,0 +1,1 @@
+function e(r,n=6){return Number.isFinite(r)?r.toFixed(n):"\u2014"}function t(r,n=6){return Number.isFinite(r)?Number.isInteger(r)?String(r):r.toFixed(n).replace(/\.?0+$/,""):"\u2014"}function i(r){return`${e(r,2)} %`}export{e as a,t as b,i as c};
