@@ -29,7 +29,12 @@ import type {
 /* Teoría                                                              */
 /* ------------------------------------------------------------------ */
 
-export const TEORIA_TRAPECIO: TeoriaModulo4 = {
+type EjemploTrapecio = EjemploModulo4 & { valorExactoTex: string };
+
+export const TEORIA_TRAPECIO: TeoriaModulo4 & {
+  ejemploNormal: EjemploTrapecio;
+  ejemploCasuistica: EjemploTrapecio;
+} = {
   concepto:
     'Si no dispones de una primitiva elemental o solo conoces valores medidos, puedes aproximar ' +
     'la integral definida. Divide el intervalo en tramos iguales, une los puntos consecutivos ' +
@@ -140,21 +145,17 @@ export const TEORIA_TRAPECIO: TeoriaModulo4 = {
     id: 'tr-num-1',
     titulo: 'Integral de x² en [0, 1] con cuatro trapecios',
     tipo: 'numerico',
-    planteamiento:
-      'Aproximar ∫₀¹ x² dx con la regla del trapecio compuesta usando n = 4 subintervalos, y ' +
-      'comparar con el valor exacto 1/3.',
+    planteamiento: String.raw`Aproxima $\int_0^1 x^2\,dx$ con $n=4$ y compara con el valor exacto.`,
+    valorExactoTex: String.raw`\frac{1}{3}`,
     parametros: [
-      { etiqueta: 'f(x)', valor: 'x²' },
-      { etiqueta: 'Intervalo', valor: '[0, 1]' },
-      { etiqueta: 'n', valor: '4' },
-      { etiqueta: 'Valor exacto', valor: '1/3 = 0.333333' },
+      { etiqueta: '$f(x)$', valor: '$x^2$' },
+      { etiqueta: 'Intervalo', valor: '$[0,1]$' },
+      { etiqueta: 'Subintervalos', valor: '$n=4$' },
+      { etiqueta: 'Valor exacto', valor: String.raw`$\frac{1}{3}$` },
     ],
     formula: '∫₀¹ x² dx ≈ (0.25/2) · [0 + 2(0.0625) + 2(0.25) + 2(0.5625) + 1]',
     formulaTex: String.raw`\int_0^1 x^2\,dx \approx \frac{0.25}{2}\left[0+2(0.0625)+2(0.25)+2(0.5625)+1\right]`,
-    interpretacion:
-      'x² es una parábola que crece; en cada trozo la recta del trapecio queda por encima de la ' +
-      'curva, así que el resultado va a ser un poco mayor que 1/3. La diferencia es el error de ' +
-      'truncamiento del método, no un error de cuentas.',
+    interpretacion: String.raw`La parábola es convexa. Las rectas que forman los trapecios quedan por encima de la curva; por eso la aproximación será mayor que $\frac{1}{3}$.`,
     pasos: [
       'h = (1 − 0)/4 = 0.25. Los nodos son 0, 0.25, 0.5, 0.75 y 1.',
       'f evaluada: f(0) = 0; f(0.25) = 0.0625; f(0.5) = 0.25; f(0.75) = 0.5625; f(1) = 1.',
@@ -182,32 +183,27 @@ export const TEORIA_TRAPECIO: TeoriaModulo4 = {
     id: 'tr-cas-1',
     titulo: 'Trabajo de una fuerza que depende de la posición',
     tipo: 'casuistica',
-    enunciado:
-      'Una fuerza F(x) = 200/(x + 1) N empuja un carrito a lo largo de 4 m. El trabajo realizado es ' +
-      'la integral de la fuerza por el desplazamiento: W = ∫₀⁴ F(x) dx. Calcularlo con n = 8 y ' +
-      'estimar el error, sabiendo que el valor exacto es 200·ln(5) = 321.8876 J.',
+    enunciado: String.raw`Una fuerza $F(x)=\frac{200}{x+1}$, en newtons, empuja un carrito a lo largo de 4 metros. Estima el trabajo con ocho subintervalos y compara con el valor exacto.`,
+    valorExactoTex: String.raw`200\ln(5)`,
     extraccion: {
       busqueda: 'Se busca el trabajo total a partir de una fuerza que cambia con la posición.',
       datos: [
         {
-          simbolo: 'F',
-          valor: '200/(x + 1) N',
+          simbolo: '$F(x)$',
+          valor: String.raw`$\frac{200}{x+1}\,\mathrm{N}$`,
           queEs: 'Fuerza aplicada, que disminuye a medida que el carrito avanza.',
         },
-        { simbolo: 'x', valor: 'de 0 a 4 m', queEs: 'Posición del carrito (variable de integración).' },
-        { simbolo: 'W', valor: '∫₀⁴ F(x) dx', queEs: 'Trabajo, en joules (N·m).' },
+        { simbolo: '$x$', valor: 'de 0 a 4 m', queEs: 'Posición del carrito (variable de integración).' },
+        { simbolo: '$W$', valor: String.raw`$\int_0^4 F(x)\,dx$`, queEs: 'Trabajo, en joules (N·m).' },
       ],
-      formulacion:
-        'El trabajo es la integral de la fuerza a lo largo del camino. Con la fuerza dada, la ' +
-        'primitiva existe (200·ln(x + 1)), así que se puede comparar la aproximación con el valor exacto.',
+      formulacion: String.raw`El trabajo es la integral de la fuerza a lo largo del camino. La primitiva $200\ln(x+1)$ permite obtener el valor exacto.`,
     },
-    planteamiento:
-      'Aproximar W = ∫₀⁴ 200/(x + 1) dx con n = 8 subintervalos y comparar con 200·ln(5) = 321.8876 J.',
+    planteamiento: String.raw`Aproxima $W=\int_0^4 \frac{200}{x+1}\,dx$ con $n=8$ y compara con el valor exacto.`,
     parametros: [
-      { etiqueta: 'F(x)', valor: '200/(x + 1)' },
-      { etiqueta: 'Intervalo', valor: '[0, 4] m' },
-      { etiqueta: 'n', valor: '8' },
-      { etiqueta: 'Valor exacto', valor: '321.8876 J' },
+      { etiqueta: '$F(x)$', valor: String.raw`$\frac{200}{x+1}\,\mathrm{N}$` },
+      { etiqueta: 'Intervalo', valor: '$[0,4]$ metros' },
+      { etiqueta: 'Subintervalos', valor: '$n=8$' },
+      { etiqueta: 'Valor exacto', valor: String.raw`$200\ln(5)\,\mathrm{J}$` },
     ],
     formula: 'W ≈ (0.5/2) · [200 + 2(133.3333) + … + 2(44.4444) + 40]',
     formulaTex: String.raw`W \approx \frac{0.5}{2}\left[200+2(133.3333)+\cdots+2(44.4444)+40\right]`,
@@ -247,23 +243,22 @@ export const TEORIA_TRAPECIO: TeoriaModulo4 = {
 /* Ejemplos resueltos (2 numéricos + 2 casuísticas)                    */
 /* ------------------------------------------------------------------ */
 
-export const EJEMPLOS_TRAPECIO: EjemploModulo4[] = [
+export const EJEMPLOS_TRAPECIO: EjemploTrapecio[] = [
   {
     id: 'tr-num-2',
-    titulo: 'Integral de 1/x en [1, 2] con cuatro trapecios',
+    titulo: 'Integral de la función recíproca en [1, 2]',
     tipo: 'numerico',
-    planteamiento: 'Aproximar ∫₁² (1/x) dx con n = 4 y comparar con ln(2) = 0.6931472.',
+    planteamiento: String.raw`Aproxima $\int_1^2 \frac{1}{x}\,dx$ con $n=4$ y compara con el valor exacto.`,
+    valorExactoTex: String.raw`\ln(2)`,
     parametros: [
-      { etiqueta: 'f(x)', valor: '1/x' },
-      { etiqueta: 'Intervalo', valor: '[1, 2]' },
-      { etiqueta: 'n', valor: '4' },
-      { etiqueta: 'Valor exacto', valor: 'ln 2 = 0.6931472' },
+      { etiqueta: '$f(x)$', valor: String.raw`$\frac{1}{x}$` },
+      { etiqueta: 'Intervalo', valor: '$[1,2]$' },
+      { etiqueta: 'Subintervalos', valor: '$n=4$' },
+      { etiqueta: 'Valor exacto', valor: String.raw`$\ln(2)$` },
     ],
     formula: '∫₁² (1/x) dx ≈ (0.25/2) · [1 + 2(0.8) + 2(0.6666667) + 2(0.5714286) + 0.5]',
     formulaTex: String.raw`\int_1^2 \frac{1}{x}\,dx \approx \frac{0.25}{2}\left[1+2(0.8)+2(0.6666667)+2(0.5714286)+0.5\right]`,
-    interpretacion:
-      '1/x es convexa y decreciente: los trapecios quedan por encima de la curva, así que el ' +
-      'resultado será mayor que ln(2). Es el ejemplo clásico para comparar trapecio contra Simpson.',
+    interpretacion: String.raw`La función recíproca es convexa y decreciente en este intervalo. Los trapecios quedan por encima de la curva, por lo que el resultado supera $\ln(2)$.`,
     pasos: [
       'h = (2 − 1)/4 = 0.25. Nodos: 1; 1.25; 1.5; 1.75; 2.',
       'f evaluada: 1; 0.8; 0.6666667; 0.5714286; 0.5.',
@@ -274,42 +269,36 @@ export const EJEMPLOS_TRAPECIO: EjemploModulo4[] = [
     criterio:
       'ln(2) = 0.6931472. El trapecio con n = 4 da 0.6970238, un 0.56 % alto. Con n = 8 baja a ' +
       '0.6941219, aproximadamente la cuarta parte del error.',
-    conclusion:
-      'La aproximación es 0.697024, con un error absoluto de 0.003877 (0.56 %). El resultado ' +
-      'sobreestima porque 1/x es convexa. Con el mismo n, Simpson da 0.693254: ahí se ve por qué ' +
-      'conviene el método de orden superior.',
+    conclusion: String.raw`La aproximación es $0.697024$ y el error absoluto es $0.003877$ ($0.56\,\%$). Con los mismos cuatro subintervalos, Simpson da aproximadamente $0.693254$, más cerca de $\ln(2)$.`,
     calculo: { funcion: '1/x', a: 1, b: 2, n: 4, valorExacto: Math.LN2, etiqueta: '1/x en [1, 2]' },
   },
   {
     id: 'tr-cas-2',
     titulo: 'Costo total a partir del costo marginal',
     tipo: 'casuistica',
-    enunciado:
-      'El costo marginal de una planta (miles de soles por unidad) es C′(q) = 0.5q² + 1. Estimar el ' +
-      'costo de pasar de producir 0 a 2 unidades integrando el costo marginal: C = ∫₀² C′(q) dq. ' +
-      'Comparar con el valor exacto 10/3 = 3.333333 miles de soles.',
+    enunciado: String.raw`El costo marginal de una planta es $C'(q)=0.5q^2+1$, en miles de soles por unidad. Estima el costo de pasar de producir 0 a 2 unidades y compara con el valor exacto.`,
+    valorExactoTex: String.raw`\frac{10}{3}`,
     extraccion: {
       busqueda: 'Se busca el costo acumulado al producir q unidades, integrando el costo de cada unidad.',
       datos: [
         {
-          simbolo: 'C′(q)',
-          valor: '0.5q² + 1 mil soles/unidad',
+          simbolo: "$C'(q)$",
+          valor: '$0.5q^2+1$ miles de soles por unidad',
           queEs: 'Costo marginal: lo que cuesta la unidad siguiente.',
         },
-        { simbolo: 'q', valor: 'de 0 a 2 unidades', queEs: 'Nivel de producción.' },
-        { simbolo: 'C', valor: '∫₀² C′(q) dq', queEs: 'Costo total del tramo productivo.' },
+        { simbolo: '$q$', valor: 'de 0 a 2 unidades', queEs: 'Nivel de producción.' },
+        { simbolo: '$C$', valor: String.raw`$\int_0^2 C'(q)\,dq$`, queEs: 'Costo total del tramo productivo.' },
       ],
       formulacion:
         'El costo total es el área bajo el costo marginal. La integral se aproxima con la regla del ' +
         'trapecio, que supone que entre dos niveles de producción el costo marginal varía linealmente.',
     },
-    planteamiento:
-      'Aproximar C = ∫₀² (0.5q² + 1) dq con n = 4 y comparar con 10/3 = 3.333333 mil soles.',
+    planteamiento: String.raw`Aproxima $C=\int_0^2 (0.5q^2+1)\,dq$ con $n=4$ y compara con el valor exacto.`,
     parametros: [
-      { etiqueta: 'C′(q)', valor: '0.5q² + 1' },
-      { etiqueta: 'Intervalo', valor: '[0, 2]' },
-      { etiqueta: 'n', valor: '4' },
-      { etiqueta: 'Valor exacto', valor: '3.333333 mil soles' },
+      { etiqueta: "$C'(q)$", valor: '$0.5q^2+1$' },
+      { etiqueta: 'Intervalo', valor: '$[0,2]$' },
+      { etiqueta: 'Subintervalos', valor: '$n=4$' },
+      { etiqueta: 'Valor exacto', valor: String.raw`$\frac{10}{3}$ miles de soles` },
     ],
     formula: 'C ≈ (0.5/2) · [1 + 2(1.125) + 2(1.5) + 2(2.125) + 3]',
     formulaTex: String.raw`C \approx \frac{0.5}{2}\left[1+2(1.125)+2(1.5)+2(2.125)+3\right]`,
