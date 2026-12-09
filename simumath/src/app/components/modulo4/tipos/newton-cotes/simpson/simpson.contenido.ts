@@ -13,8 +13,8 @@ import type {
  * contra el algoritmo y contra su spec.
  *
  * ── Fórmulas ─────────────────────────────────────────────────────────
- * Símbolos Unicode y `/` para fracciones; nada de guiones bajos ni de
- * LaTeX en pantalla.
+ * La teoría usa TeX con KaTeX. Los ejemplos conservan sus fórmulas de
+ * respaldo en texto plano para las vistas que las usan.
  */
 
 /* ------------------------------------------------------------------ */
@@ -23,35 +23,20 @@ import type {
 
 export const TEORIA_SIMPSON: TeoriaModulo4 = {
   concepto:
-    'El trapecio aproxima la curva con rectas y por eso necesita muchos trozos para ser preciso. ' +
-    'Simpson da un paso más: toma tres puntos consecutivos y hace pasar por ellos una parábola. El ' +
-    'área bajo esa parábola se calcula exactamente y resulta una fórmula muy simple. Encadenando ' +
-    'parábolas de dos en dos subintervalos se obtiene una aproximación mucho mejor con el mismo ' +
-    'trabajo de tabla.',
+    'Simpson aproxima la curva por bloques de dos subintervalos. En cada bloque, ajusta un ' +
+    'polinomio de grado a lo sumo dos a partir de tres puntos consecutivos e integra ese ' +
+    'polinomio. La suma de las integrales de todos los bloques aproxima la integral original.',
 
   fundamento:
-    'Por tres puntos pasa una única parábola. Integrándola entre los extremos sale ' +
-    '(h/3)·[f(x₀) + 4f(x₁) + f(x₂)] para un bloque de dos subintervalos. Al unir varios bloques, ' +
-    'los nodos impares quedan con coeficiente 4, los pares interiores con 2 y los extremos con 1. ' +
-    'Como la parábola reproduce exactamente polinomios de grado ≤ 3, Simpson acierta la integral ' +
-    'de cualquier cúbica con cualquier n par, sin necesidad de refinar, algo que el trapecio no ' +
-    'logra. Esa es la ' +
-    'razón profunda de su orden 4.',
+    'En cada bloque, el nodo central pesa cuatro veces más que uno de sus extremos. Al unir los ' +
+    'bloques, los extremos compartidos suman dos aportes, mientras que los extremos de la partición ' +
+    'solo aportan una vez. Al aplicar la regla a una cúbica, la diferencia entre la función y el ' +
+    'interpolante cuadrático es impar respecto al centro del bloque: sus aportes se cancelan. ' +
+    'Por eso Simpson integra exactamente polinomios de grado hasta tres con cualquier n par.',
 
-  cuandoFalla:
-    'Primero, exige n par: cada parábola cubre dos subintervalos, y con n impar el último queda ' +
-    'suelto. Segundo, necesita que f sea suave en [a, b]; una discontinuidad o un pico dentro del ' +
-    'intervalo hace que la parábola atraviese el salto y el resultado no converja. Tercero, no ' +
-    'sirve para datos tabulados con espaciado irregular: los nodos tienen que estar igualmente ' +
-    'separados. Y cuarto, con muy pocos puntos puede dar una falsa sensación de precisión: un n = 2 ' +
-    'puede ajustar una parábola que no tiene nada que ver con la función real.',
+  cuandoFalla: String.raw`Con un número impar de subintervalos queda uno sin pareja. Los picos y las oscilaciones pueden pasar desapercibidos si el muestreo es grueso, y en presencia de saltos ya no se garantiza el orden cuatro. Si conoces la ubicación de un salto, integra por separado a cada lado. La fórmula compuesta con un ancho común supone que los nodos de $[a,b]$ son equidistantes.`,
 
-  precision:
-    'El error de Simpson es −(b − a)·h⁴·f⁗(ξ)/180: de orden h⁴. Al duplicar n, el error baja a la ' +
-    'dieciseisava parte, mucho más rápido que el trapecio (h²). En la práctica, con la mitad de ' +
-    'puntos se obtiene más precisión que con el trapecio. La contracara es que el error depende de ' +
-    'la cuarta derivada: si f⁗ es enorme (funciones muy oscilantes), la ventaja se reduce, y si f ' +
-    'no es suave, la fórmula del error deja de valer.',
+  precision: String.raw`Para una función con cuarta derivada continua, el error global es $O(h^4)$, frente al orden $O(h^2)$ de la regla del trapecio bajo sus propias condiciones de suavidad. Al reducir $h$ a la mitad, la cota de Simpson se divide por dieciséis.`,
 
   videoUrl: 'https://www.youtube.com/results?search_query=regla+de+simpson+1/3+compuesta+ejemplo',
 
@@ -91,8 +76,7 @@ export const TEORIA_SIMPSON: TeoriaModulo4 = {
   algoritmo: {
     formula:
       'I ≈ (h/3) · [ f(x₀) + 4f(x₁) + 2f(x₂) + 4f(x₃) + … + f(xₙ) ]      h = (b − a)/n,  n par',
-    formulaTex:
-      'I \\approx \\frac{h}{3}\\left[f(x_0)+4f(x_1)+2f(x_2)+4f(x_3)+\\cdots+f(x_n)\\right], \\quad h=\\frac{b-a}{n},\\ n\\text{ par}',
+    formulaTex: String.raw`S_n=\frac{h}{3}\left[f(x_0)+f(x_n)+4\sum_{j=1}^{\frac{n}{2}}f(x_{2j-1})+2\sum_{j=1}^{\frac{n}{2}-1}f(x_{2j})\right]`,
     criterios: [
       {
         nombre: 'n par obligatorio',
@@ -107,7 +91,7 @@ export const TEORIA_SIMPSON: TeoriaModulo4 = {
       {
         nombre: 'Error de orden h⁴',
         explicacion:
-          'Al duplicar n, el error baja a la dieciseisava parte. Es la comprobación práctica de que el resultado es confiable.',
+          'Para funciones suaves, al duplicar n la cota del error se divide por dieciséis.',
       },
       {
         nombre: 'Valor exacto (opcional)',
@@ -116,30 +100,28 @@ export const TEORIA_SIMPSON: TeoriaModulo4 = {
       },
     ],
     pasos: [
-      'Identificar f(x), el intervalo [a, b] y elegir un n PAR de subintervalos.',
-      'Calcular h = (b − a)/n y los nodos xᵢ = a + i·h, para i = 0, 1, …, n.',
-      'Evaluar f en cada nodo y asignar coeficientes: 1 en los extremos, 4 en los impares, 2 en los pares interiores.',
-      'Sumar los aportes coeficiente · f(xᵢ).',
-      'Multiplicar por h/3: ese es el valor aproximado de la integral.',
-      'Si se conoce el valor exacto, medir el error; si no, repetir con n duplicado y comparar.',
+      String.raw`Identifica $f(x)$ y el intervalo $[a,b]$. Elige un número par de subintervalos, $n\geq 2$.`,
+      String.raw`Calcula $h=\frac{b-a}{n}$ y ubica los $n+1$ nodos $x_i=a+ih$, con $i=0,\ldots,n$.`,
+      String.raw`Evalúa $f(x_i)$. Usa peso $1$ en los extremos, $4$ en los nodos impares y $2$ en los pares interiores.`,
+      'Multiplica cada valor por su peso y suma los productos.',
+      String.raw`Multiplica la suma ponderada por $\frac{h}{3}$ para obtener $S_n$.`,
+      String.raw`Si conoces el valor exacto, calcula el error. Si no, compara $S_n$ con $S_{2n}$.`,
     ],
     ventajas: [
-      'Con la misma cantidad de nodos que el trapecio, da mucha más precisión (orden h⁴ contra h²).',
-      'Es exacta para polinomios de grado ≤ 3.',
-      'La tabla es igual de simple que la del trapecio: solo cambian los coeficientes.',
-      'El error se estima sin derivadas, comparando dos valores de n.',
+      String.raw`Para funciones suaves, el error disminuye como $O(h^4)$.`,
+      'Integra exactamente polinomios de grado hasta tres.',
+      'Usa solo las alturas en los nodos y se puede aplicar a datos tabulados equidistantes.',
+      'Comparar dos particiones permite observar la mejora sin calcular derivadas.',
     ],
     limitaciones: [
-      'Exige n par; con n impar hay que cambiar de método o de n.',
-      'Requiere nodos igualmente espaciados (no sirve para tablas irregulares).',
-      'Si la función tiene una discontinuidad o un pico, la parábola lo atraviesa y el error no baja.',
-      'El orden 4 depende de que f tenga cuarta derivada razonable: con funciones muy oscilantes hay que refinar igual.',
+      'Requiere un número par de subintervalos y nodos equidistantes.',
+      'Una partición gruesa puede ocultar picos u oscilaciones entre los nodos.',
+      'Sin suavidad suficiente, la cota habitual del error puede dejar de ser aplicable.',
     ],
     recomendaciones: [
-      'Verificá siempre que n sea par antes de calcular.',
-      'Compará con el trapecio en el mismo n: la diferencia muestra el valor de usar parábolas.',
-      'Duplicá n y comprobá que el error baja cerca de 16 veces; si no, sospechá de una discontinuidad.',
-      'Para datos tabulados con espaciado irregular, no uses Simpson: interpolá o usá trapecio.',
+      String.raw`Comprueba que $n$ sea par y que los nodos estén igualmente espaciados.`,
+      String.raw`Si hay un valor de referencia, compara el error al duplicar $n$; si no, usa la diferencia entre aproximaciones como indicador de cambio.`,
+      String.raw`Compara con el trapecio para el mismo $n$ y observa cómo influye la suavidad de la función.`,
     ],
   },
 

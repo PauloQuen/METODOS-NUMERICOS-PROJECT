@@ -179,7 +179,7 @@
     <h2 id="trapecio-balance">Ventajas y limitaciones</h2>
     <div class="balance">
       <div class="tarjeta ventajas">
-        <h3>Ventajas</h3>
+        <h3><span aria-hidden="true">✓</span> Ventajas</h3>
         <ul>
           @for (ventaja of teoria.algoritmo.ventajas; track ventaja) {
             <li><app-math-texto [texto]="ventaja" /></li>
@@ -187,7 +187,7 @@
         </ul>
       </div>
       <div class="tarjeta limitaciones">
-        <h3>Limitaciones</h3>
+        <h3><span aria-hidden="true">!</span> Limitaciones</h3>
         <ul>
           @for (limitacion of teoria.algoritmo.limitaciones; track limitacion) {
             <li><app-math-texto [texto]="limitacion" /></li>

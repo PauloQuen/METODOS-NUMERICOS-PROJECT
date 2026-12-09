@@ -9,7 +9,7 @@ import { TEORIA_TRAPECIO } from '../trapecio.contenido';
   standalone: true,
   imports: [MathFormula, MathTexto],
   templateUrl: './trapecio-teoria.html',
-  styleUrl: './trapecio-teoria.scss',
+  styleUrl: '../../../../shared/estilos/teoria-newton-cotes.scss',
 })
 export class TrapecioTeoria {
   readonly teoria = TEORIA_TRAPECIO;
