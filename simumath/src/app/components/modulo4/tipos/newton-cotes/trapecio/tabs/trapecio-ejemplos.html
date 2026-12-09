@@ -2,25 +2,20 @@
   <header class="lista-m4-tab__encabezado">
     <h2 class="lista-m4-tab__titulo">Ejemplos resueltos</h2>
     <p class="lista-m4-tab__intro">
-      Cuatro ejemplos de trapecio compuesto: dos numéricos y dos de casuística. La tabla de nodos
-      (con sus coeficientes 1-2-…-1) y el área sombreada se calculan corriendo el algoritmo, así que
-      podés reproducir todo en la pestaña de la calculadora.
+      Recorre los trapecios de cuatro problemas resueltos: dos numéricos y dos de aplicación.
+      Como en Teoría, la gráfica acompaña la suma acumulada y permite compararla con el cálculo
+      directo y el error absoluto.
     </p>
   </header>
 
   @for (ejemplo of ejemplos; track ejemplo.id) {
-    <section class="lista-m4-tab__bloque">
-      <app-bloque-ejemplo-integracion
-        [ejemplo]="ejemplo"
-        [estado]="calculoDe($index)"
-        [columnas]="columnas"
-        [funcion]="funcionDe($index)"
-        [rango]="rangoDe($index)"
-        [dibujarAntes]="dibujoDe($index).antes"
-        [dibujarMetodo]="dibujoDe($index).despues"
-        leyenda="f(x) y los trapecios de la aproximación"
-        tituloTabla="Tabla de nodos, coeficientes y suma"
+    <app-ejemplo-newton-cotes [ejemplo]="ejemplo" [numero]="$index + 1">
+      <app-trapecio-demostracion
+        [idGrafica]="ejemplo.id"
+        [tituloGrafica]="ejemplo.titulo"
+        [datos]="ejemplo.calculo"
+        [valorExactoTex]="ejemplo.valorExactoTex"
       />
-    </section>
+    </app-ejemplo-newton-cotes>
   }
 </div>

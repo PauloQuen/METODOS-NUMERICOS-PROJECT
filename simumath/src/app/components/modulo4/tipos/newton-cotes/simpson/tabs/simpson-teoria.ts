@@ -1,44 +1,33 @@
-import { Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
+import { MathFormula } from '../../../../../../shared/math/math';
+import { MathTexto } from '../../../../../../shared/math/math-texto';
 import { TEORIA_SIMPSON } from '../simpson.contenido';
-import { COLUMNAS_SIMPSON } from '../simpson.config';
-import { SimpsonService } from '../simpson.service';
-import { crearDibujoSimpson } from '../simpson.grafico';
-import { BloqueEjemploIntegracion } from '../../../../shared/bloque-ejemplo-integracion/bloque-ejemplo-integracion';
-import { TeoriaContenido } from '../../../../../../shared/domain/teoria-contenido/teoria-contenido';
+import { SimpsonDemostracion } from '../simpson-demostracion';
 
-/**
- * PESTAÑA DE TEORÍA de Simpson.
- *
- * El marco común trae concepto, las tres ideas, recursos, fórmula,
- * pasos, ventajas y límites. Acá se proyectan los dos ejemplos, cada uno
- * con su tabla 1-4-2-…-1, sus parábolas y su error calculados por el
- * mismo algoritmo que usa la calculadora.
- */
 @Component({
   selector: 'app-simpson-teoria',
   standalone: true,
-  imports: [BloqueEjemploIntegracion, TeoriaContenido],
+  imports: [MathFormula, MathTexto, SimpsonDemostracion],
   templateUrl: './simpson-teoria.html',
+  styleUrl: '../../../../shared/estilos/teoria-newton-cotes.scss',
 })
 export class SimpsonTeoria {
   readonly teoria = TEORIA_SIMPSON;
-  readonly columnas = COLUMNAS_SIMPSON;
 
-  private readonly servicio = inject(SimpsonService);
+  protected readonly formulaEtiquetada = String.raw`\begin{aligned}
+    S_n=\frac{h}{3}\Bigl[ &\underbrace{f(x_0)+f(x_n)}_{\text{Extremos}}\\[6pt]
+    &+\underbrace{4\sum_{j=1}^{\frac{n}{2}}f(x_{2j-1})}_{\text{Nodos impares}}\\[6pt]
+    &+\underbrace{2\sum_{j=1}^{\frac{n}{2}-1}f(x_{2j})}_{\text{Nodos pares interiores}}\Bigr]
+  \end{aligned}`;
 
-  readonly estadoNormal = this.servicio.calcularEjemplo(TEORIA_SIMPSON.ejemploNormal);
-  readonly estadoCasuistica = this.servicio.calcularEjemplo(TEORIA_SIMPSON.ejemploCasuistica);
-
-  protected readonly funcionNormal = this.servicio.funcionDe(TEORIA_SIMPSON.ejemploNormal.calculo);
-  protected readonly funcionCasuistica = this.servicio.funcionDe(
-    TEORIA_SIMPSON.ejemploCasuistica.calculo,
-  );
-
-  protected readonly rangoNormal = this.servicio.rangoPara(TEORIA_SIMPSON.ejemploNormal.calculo);
-  protected readonly rangoCasuistica = this.servicio.rangoPara(
-    TEORIA_SIMPSON.ejemploCasuistica.calculo,
-  );
-
-  protected readonly dibujoNormal = crearDibujoSimpson();
-  protected readonly dibujoCasuistica = crearDibujoSimpson();
+  protected readonly pasosTitulos = [
+    'Define el problema y elige un número par',
+    'Construye la partición',
+    'Evalúa y asigna los pesos',
+    'Suma los aportes',
+    'Calcula la integral aproximada',
+    'Comprueba la precisión',
+  ];
+  protected readonly particiones = [2, 4, 8, 16];
+  protected readonly datosDemo = { funcion: 'x^4', a: 0, b: 1, n: 4, valorExacto: 1 / 5 };
 }

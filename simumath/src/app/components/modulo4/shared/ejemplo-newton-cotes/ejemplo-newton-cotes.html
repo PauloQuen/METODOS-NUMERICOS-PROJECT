@@ -1,0 +1,63 @@
+@let caso = ejemplo();
+<article class="ejemplo" [attr.aria-labelledby]="caso.id + '-caso'">
+  <header>
+    <p class="numero-ejemplo">Ejemplo {{ numero() }}</p>
+    <p class="tipo-ejemplo">{{ caso.tipo === 'numerico' ? 'Ejemplo numérico' : 'Caso de aplicación' }}</p>
+    <h3 [id]="caso.id + '-caso'">{{ caso.titulo }}</h3>
+  </header>
+
+  @if (caso.enunciado; as enunciado) {
+    <section class="seccion-ejemplo">
+      <h4>Enunciado</h4>
+      <p><app-math-texto [texto]="enunciado" /></p>
+    </section>
+  }
+  @if (caso.extraccion; as extraccion) {
+    <details class="tarjeta-ejemplo">
+      <summary>Del enunciado a la integral</summary>
+      <p><app-math-texto [texto]="extraccion.busqueda" /></p>
+      <ul>
+        @for (dato of extraccion.datos; track dato.simbolo) {
+          <li>
+            <strong><app-math-texto [texto]="dato.simbolo" />:</strong>
+            <app-math-texto [texto]="dato.valor" />. <app-math-texto [texto]="dato.queEs" />
+          </li>
+        }
+      </ul>
+      <p><app-math-texto [texto]="extraccion.formulacion" /></p>
+    </details>
+  }
+
+  <div class="contexto-ejemplo">
+    <section class="tarjeta-ejemplo seccion-ejemplo">
+      <h4>Planteamiento</h4>
+      <p><app-math-texto [texto]="caso.planteamiento" /></p>
+      <dl class="parametros">
+        @for (parametro of caso.parametros; track parametro.etiqueta) {
+          <div>
+            <dt><app-math-texto [texto]="parametro.etiqueta" /></dt>
+            <dd><app-math-texto [texto]="parametro.valor" /></dd>
+          </div>
+        }
+      </dl>
+    </section>
+    <section class="tarjeta-ejemplo seccion-ejemplo">
+      <h4>Interpretación</h4>
+      <p><app-math-texto [texto]="caso.interpretacion" /></p>
+    </section>
+  </div>
+
+  <section class="seccion-ejemplo" [attr.aria-labelledby]="caso.id + '-grafica'">
+    <h4 class="titulo-seccion" [id]="caso.id + '-grafica'">Pruébalo paso a paso</h4>
+    <ng-content />
+  </section>
+
+  <section class="tarjeta-ejemplo seccion-ejemplo conclusion">
+    <h4 class="titulo-seccion">Conclusión y respuesta</h4>
+    <p class="respuesta"><app-math-texto [texto]="caso.conclusion" /></p>
+    <details>
+      <summary>Cómo interpretar el error</summary>
+      <p><app-math-texto [texto]="caso.criterio" /></p>
+    </details>
+  </section>
+</article>
