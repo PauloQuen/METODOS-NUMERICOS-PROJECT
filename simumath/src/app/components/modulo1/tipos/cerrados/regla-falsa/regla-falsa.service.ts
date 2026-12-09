@@ -5,7 +5,7 @@ import type {
   RespuestaCalculadora,
 } from '../../../../../shared/models/metodo.model';
 import { parsearFuncion } from '../../../../../shared/domain/numerico/evaluador-funciones';
-import { reglaFalsa, type FilaReglaFalsa } from './regla-falsa.algoritmo';
+import { reglaFalsa, type FilaReglaFalsa, type ResultadoReglaFalsa } from './regla-falsa.algoritmo';
 import { formatoDecimalTabla } from './regla-falsa-tabla';
 
 @Injectable({ providedIn: 'any' })
@@ -52,17 +52,19 @@ export class ReglaFalsaService {
     }));
 
     const filaFinal = r.convergio ? filas.length - 1 : undefined;
+    const raizExacta = r.convergio && r.filas.at(-1)?.fc === 0;
+    const raiz = formatoDecimalTabla(r.raiz, 8);
 
     const respuesta: RespuestaCalculadora = r.convergio
       ? {
           exito: true,
-          raiz: formatear(r.raiz!),
+          raiz,
           iteraciones: r.iteraciones,
-          error: r.error === undefined ? '—' : formatear(r.error),
-          conclusion:
-            `Regla falsa convergió en ${r.iteraciones} iteraciones. La raíz es ` +
-            `x ≈ ${formatear(r.raiz!)} con |Δc| < ${formatearTolTexto(tol)}. ` +
-            'El método se detuvo porque el desplazamiento entre cortes quedó por debajo de la tolerancia.',
+          error: raizExacta ? '0' : formatoDecimalTabla(r.error, 8),
+          conclusion: raizExacta
+            ? `Raíz exacta: x = ${raiz}. El método se detuvo porque f(c) = 0.`
+            : `La regla falsa convergió en ${r.iteraciones} iteraciones: x ≈ ${raiz}. ` +
+              `El cambio absoluto entre cortes fue menor o igual que la tolerancia ${formatoDecimalTabla(tol, 8)}.`,
         }
       : {
           exito: false,
@@ -74,6 +76,7 @@ export class ReglaFalsaService {
     return {
       datos,
       filas,
+      resultadoNumerico: r,
       filaFinal,
       raiz: r.raiz,
       error: r.error,
@@ -123,6 +126,7 @@ export class ReglaFalsaService {
 export interface ReglaFalsaEstado {
   datos: DatosCalculo;
   filas: Record<string, number | string>[];
+  resultadoNumerico: ResultadoReglaFalsa;
   filaFinal?: number;
   raiz?: number;
   error?: number;
@@ -135,20 +139,9 @@ function fallo(datos: DatosCalculo, mensaje: string): ReglaFalsaEstado {
   return {
     datos,
     filas: [],
+    resultadoNumerico: { filas: [], convergio: false, iteraciones: 0, mensaje },
     iteraciones: 0,
     convergio: false,
     respuesta: { exito: false, conclusion: mensaje },
   };
-}
-
-function formatear(v: number): string {
-  if (!Number.isFinite(v)) return '—';
-  if (Number.isInteger(v)) return String(v);
-  return v.toFixed(8).replace(/\.?0+$/, '');
-}
-
-function formatearTolTexto(tol: number): string {
-  if (tol < 1e-4) return tol.toExponential(1);
-  if (Number.isInteger(tol)) return String(tol);
-  return String(tol);
 }
