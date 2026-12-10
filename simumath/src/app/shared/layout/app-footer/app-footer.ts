@@ -1,14 +1,11 @@
 import { Component, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 
-/**
- * Footer institucional del portal, presente en las 5 páginas.
- * Marca, acceso rápido y meta de distribución.
- */
+/** Footer institucional del portal. */
 @Component({
   selector: 'app-footer',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, RouterLinkActive],
   templateUrl: './app-footer.html',
   styleUrl: './app-footer.scss',
 })
