@@ -1,4 +1,4 @@
-.cardano-demo { display: grid; gap: var(--e-4); min-width: 0; }
+.cardano-demo { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-4); min-width: 0; }
 .cardano-demo__caso {
   display: grid;
   justify-items: center;
@@ -37,12 +37,18 @@
 .cardano-demo .grafica .rotulo-raiz { fill: var(--c-ok-texto); font-weight: 700; }
 .cardano-demo__desarrollo {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--e-4);
   padding: clamp(1rem, 3vw, 1.75rem);
   border: 2px solid var(--c-primario);
   border-radius: var(--r-lg);
   background: var(--c-superficie);
   box-shadow: 0 12px 30px rgb(0 0 0 / 8%);
+}
+.cardano-demo__desarrollo--compacto {
+  padding: 0;
+  border: 0;
+  box-shadow: none;
 }
 .cardano-demo__desarrollo-cabecera {
   display: flex;
@@ -67,13 +73,13 @@
 }
 .cardano-demo__desarrollo .mensaje { margin: 0; }
 .cardano-demo__inicio { margin: 0; padding: var(--e-3); border-left: 4px solid var(--c-acento); border-radius: var(--r-sm); background: var(--c-acento-suave); color: var(--c-texto-suave); }
-.cardano-demo__pasos { display: grid; gap: var(--e-3); margin: 0; padding: 0; list-style: none; }
+.cardano-demo__pasos { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-3); margin: 0; padding: 0; list-style: none; }
 .cardano-demo__pasos li { display: flex; align-items: flex-start; gap: var(--e-3); padding: var(--e-4); border: 1px solid var(--c-borde-suave); border-left: 4px solid var(--c-primario); border-radius: var(--r-md); background: var(--c-fondo); }
 .cardano-demo__pasos li.cardano-demo__paso--actual { border-left-color: var(--c-acento); background: var(--c-acento-suave); }
 .cardano-demo__numero { display: grid; place-items: center; flex: 0 0 2rem; height: 2rem; border-radius: 50%; background: var(--c-primario); color: var(--c-sobre-primario); font-weight: 700; }
 .cardano-demo__contenido { min-width: 0; }
 .cardano-demo__contenido h4 { margin: 0 0 var(--e-1); color: var(--c-texto); }
-.cardano-demo__contenido p { margin: 0; color: var(--c-texto-suave); overflow-wrap: anywhere; white-space: pre-line; }
+.cardano-demo__contenido p { margin: 0; color: var(--c-texto-suave); overflow-wrap: anywhere; white-space: pre-line; overflow-x: auto; }
 .cardano-demo__contenido .cardano-demo__resultado { margin-top: var(--e-2); color: var(--c-ok-texto); }
 @media (max-width: 720px) {
   .cardano-demo__caso > strong { overflow-wrap: anywhere; }

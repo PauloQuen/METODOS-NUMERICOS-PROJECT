@@ -21,7 +21,7 @@
           [attr.aria-pressed]="caso() === $index" (click)="caso.set($index)">{{ op.nombre }}</button>
       }
     </div>
-    <app-cardano-demo [ejemplo]="demostracion()" />
+    <app-cardano-demo [resultado]="resultado()" [ecuacionEjemplo]="demostracion().ecuacion" />
   </section>
 
   <section aria-labelledby="pasos-cardano-titulo">

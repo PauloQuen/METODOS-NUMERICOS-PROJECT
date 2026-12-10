@@ -1,6 +1,6 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
-import type { Ejemplo } from '../../../../../shared/models/metodo.model';
+import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { escalaGrafico } from '../../../../../shared/domain/escala-grafico';
+import type { CardanoEstado } from './cardano.algoritmo';
 import { CardanoService } from './cardano.service';
 
 /** Gráfica estática de las raíces; el control recorre etapas, nunca iteraciones. */
@@ -11,11 +11,16 @@ import { CardanoService } from './cardano.service';
   styleUrls: ['../../abiertos/newton-raphson/tabs/newton-raphson-teoria.scss', './cardano-demo.scss'],
 })
 export class CardanoDemo {
-  readonly ejemplo = input.required<Ejemplo>();
+  readonly resultado = input.required<CardanoEstado>();
+  readonly ecuacionEjemplo = input<string>();
+  readonly mostrarPrimerPaso = input(false);
+  readonly mostrarDetalle = input(true);
   private readonly servicio = inject(CardanoService);
-  readonly paso = signal(0);
-  readonly resultado = computed(() => this.servicio.calcularEjemplo(this.ejemplo()));
-  readonly funcion = computed(() => this.servicio.funcionDeEjemplo(this.ejemplo()));
+  readonly pasoInicial = computed<number>(() =>
+    this.mostrarPrimerPaso() && this.resultado().filas.length ? 1 : 0,
+  );
+  readonly paso = linkedSignal({ source: this.resultado, computation: () => this.pasoInicial() });
+  readonly funcion = computed(() => this.servicio.funcionDesdeTexto(this.resultado().datos.funcion));
   readonly escala = computed(() => escalaGrafico(this.funcion(), this.servicio.rangoPara(this.resultado().raices)));
   readonly filas = computed(() => this.resultado().filas.slice(0, this.paso()));
   readonly actual = computed(() => this.filas().at(-1));
@@ -43,7 +48,14 @@ export class CardanoDemo {
     return `$\\Delta = \\left(\\dfrac{q}{2}\\right)^{2} + ` +
       `\\left(\\dfrac{p}{3}\\right)^{3} = ${this.formato(r.delta!)}$`;
   });
-  readonly ecuacion = computed(() => this.ejemplo().ecuacion);
+  readonly ecuacion = computed(() => {
+    const ecuacionEjemplo = this.ecuacionEjemplo();
+    if (ecuacionEjemplo !== undefined) return ecuacionEjemplo;
+    const c = this.coeficientes();
+    if (!c) return 'Cúbica ingresada';
+    const cubico = `${c.a < 0 ? '−' : ''}${Math.abs(c.a) === 1 ? '' : this.formato(Math.abs(c.a))}x³`;
+    return `${cubico}${this.termino(c.b, 'x²')}${this.termino(c.c, 'x')}${this.termino(c.d, '')} = 0`;
+  });
   readonly ecuacionTex = computed(() => `$${this.aTex(this.ecuacion())}$`);
   readonly coeficientes = computed(() => this.resultado().coeficientes ?? null);
   readonly coeficientesTexto = computed(() => {
@@ -221,6 +233,7 @@ export class CardanoDemo {
       .replace(/×/g, '\\times ');
   }
 
+  anterior(): void { this.paso.update(p => Math.max(this.pasoInicial(), p - 1)); }
   siguiente(): void { if (!this.terminado()) this.paso.update(p => p + 1); }
-  reiniciar(): void { this.paso.set(0); }
+  reiniciar(): void { this.paso.set(this.pasoInicial()); }
 }

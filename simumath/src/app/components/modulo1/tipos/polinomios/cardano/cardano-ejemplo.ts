@@ -1,6 +1,7 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import type { Ejemplo } from '../../../../../shared/models/metodo.model';
 import { CardanoDemo } from './cardano-demo';
+import { CardanoService } from './cardano.service';
 @Component({
   selector: 'app-cardano-ejemplo',
   standalone: true,
@@ -10,6 +11,8 @@ import { CardanoDemo } from './cardano-demo';
 })
 export class CardanoEjemplo {
   readonly ejemplo = input.required<Ejemplo>();
+  private readonly servicio = inject(CardanoService);
+  readonly resultado = computed(() => this.servicio.calcularEjemplo(this.ejemplo()));
   /** Conclusión e interpretación fundidas en un solo párrafo legible. */
   readonly respuesta = computed(() => {
     const conclusion = this.ejemplo().conclusion.trim();
