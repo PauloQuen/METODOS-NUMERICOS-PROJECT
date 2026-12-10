@@ -4,7 +4,7 @@ import type { DatosModulo4 } from '../../../modelos/modulo4.model';
 import { numeroCorto } from '../../../shared/formato';
 import { trapecioCompuesto } from './trapecio.algoritmo';
 import { TEORIA_TRAPECIO } from './trapecio.contenido';
-import { TrapecioService } from './trapecio.service';
+import { TrapecioService, type TrapecioEstado } from './trapecio.service';
 
 @Component({
   selector: 'app-trapecio-demostracion',
@@ -12,6 +12,16 @@ import { TrapecioService } from './trapecio.service';
   imports: [MathFormula],
   templateUrl: './trapecio-demostracion.html',
   styleUrl: '../../../shared/estilos/teoria-newton-cotes.scss',
+  styles: [`
+    .trapecio, .trapecio.activo {
+      fill: var(--c-aviso-fondo);
+      stroke: var(--c-aviso-texto);
+    }
+    .leyenda-trapecios::before, .leyenda-activo::before {
+      background: var(--c-aviso-fondo);
+      color: var(--c-aviso-texto);
+    }
+  `],
 })
 export class TrapecioDemostracion {
   readonly idGrafica = input.required<string>();
@@ -19,12 +29,13 @@ export class TrapecioDemostracion {
   readonly datos = input.required<DatosModulo4>();
   readonly valorExactoTex = input('');
   readonly particiones = input<readonly number[]>([]);
+  readonly calculo = input<TrapecioEstado>();
 
   private readonly servicio = inject(TrapecioService);
   private readonly funcion = computed(() => this.servicio.funcionDe(this.datos()));
   protected readonly subintervalos = linkedSignal(() => this.datos().n);
-  protected readonly paso = linkedSignal({ source: this.subintervalos, computation: () => 0 });
-  protected readonly resultado = computed(() => trapecioCompuesto({
+  protected readonly paso = linkedSignal({ source: () => this.resultado(), computation: () => 0 });
+  protected readonly resultado = computed(() => this.calculo()?.resultadoNumerico ?? trapecioCompuesto({
     ...this.datos(),
     f: this.funcion(),
     n: this.subintervalos(),
@@ -56,9 +67,20 @@ export class TrapecioDemostracion {
       texto: numeroCorto(a + (b - a) * t),
     }));
   });
-  protected readonly curva = computed(() =>
-    this.muestras().map(({ x, y }) => `${this.px(x)},${this.escalaY()(y)}`).join(' '),
-  );
+  protected readonly curva = computed(() => {
+    const py = this.escalaY();
+    let dibujando = false;
+    const tramos: string[] = [];
+    for (const { x, y } of this.muestras()) {
+      if (!Number.isFinite(y)) {
+        dibujando = false;
+        continue;
+      }
+      tramos.push(`${dibujando ? 'L' : 'M'}${this.px(x)},${py(y)}`);
+      dibujando = true;
+    }
+    return tramos.join(' ');
+  });
   protected readonly trapecios = computed(() => {
     const nodos = this.nodos();
     const eje = this.ejeY();
@@ -73,6 +95,7 @@ export class TrapecioDemostracion {
       };
     });
   });
+  protected readonly trapeciosAcumulados = computed(() => this.trapecios().slice(0, this.paso() + 1));
   protected readonly anchoTex = computed(() => {
     const { a, b } = this.datos();
     const { h, n } = this.resultado();

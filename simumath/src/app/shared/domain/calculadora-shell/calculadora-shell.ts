@@ -80,6 +80,8 @@ export class CalculadoraShell {
 
   /** Permite montar la misma respuesta en otro lugar de la calculadora. */
   readonly mostrarRespuesta = input(true);
+  /** Muestra la respuesta sin el formulario ni una tarjeta exterior. */
+  readonly soloRespuesta = input(false);
   readonly plantillaRespuesta = viewChild<TemplateRef<unknown>>('detalleRespuesta');
 
   /** Nombre visible del método, para identificarlo al copiar el resultado. */
@@ -128,7 +130,7 @@ export class CalculadoraShell {
 
   /** Solo se ofrece copiar cuando hay un resultado visible y exitoso. */
   protected puedeCopiar(r: RespuestaCalculadora): boolean {
-    return r.exito && Boolean(r.raiz || r.solucion);
+    return r.exito && Boolean(r.raiz || r.solucion || r.resultado);
   }
 
   /** Copia el resultado tal como se muestra, sin recalcular ni reformatear. */

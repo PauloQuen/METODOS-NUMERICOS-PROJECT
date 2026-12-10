@@ -15,6 +15,7 @@ export function textoResultadoParaCopiar(
   const nombre = metodo.trim();
 
   if (nombre) lineas.push(`Método: ${nombre}`);
+  if (respuesta.resultado) lineas.push(`${respuesta.etiquetaResultado || 'Resultado'}: ${respuesta.resultado}`);
   if (respuesta.raiz) lineas.push(`Raíz aproximada: ${respuesta.raiz}`);
   if (respuesta.solucion) lineas.push(`Solución del sistema: ${respuesta.solucion}`);
 
@@ -25,6 +26,11 @@ export function textoResultadoParaCopiar(
   }
 
   if (respuesta.error) lineas.push(`Error final: ${respuesta.error}`);
+  if (respuesta.bondad) {
+    const valor = [respuesta.bondad, respuesta.detalleBondad].filter(Boolean).join(' ');
+    lineas.push(`${respuesta.etiquetaBondad || 'Calidad del resultado'}: ${valor}`);
+  }
+  if (respuesta.anchoPaso) lineas.push(`Ancho de cada subintervalo h: ${respuesta.anchoPaso}`);
 
   return lineas.join('\n');
 }
