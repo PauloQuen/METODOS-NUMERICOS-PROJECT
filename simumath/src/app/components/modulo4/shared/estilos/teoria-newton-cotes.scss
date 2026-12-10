@@ -115,8 +115,8 @@ button:disabled { opacity: .5; cursor: default; }
 .eje { fill: none; stroke: var(--c-borde); }
 .rejilla { stroke: var(--c-borde); stroke-dasharray: 3 5; opacity: .6; }
 .curva { fill: none; stroke: var(--c-texto); stroke-width: 2.5; }
-.trapecio, .panel-simpson { fill: var(--c-acento-suave); stroke: var(--c-acento); stroke-width: 1.4; }
-.trapecio.activo, .panel-simpson.activo { fill: var(--c-aviso-fondo); stroke: var(--c-aviso-texto); stroke-width: 3; }
+.trapecio, .panel-simpson { fill: var(--c-aviso-fondo); stroke: var(--c-aviso-texto); stroke-width: 1.4; }
+.trapecio.activo, .panel-simpson.activo { stroke-width: 3; }
 .curva, .trapecio, .panel-simpson, .nodo-simpson { vector-effect: non-scaling-stroke; }
 .nodo-simpson { fill: var(--c-aviso-texto); stroke: var(--c-superficie); stroke-width: 1.5; }
 figcaption { margin-top: var(--e-2); color: var(--c-texto-suave); }
@@ -129,8 +129,11 @@ figcaption span::before {
   content: '';
 }
 .leyenda-curva::before { height: 0; color: var(--c-texto); vertical-align: middle; }
-.leyenda-trapecios::before, .leyenda-paneles::before { color: var(--c-acento); background: var(--c-acento-suave); }
-.leyenda-activo::before { color: var(--c-aviso-texto); background: var(--c-aviso-fondo); }
+.leyenda-trapecios::before, .leyenda-paneles::before, .leyenda-activo::before {
+  color: var(--c-aviso-texto);
+  background: var(--c-aviso-fondo);
+}
+.leyenda-activo::before { border-width: 2px; }
 .aplicacion {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

@@ -12,16 +12,6 @@ import { TrapecioService, type TrapecioEstado } from './trapecio.service';
   imports: [MathFormula],
   templateUrl: './trapecio-demostracion.html',
   styleUrl: '../../../shared/estilos/teoria-newton-cotes.scss',
-  styles: [`
-    .trapecio, .trapecio.activo {
-      fill: var(--c-aviso-fondo);
-      stroke: var(--c-aviso-texto);
-    }
-    .leyenda-trapecios::before, .leyenda-activo::before {
-      background: var(--c-aviso-fondo);
-      color: var(--c-aviso-texto);
-    }
-  `],
 })
 export class TrapecioDemostracion {
   readonly idGrafica = input.required<string>();

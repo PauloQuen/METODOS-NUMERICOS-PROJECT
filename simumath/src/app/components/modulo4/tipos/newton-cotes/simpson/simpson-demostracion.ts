@@ -4,7 +4,7 @@ import type { DatosModulo4 } from '../../../modelos/modulo4.model';
 import { numeroCorto } from '../../../shared/formato';
 import { simpsonCompuesto } from './simpson.algoritmo';
 import { TEORIA_SIMPSON } from './simpson.contenido';
-import { SimpsonService } from './simpson.service';
+import { SimpsonService, type SimpsonEstado } from './simpson.service';
 
 @Component({
   selector: 'app-simpson-demostracion',
@@ -17,15 +17,16 @@ export class SimpsonDemostracion {
   readonly idGrafica = input.required<string>();
   readonly tituloGrafica = input.required<string>();
   readonly datos = input.required<DatosModulo4>();
-  readonly valorExactoTex = input.required<string>();
+  readonly valorExactoTex = input('');
   readonly limiteSuperiorTex = input('');
   readonly particiones = input<readonly number[]>([]);
+  readonly calculo = input<SimpsonEstado>();
 
   private readonly servicio = inject(SimpsonService);
   private readonly funcion = computed(() => this.servicio.funcionDe(this.datos()));
   protected readonly subintervalos = linkedSignal(() => this.datos().n);
-  protected readonly paso = linkedSignal({ source: this.subintervalos, computation: () => 0 });
-  protected readonly resultado = computed(() => simpsonCompuesto({
+  protected readonly paso = linkedSignal({ source: () => this.resultado(), computation: () => 0 });
+  protected readonly resultado = computed(() => this.calculo()?.resultadoNumerico ?? simpsonCompuesto({
     ...this.datos(),
     f: this.funcion(),
     n: this.subintervalos(),
@@ -80,6 +81,7 @@ export class SimpsonDemostracion {
     });
   });
   protected readonly totalBloques = computed(() => this.paneles().length);
+  protected readonly bloquesAcumulados = computed(() => this.paneles().slice(0, this.paso() + 1));
   protected readonly nodosActivos = computed(() => this.paneles()[this.paso()].nodos);
 
   protected readonly intervaloTex = computed(() =>
@@ -127,8 +129,8 @@ export class SimpsonDemostracion {
   });
 
   protected readonly sustitucionError = computed(() => {
-    const { n, integral, errorAbs } = this.resultado();
-    const exacto = this.valorExactoTex();
+    const { n, integral, errorAbs, exacto: valorExacto } = this.resultado();
+    const exacto = this.valorExactoTex() || decimal(valorExacto!);
     const diferencia = errorAbs === 0
       ? String.raw`=\left|${exacto}-(${exacto})\right|=0`
       : String.raw`\approx\left|${exacto}-(${decimal(integral)})\right|\\
@@ -141,7 +143,17 @@ export class SimpsonDemostracion {
 
   protected readonly curva = computed(() => {
     const py = this.escalaY();
-    return this.muestras().map(({ x, y }) => `${this.px(x)},${py(y)}`).join(' ');
+    let dibujando = false;
+    const tramos: string[] = [];
+    for (const { x, y } of this.muestras()) {
+      if (!Number.isFinite(y)) {
+        dibujando = false;
+        continue;
+      }
+      tramos.push(`${dibujando ? 'L' : 'M'}${this.px(x)},${py(y)}`);
+      dibujando = true;
+    }
+    return tramos.join(' ');
   });
 
   private px(x: number): number {

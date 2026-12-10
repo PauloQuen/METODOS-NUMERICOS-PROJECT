@@ -153,6 +153,7 @@ export class SimpsonService {
       a: datos.a,
       b: datos.b,
       n: r.n,
+      resultadoNumerico: r,
       h: r.h,
       integral: r.integral,
       exacto: r.exacto,
@@ -178,6 +179,7 @@ export class SimpsonService {
 /** Lo que este servicio recuerda entre pestañas. */
 export interface SimpsonEstado extends IntegracionVista {
   datos: DatosModulo4;
+  resultadoNumerico?: ResultadoSimpson;
   suma: number;
   respuesta: RespuestaCalculadoraM4;
 }
