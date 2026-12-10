@@ -42,10 +42,9 @@
         </section>
       } @else {
         <section class="tarjeta resumen-card" aria-labelledby="lagrange-calc-resumen-titulo">
-          <p class="etiqueta">Polinomio interpolante · Grado {{ grado() }}</p>
-          <h3 id="lagrange-calc-resumen-titulo" class="ejemplo-card__h4">
-            Modelo construido en KaTeX
-          </h3>
+          <p id="lagrange-calc-resumen-titulo" class="etiqueta">
+            Polinomio interpolante · Grado {{ grado() }}
+          </p>
 
           <div class="resumen-card__formula">
             <app-math [display]="true" [tex]="polinomioTex()" />

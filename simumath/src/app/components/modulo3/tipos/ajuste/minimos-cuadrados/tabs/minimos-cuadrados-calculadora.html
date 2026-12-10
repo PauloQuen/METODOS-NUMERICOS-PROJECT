@@ -47,10 +47,9 @@
         </section>
       } @else if (estado(); as e) {
         <section class="tarjeta resumen-card" aria-labelledby="mc-calc-resumen-titulo">
-          <p class="etiqueta">Regresión lineal · {{ totalObservaciones() }} observaciones</p>
-          <h3 id="mc-calc-resumen-titulo" class="ejemplo-card__h4">
-            Modelo ajustado en KaTeX
-          </h3>
+          <p id="mc-calc-resumen-titulo" class="etiqueta">
+            Regresión lineal · {{ totalObservaciones() }} observaciones
+          </p>
 
           <div class="resumen-card__formula">
             <app-math [display]="true" [tex]="rectaTex()" />
