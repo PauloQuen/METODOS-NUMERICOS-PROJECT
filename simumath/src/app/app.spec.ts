@@ -23,5 +23,8 @@ describe('App', () => {
     // El shell de la app es un <router-outlet />: no hay título propio,
     // el contenido lo decide la ruta activa.
     expect(compiled.querySelector('router-outlet')).toBeTruthy();
+    // El asistente se monta una sola vez en la raíz: queda en todas las vistas.
+    expect(compiled.querySelector('app-chat-assistant')).toBeTruthy();
+    expect(compiled.querySelector('.chat-fab')).toBeTruthy();
   });
 });
