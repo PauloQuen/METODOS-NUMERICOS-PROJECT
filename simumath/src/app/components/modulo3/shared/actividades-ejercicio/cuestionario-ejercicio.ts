@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, input, output } from '@angular/cor
 import type { PreguntaCuestionarioM3 } from '../../modelos/modulo3.model';
 import { ActividadesEjercicioService, type EstadoActividadEjercicio } from './actividades-ejercicio.service';
 import { ordenarPorIds } from '../../../../shared/autoevaluacion-mejorada/barajar';
+import { MathTexto } from '../../../../shared/math/math-texto';
 
 /**
  * CUESTIONARIO DE COMPRENSIÓN de un ejercicio.
@@ -14,6 +15,7 @@ import { ordenarPorIds } from '../../../../shared/autoevaluacion-mejorada/baraja
 @Component({
   selector: 'app-cuestionario-ejercicio',
   standalone: true,
+  imports: [MathTexto],
   templateUrl: './cuestionario-ejercicio.html',
   styleUrl: './cuestionario-ejercicio.scss',
 })

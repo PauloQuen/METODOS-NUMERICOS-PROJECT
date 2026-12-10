@@ -55,7 +55,7 @@ export const FAMILIAS_MODULO0: readonly FamiliaModulo0[] = [
     nombre: 'Error de truncamiento',
     principio: 'Un proceso infinito cortado en un número finito de términos deja un resto.',
     descripcion:
-      'Las series de Taylor son el ejemplo canónico: se corta el desarrollo en n términos y queda un resto que depende de la derivada siguiente y de h. Acá se aprende a leer y acotar ese resto, y por qué O(hⁿ) no es una etiqueta decorativa.',
+      'Las series de Taylor son el ejemplo canónico: se corta el desarrollo en $n$ términos y queda un resto que depende de la derivada siguiente y de $h$. Acá se aprende a leer y acotar ese resto, y por qué $O(h^n)$ no es una etiqueta decorativa.',
   },
   {
     key: 'propagacion',
@@ -86,6 +86,8 @@ export interface MetodoModulo0 {
   idea: string;
   /** La fórmula que se muestra en la lista. */
   formula: string;
+  /** La fórmula en LaTeX para KaTeX. */
+  formulaTex: string;
   /** Qué mide el método para decir "el resultado está bien". */
   criterioTexto: string;
   /** Color con el que se destaca en su página. */
@@ -100,7 +102,9 @@ export const METODOS_MODULO0: readonly MetodoModulo0[] = [
     familia: 'aritmetica',
     idea: 'Decide cuántas cifras del número son confiables, y cómo redondear sin inventar precisión.',
     formula: 'x̃ = fl(x) · (1 + δ), |δ| ≤ u',
-    criterioTexto: 'Se reportan n cifras: el error absoluto no debe superar media unidad de la última cifra.',
+    formulaTex: String.raw`\tilde{x} = \operatorname{fl}(x)\,(1 + \delta), \quad |\delta| \le u`,
+    criterioTexto:
+      'Se reportan $n$ cifras: el error absoluto no debe superar media unidad de la última cifra.',
     color: '#1b6b93',
   },
   {
@@ -110,6 +114,7 @@ export const METODOS_MODULO0: readonly MetodoModulo0[] = [
     familia: 'medicion',
     idea: 'Cuantifica la diferencia con el valor de referencia y la normaliza por su magnitud.',
     formula: 'Eₐ = |x − x̄| · Eᵣ = Eₐ/|x̄| · E% = 100·Eᵣ',
+    formulaTex: String.raw`E_a = |x - \bar{x}|, \quad E_r = \frac{E_a}{|\bar{x}|}, \quad E_{\%} = 100 \cdot E_r`,
     criterioTexto: 'El error relativo permite comparar aproximaciones de magnitudes distintas.',
     color: '#8a5a00',
   },
@@ -120,7 +125,8 @@ export const METODOS_MODULO0: readonly MetodoModulo0[] = [
     familia: 'truncamiento',
     idea: 'Aproxima una función por un polinomio y acota lo que queda afuera al cortar la serie.',
     formula: 'f(x) = Σₖ₌₀ⁿ f⁽ᵏ⁾(a)(x−a)ᵏ/k! + Rₙ(x)',
-    criterioTexto: 'El resto Rₙ se acota con la derivada (n+1) y la distancia al centro.',
+    formulaTex: String.raw`f(x) = \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}\,(x - a)^k + R_n(x)`,
+    criterioTexto: 'El resto $R_n$ se acota con la derivada $(n+1)$ y la distancia al centro.',
     color: '#0f6b5c',
   },
   {
@@ -130,6 +136,7 @@ export const METODOS_MODULO0: readonly MetodoModulo0[] = [
     familia: 'propagacion',
     idea: 'Estima cuánto error de las entradas llega al resultado de una operación o una función.',
     formula: 'Δf ≈ Σᵢ |∂f/∂xᵢ| · Δxᵢ',
+    formulaTex: String.raw`\Delta f \approx \sum_i \left|\frac{\partial f}{\partial x_i}\right|\Delta x_i`,
     criterioTexto: 'En productos y cocientes se suman los errores relativos; en sumas y restas, los absolutos.',
     color: '#7c3aed',
   },

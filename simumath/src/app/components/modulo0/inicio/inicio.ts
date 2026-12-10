@@ -3,6 +3,8 @@ import { RouterLink } from '@angular/router';
 import { Breadcrumb, type TramoBreadcrumb } from '../../../shared/layout/breadcrumb/breadcrumb';
 import { Badge } from '../../../shared/ui/badge/badge';
 import { Btn } from '../../../shared/ui/btn/btn';
+import { MathFormula } from '../../../shared/math/math';
+import { MathTexto } from '../../../shared/math/math-texto';
 import {
   FAMILIAS_MODULO0,
   METODOS_MODULO0,
@@ -25,7 +27,7 @@ import {
 @Component({
   selector: 'app-inicio-modulo0',
   standalone: true,
-  imports: [RouterLink, Breadcrumb, Badge, Btn],
+  imports: [RouterLink, Breadcrumb, Badge, Btn, MathFormula, MathTexto],
   templateUrl: './inicio.html',
   styleUrl: '../../modulo3/inicio/inicio.scss',
 })

@@ -1,8 +1,8 @@
 <div class="calc-m3">
   <header class="calc-m3__encabezado">
-    <h2 class="calc-m3__titulo">{{ titulo() }}</h2>
+    <h2 class="calc-m3__titulo"><app-math-texto [texto]="titulo()" /></h2>
     @if (intro()) {
-      <p class="calc-m3__intro">{{ intro() }}</p>
+      <p class="calc-m3__intro"><app-math-texto [texto]="intro()" /></p>
     }
   </header>
 

@@ -4,6 +4,7 @@ import {
 } from '../../../modulo3/shared/panel-calculadora-datos/panel-calculadora-datos';
 import { IterationTable } from '../../../../shared/domain/iteration-table/iteration-table';
 import { UiCard } from '../../../../shared/ui/ui-card/ui-card';
+import { MathTexto } from '../../../../shared/math/math-texto';
 import type { Columna } from '../../../../shared/models/metodo.model';
 import type {
   CampoCalculadoraError,
@@ -29,7 +30,7 @@ import type {
 @Component({
   selector: 'app-m0-calculadora-error',
   standalone: true,
-  imports: [PanelCalculadoraDatos, IterationTable, UiCard],
+  imports: [PanelCalculadoraDatos, IterationTable, UiCard, MathTexto],
   templateUrl: './calculadora-error.html',
   // La grilla de la calculadora es la misma del M3.
   styleUrl: '../../../modulo3/shared/estilos/calculadora.scss',

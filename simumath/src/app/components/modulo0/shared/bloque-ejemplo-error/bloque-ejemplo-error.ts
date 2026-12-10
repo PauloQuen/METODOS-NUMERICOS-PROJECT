@@ -1,6 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import { UiCard } from '../../../../shared/ui/ui-card/ui-card';
 import { IterationTable } from '../../../../shared/domain/iteration-table/iteration-table';
+import { MathTexto } from '../../../../shared/math/math-texto';
 import type { Columna } from '../../../../shared/models/metodo.model';
 import type { EjemploError } from '../../modelos/modulo0.model';
 
@@ -20,7 +21,7 @@ import type { EjemploError } from '../../modelos/modulo0.model';
 @Component({
   selector: 'app-m0-bloque-ejemplo-error',
   standalone: true,
-  imports: [UiCard, IterationTable],
+  imports: [UiCard, IterationTable, MathTexto],
   templateUrl: './bloque-ejemplo-error.html',
   styleUrl: './bloque-ejemplo-error.scss',
 })

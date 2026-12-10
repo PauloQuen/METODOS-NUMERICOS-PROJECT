@@ -5,7 +5,7 @@
   </ol>
   @if(!completa()) {
     @if(actual();as paso) {
-      <h4>{{paso.titulo}}</h4><p class="explicacion">{{paso.explicacion}}</p>
+      <h4>{{paso.titulo}}</h4><p class="explicacion"><app-math-texto [texto]="paso.explicacion" /></p>
       <div class="pizarra">
         <header><strong>Desarrollo matemático</strong><button type="button" (click)="repetir()">Repetir animación</button></header>
         @for(repeticion of [replay()];track repeticion) {
@@ -46,11 +46,11 @@
         }
       </div>
       @if(paso.pregunta;as pregunta) {
-        <fieldset [disabled]="acierto()"><legend>{{pregunta.enunciado}}</legend>
-          @for(opcion of pregunta.opciones;track opcion.id) {<label><input type="radio" [name]="ejercicioId()+'-paso-'+indice()" [value]="opcion.id" [checked]="elegida()===opcion.id" (change)="elegir(opcion.id)"/>{{opcion.texto}}</label>}
+        <fieldset [disabled]="acierto()"><legend><app-math-texto [texto]="pregunta.enunciado" /></legend>
+          @for(opcion of pregunta.opciones;track opcion.id) {<label><input type="radio" [name]="ejercicioId()+'-paso-'+indice()" [value]="opcion.id" [checked]="elegida()===opcion.id" (change)="elegir(opcion.id)"/><app-math-texto [texto]="opcion.texto" /></label>}
         </fieldset>
         @if(!acierto()) {<button type="button" [disabled]="!elegida()" (click)="comprobar()">Comprobar paso</button>}
-        @if(comprobada()) {<p role="status">{{acierto()?'¡Correcto!':'Revisa el procedimiento e inténtalo de nuevo.'}} {{pregunta.explicacion}}</p>}
+        @if(comprobada()) {<p role="status">{{acierto()?'¡Correcto!':'Revisa el procedimiento e inténtalo de nuevo.'}} <app-math-texto [texto]="pregunta.explicacion" /></p>}
       }
       <div class="acciones"><button type="button" [disabled]="indice()===0" (click)="anterior()">Paso anterior</button><button type="button" [disabled]="!!paso.pregunta&&!acierto()" (click)="siguiente()">{{indice()===etapas().length-1?'Finalizar ejercicio':'Continuar'}}</button></div>
     }

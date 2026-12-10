@@ -26,7 +26,7 @@ export const TAYLOR_ROUTES: Routes = [
       ejemplos: EJEMPLOS_TAYLOR,
       tituloEjemplos: 'Ejemplos de Taylor',
       introEjemplos:
-        'Cuatro cortes de la serie de e^x con centros y grados distintos. Mirar la tabla término a término ayuda a ver dónde se queda el resto.',
+        'Cuatro cortes de la serie de $e^x$ con centros y grados distintos. Mirar la tabla término a término ayuda a ver dónde se queda el resto.',
       ejercicios: EJERCICIOS_TAYLOR,
       tipoId: TIPO,
       metodoId: METODO.key,
@@ -37,7 +37,7 @@ export const TAYLOR_ROUTES: Routes = [
       campos: CAMPOS_TAYLOR,
       tituloCalculadora: 'Calculadora de Taylor para e^x',
       introCalculadora:
-        'Elige x, el centro y el grado. La tabla muestra cada término, la suma acumulada y el error frente a la referencia numérica.',
+        'Elige $x$, el centro y el grado. La tabla muestra cada término, la suma acumulada y el error frente a la referencia numérica.',
       calcular: calcularTaylor,
     },
     children: [

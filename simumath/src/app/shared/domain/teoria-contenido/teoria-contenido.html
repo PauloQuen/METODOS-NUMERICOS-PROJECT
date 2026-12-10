@@ -195,7 +195,7 @@
         <div class="criterios-m3">
           @for (criterio of teoria().algoritmo.criterios; track criterio.nombre) {
             <div class="criterios-m3__item">
-              <p class="criterios-m3__nombre">{{ criterio.nombre }}</p>
+              <p class="criterios-m3__nombre"><app-math-texto [texto]="criterio.nombre" /></p>
               <p class="criterios-m3__texto"><app-math-texto [texto]="criterio.explicacion" /></p>
             </div>
           }

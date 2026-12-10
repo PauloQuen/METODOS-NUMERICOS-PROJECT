@@ -73,7 +73,7 @@
           </div>
         }
       </div>
-      <p class="panel__conclusion">{{ r.conclusion }}</p>
+      <p class="panel__conclusion"><app-math-texto [texto]="r.conclusion" /></p>
     } @else {
       <p class="panel__error" role="alert">{{ r.conclusion }}</p>
     }

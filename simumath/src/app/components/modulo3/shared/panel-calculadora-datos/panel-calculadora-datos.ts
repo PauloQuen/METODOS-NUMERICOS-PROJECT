@@ -16,6 +16,7 @@ import type {
   RespuestaCalculadoraM3,
 } from '../../modelos/modulo3.model';
 import { textoResultadoM3ParaCopiar } from './resultado-copia';
+import { MathTexto } from '../../../../shared/math/math-texto';
 
 /**
  * Panel de entrada y respuesta de una calculadora del Módulo 3.
@@ -33,7 +34,7 @@ import { textoResultadoM3ParaCopiar } from './resultado-copia';
 @Component({
   selector: 'app-panel-calculadora-datos',
   standalone: true,
-  imports: [FormField, UiCard],
+  imports: [FormField, UiCard, MathTexto],
   templateUrl: './panel-calculadora-datos.html',
   styleUrl: './panel-calculadora-datos.scss',
 })

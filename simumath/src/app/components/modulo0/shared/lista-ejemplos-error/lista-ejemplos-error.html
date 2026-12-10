@@ -1,8 +1,8 @@
 <div class="lista-m3-tab">
   <header class="lista-m3-tab__encabezado">
-    <h2 class="lista-m3-tab__titulo">{{ titulo() }}</h2>
+    <h2 class="lista-m3-tab__titulo"><app-math-texto [texto]="titulo()" /></h2>
     @if (intro()) {
-      <p class="lista-m3-tab__intro">{{ intro() }}</p>
+      <p class="lista-m3-tab__intro"><app-math-texto [texto]="intro()" /></p>
     }
   </header>
 

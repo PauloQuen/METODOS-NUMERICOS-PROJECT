@@ -37,8 +37,8 @@
             </div>
 
             <h3 class="familia__nombre">{{ f.nombre }}</h3>
-            <p class="familia__principio">{{ f.principio }}</p>
-            <p class="familia__descripcion">{{ f.descripcion }}</p>
+            <p class="familia__principio"><app-math-texto [texto]="f.principio" /></p>
+            <p class="familia__descripcion"><app-math-texto [texto]="f.descripcion" /></p>
 
             <ul class="familia__metodos">
               @for (m of f.metodos; track m.key) {
@@ -70,9 +70,9 @@
           <li>
             <a class="inicio__link" [routerLink]="rutaDe(m)" [style.--color-metodo]="m.color">
               <span class="inicio__link-nombre">{{ m.nombre }}</span>
-              <span class="inicio__link-desc">{{ m.idea }}</span>
-              <code class="inicio__link-formula">{{ m.formula }}</code>
-              <span class="inicio__link-criterio">{{ m.criterioTexto }}</span>
+              <span class="inicio__link-desc"><app-math-texto [texto]="m.idea" /></span>
+              <span class="inicio__link-formula"><app-math [tex]="m.formulaTex" /></span>
+              <span class="inicio__link-criterio"><app-math-texto [texto]="m.criterioTexto" /></span>
             </a>
           </li>
         }

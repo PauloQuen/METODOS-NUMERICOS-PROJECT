@@ -60,7 +60,7 @@
 
     @if (estado().mostrarRespuesta) {
       <p class="resolucion__respuesta" [id]="respuestaId()">
-        {{ resolucion().respuestaFinalTexto }}
+        <app-math-texto [texto]="resolucion().respuestaFinalTexto" />
       </p>
     }
   </div>
