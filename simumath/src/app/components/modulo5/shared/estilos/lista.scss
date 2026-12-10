@@ -29,6 +29,33 @@
   color: var(--on-surface-variant);
 }
 
+.lista-m4-tab__nueva-tanda {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0.7rem 1rem;
+  font-family: var(--font-body);
+  font-size: var(--text-label-lg);
+  font-weight: 600;
+  color: var(--on-primary);
+  background: var(--primary);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-smooth),
+    border-color var(--transition-smooth);
+}
+
+.lista-m4-tab__nueva-tanda:hover {
+  background: var(--primary-container);
+  border-color: var(--primary-container);
+}
+
+.lista-m4-tab__nueva-tanda:focus-visible {
+  outline: 3px solid var(--c-acento);
+  outline-offset: 3px;
+}
+
 .lista-m4-tab__bloque {
   padding-bottom: 2.5rem;
   border-bottom: 1px solid var(--outline-variant);
