@@ -74,12 +74,46 @@ describe('rutas del Módulo 0', () => {
     expect(dom().textContent).toContain('e² con cinco términos');
 
     await harness.navigateByUrl('/modulo0/tipos/truncamiento/taylor/autoevaluacion');
-    expect(dom().querySelectorAll('app-m0-bloque-ejercicio-error').length).toBeGreaterThan(0);
-    expect(dom().textContent).toContain('Aproximar e^0,5 con grado 3');
+    expect(dom().textContent).toContain('Banco de 24 ejercicios');
+    expect(dom().querySelectorAll('app-m0-bloque-ejercicio-error').length).toBe(6);
+
+    const idsPrimeraTanda = Array.from(
+      dom().querySelectorAll('app-m0-bloque-ejercicio-error .bloque-ejercicio-error'),
+    ).map((el) => el.id);
+    const botonOtraTanda = Array.from(dom().querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === 'Generar otra tanda',
+    );
+    expect(botonOtraTanda).toBeTruthy();
+    botonOtraTanda!.click();
+    harness.detectChanges();
+    await harness.fixture.whenStable();
+
+    const idsSegundaTanda = Array.from(
+      dom().querySelectorAll('app-m0-bloque-ejercicio-error .bloque-ejercicio-error'),
+    ).map((el) => el.id);
+    expect(idsSegundaTanda.length).toBe(6);
+    expect(idsSegundaTanda.some((id) => idsPrimeraTanda.includes(id))).toBeFalse();
 
     await harness.navigateByUrl('/modulo0/tipos/truncamiento/taylor/calculadora');
     expect(dom().querySelector('app-panel-calculadora-datos')).toBeTruthy();
     expect(dom().textContent).toContain('Calculadora de Taylor para e^x');
+  });
+
+  it('las vistas del Módulo 0 renderizan KaTeX sin errores de sintaxis', async () => {
+    const rutas = [
+      '/modulo0/inicio',
+      '/modulo0/tipos/truncamiento',
+      '/modulo0/tipos/truncamiento/taylor/teoria',
+      '/modulo0/tipos/truncamiento/taylor/ejemplos',
+      '/modulo0/tipos/truncamiento/taylor/autoevaluacion',
+      '/modulo0/tipos/truncamiento/taylor/calculadora',
+    ];
+
+    for (const ruta of rutas) {
+      await harness.navigateByUrl(ruta);
+      expect(dom().querySelector('.katex')).withContext(ruta).not.toBeNull();
+      expect(dom().querySelector('.katex-error')).withContext(ruta).toBeNull();
+    }
   });
 
   it('cada uno de los cuatro métodos abre su propia teoría', async () => {
