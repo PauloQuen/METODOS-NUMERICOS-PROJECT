@@ -2,6 +2,7 @@ import type { PasoGuia } from "../../../shared/autoevaluacion-mejorada/solucion-
 import type { EjercicioModulo3, PreguntaCuestionarioM3 } from "../modelos/modulo3.model";
 import { lagrange, baseLagrange } from "../tipos/interpolacion/lagrange/lagrange.algoritmo";
 import { minimosCuadrados } from "../tipos/ajuste/minimos-cuadrados/minimos-cuadrados.algoritmo";
+import { crearVisuales, type VisualPasoM3 } from "./desarrollo-visual.data";
 
 /**
  * BANCO DE AUTOEVALUACIÓN DEL MÓDULO 3.
@@ -22,7 +23,7 @@ export interface PasoGuiadoM3 {
   titulo: string;
   explicacion: string;
   pregunta?: PreguntaCuestionarioM3;
-  visual?: any;
+  visual?: VisualPasoM3;
 }
 
 export type EjercicioBancoM3 = EjercicioModulo3 & {
@@ -737,6 +738,8 @@ function enriquecer(e: EjercicioModulo3, tema: TemaBanco): EjercicioBancoM3 {
     ];
   }
 
+  const visuales = crearVisuales(e.calculo, tema);
+
   return {
     ...e,
     pasos,
@@ -750,7 +753,7 @@ function enriquecer(e: EjercicioModulo3, tema: TemaBanco): EjercicioBancoM3 {
         ? "Verificar P(xᵢ) = yᵢ en todos los nodos."
         : "Examinar r², error estándar y patrón de residuos.",
     cuestionario: [...(e.cuestionario ?? []), ...q],
-    guia,
+    guia: guia.map((paso, i) => ({ ...paso, visual: visuales[i] })),
     resolucion: {
       ...(e.resolucion ?? { respuestaFinalTexto: "" }),
       valorCorrecto: valor,

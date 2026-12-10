@@ -67,4 +67,57 @@ describe('Banco y selección de autoevaluación M3', () => {
     expect(servicio.pasoDe(e.id)).toBe(3);
     expect(servicio.tanda('lagrange-nuevo',lag)().some(n=>n.id===e.id)).toBeFalse();
   });
+
+  it('elige tandas disjuntas de seis ejercicios y cuatro preguntas para Mínimos Cuadrados sin mutar el banco', () => {
+    const servicio = new PracticaM3Service();
+    const longitudesOriginales = mc.map((e) => e.cuestionario!.length);
+    const tanda = servicio.tanda('minimos-cuadrados', mc);
+
+    for (let i = 0; i < 12; i++) {
+      const anterior = tanda();
+      expect(anterior.length).toBe(6);
+      expect(anterior.filter((e) => e.tipo === 'numerico').length).toBe(3);
+      expect(anterior.filter((e) => e.tipo === 'casuistica').length).toBe(3);
+      expect(new Set(anterior.map((e) => e.id)).size).toBe(6);
+
+      for (const e of anterior) {
+        const original = mc.find((b) => e.id === `minimos-cuadrados:${b.id}`);
+        expect(original).toBeDefined();
+        expect(e.cuestionario!.length).toBe(4);
+        expect(new Set(e.cuestionario!.map((p) => p.id)).size).toBe(4);
+        expect(e.guia.length).toBe(6);
+
+        for (const p of e.cuestionario!) {
+          expect(original!.cuestionario!.some((b) => b.id === p.id)).toBeTrue();
+          expect(p.opciones.filter((o) => o.id === p.correcta).length).toBe(1);
+          expect(new Set(p.opciones.map((o) => o.texto)).size).toBe(p.opciones.length);
+        }
+
+        for (const paso of e.guia) {
+          expect(paso.pregunta).toBeDefined();
+          expect(paso.pregunta!.opciones.filter((o) => o.id === paso.pregunta!.correcta).length).toBe(1);
+          expect(new Set(paso.pregunta!.opciones.map((o) => o.texto)).size).toBe(
+            paso.pregunta!.opciones.length,
+          );
+        }
+      }
+
+      servicio.nuevaTanda('minimos-cuadrados', mc);
+      expect(tanda().some((e) => anterior.some((a) => a.id === e.id))).toBeFalse();
+    }
+
+    expect(mc.map((e) => e.cuestionario!.length)).toEqual(longitudesOriginales);
+  });
+
+  it('conserva tanda y progreso en Mínimos Cuadrados sin mezclarse con Lagrange', () => {
+    const servicio = new PracticaM3Service();
+    const tandaMc = servicio.tanda('minimos-cuadrados', mc);
+    const tandaLag = servicio.tanda('lagrange', lag);
+    const ejercicio = tandaMc()[0];
+
+    servicio.guardarPaso(ejercicio.id, 4);
+    expect(servicio.tanda('minimos-cuadrados', mc)()).toBe(tandaMc());
+    expect(servicio.pasoDe(ejercicio.id)).toBe(4);
+    expect(tandaLag().some((e) => e.id === ejercicio.id)).toBeFalse();
+  });
 });
