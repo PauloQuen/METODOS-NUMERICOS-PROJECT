@@ -36,10 +36,10 @@ export interface AiConfig {
 const ENDPOINT_LOCAL = 'http://localhost:8001/chat';
 
 /**
- * Servicio desplegado en Render. El nombre `simumath-ai` del `render.yaml`
- * define el subdominio `https://simumath-ai.onrender.com`.
+ * Servicio desplegado en Render. El nombre del Web Service define el
+ * subdominio: `metodos-numericos-project.onrender.com`.
  */
-const ENDPOINT_PRODUCCION = 'https://simumath-ai.onrender.com/chat';
+const ENDPOINT_PRODUCCION = 'https://metodos-numericos-project.onrender.com/chat';
 
 export const AI_CONFIG: AiConfig = {
   enabled: true,
