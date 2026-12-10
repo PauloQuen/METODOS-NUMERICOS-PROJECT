@@ -1,6 +1,7 @@
 import {
   Component,
   DestroyRef,
+  TemplateRef,
   computed,
   effect,
   inject,
@@ -8,7 +9,9 @@ import {
   model,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormField } from '../../ui/form-field/form-field';
 import { UiCard } from '../../ui/ui-card/ui-card';
 import type { CampoCalculadora, RespuestaCalculadora } from '../../models/metodo.model';
@@ -29,7 +32,7 @@ import { textoResultadoParaCopiar } from './resultado-copia';
 @Component({
   selector: 'app-calculadora-shell',
   standalone: true,
-  imports: [FormField, UiCard],
+  imports: [FormField, NgTemplateOutlet, UiCard],
   templateUrl: './calculadora-shell.html',
   styleUrl: './calculadora-shell.scss',
 })
@@ -74,6 +77,12 @@ export class CalculadoraShell {
 
   /** La respuesta ya calculada, o null si todavía no calculó. */
   readonly respuesta = input<RespuestaCalculadora | null>(null);
+
+  /** Permite montar la misma respuesta en otro lugar de la calculadora. */
+  readonly mostrarRespuesta = input(true);
+  /** Muestra la respuesta sin el formulario ni una tarjeta exterior. */
+  readonly soloRespuesta = input(false);
+  readonly plantillaRespuesta = viewChild<TemplateRef<unknown>>('detalleRespuesta');
 
   /** Nombre visible del método, para identificarlo al copiar el resultado. */
   readonly metodo = input('');
@@ -121,7 +130,7 @@ export class CalculadoraShell {
 
   /** Solo se ofrece copiar cuando hay un resultado visible y exitoso. */
   protected puedeCopiar(r: RespuestaCalculadora): boolean {
-    return r.exito && Boolean(r.raiz || r.solucion);
+    return r.exito && Boolean(r.raiz || r.solucion || r.resultado);
   }
 
   /** Copia el resultado tal como se muestra, sin recalcular ni reformatear. */

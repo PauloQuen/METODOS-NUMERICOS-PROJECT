@@ -36,6 +36,16 @@ import { MODULO0_ROUTES } from "./components/modulo0/modulo0.routes";
  */
 export const routes: Routes = [
   { path: "home", component: Home },
+  {
+    path: "integrantes",
+    loadComponent: () =>
+      import("./components/home/integrantes/integrantes").then((m) => m.IntegrantesPortal),
+  },
+  {
+    path: "uso-de-ia",
+    loadComponent: () =>
+      import("./components/home/uso-ia/uso-ia").then((m) => m.UsoIa),
+  },
   { path: "", redirectTo: "home", pathMatch: "full" },
 
   // Módulo 0 — Errores numéricos

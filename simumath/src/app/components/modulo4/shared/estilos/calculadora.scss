@@ -39,15 +39,19 @@
 
 .calc-m4__grilla {
   display: grid;
-  grid-template-columns: minmax(280px, 400px) 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   gap: 1.5rem;
   align-items: start;
 }
 
-.calc-m4__columna-derecha {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
+.calc-m4__resolucion {
+  min-width: 0;
+}
+
+.resolucion__respuesta {
+  min-width: 0;
+  padding-top: var(--e-4);
+  border-top: 1px solid var(--c-borde-suave);
 }
 
 .calc-m4__titulo-seccion {
@@ -59,6 +63,6 @@
 
 @media (max-width: 900px) {
   .calc-m4__grilla {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }

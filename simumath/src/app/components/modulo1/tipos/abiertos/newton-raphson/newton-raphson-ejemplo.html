@@ -33,59 +33,15 @@
   <section>
     <h2>Pruébalo paso a paso</h2>
     <p class="subtitulo">Cada paso traza una tangente desde la aproximación actual y añade una fila al historial.</p>
-    <div class="tarjeta demo">
-      <div class="controles">
-        <span class="insignia">Newton-Raphson · ejemplo</span>
-        <div class="acciones">
-          <span>Semilla x₀ = {{ formato(semilla()) }}</span>
-          <span>Tolerancia |Δx|: {{ formato(tolerancia()) }}</span>
-          <button type="button" (click)="siguiente()" [disabled]="terminado()">Siguiente paso</button>
-          <button type="button" class="secundario" (click)="reiniciar()">Reiniciar</button>
-        </div>
-      </div>
-      <svg class="grafica" viewBox="0 0 600 300" role="img" [attr.aria-label]="'Tangentes de Newton-Raphson: ' + ejemplo().ecuacion">
-        <title>{{ ejemplo().ecuacion }}</title>
-        <desc>Tangentes desde la semilla {{ formato(semilla()) }}. La última se resalta en rojo.</desc>
-        <defs><clipPath [id]="clipId()"><rect x="48" y="20" width="502" height="230" /></clipPath></defs>
-        <g app-demo-ejes [escala]="grafica()" />
-        <g [attr.clip-path]="'url(#' + clipId() + ')'">
-          <path class="curva" [attr.d]="grafica().curva" />
-          @if (!filas().length) {
-            <line class="anclaje" [attr.x1]="px(semilla())" [attr.x2]="px(semilla())" [attr.y1]="py(0)" [attr.y2]="py(funcion()(semilla()))" />
-            <circle class="semilla" [attr.cx]="px(semilla())" [attr.cy]="py(funcion()(semilla()))" r="5" />
-            <text class="rotulo" [attr.x]="px(semilla()) + 8" [attr.y]="py(0) + 18">x₀</text>
-          }
-          @for (fila of filas(); track fila.n; let ultima = $last) {
-            <g [class.actual]="ultima">
-              <line class="tangente" [attr.x1]="px(fila.x)" [attr.y1]="py(fila.fx)" [attr.x2]="px(fila.xn)" [attr.y2]="py(0)" />
-              <line class="anclaje" [attr.x1]="px(fila.x)" [attr.y1]="py(0)" [attr.x2]="px(fila.x)" [attr.y2]="py(fila.fx)" />
-              <circle class="punto" [attr.cx]="px(fila.x)" [attr.cy]="py(fila.fx)" r="4" />
-              <circle class="punto" [attr.cx]="px(fila.xn)" [attr.cy]="py(0)" r="5" />
-            </g>
-          }
-        </g>
-        <text class="rotulo" x="550" y="14" text-anchor="end">y = f(x)</text>
-      </svg>
-      <app-demo-iteracion [datos]="resumen()" />
-      @if (filas().length) {
-        <p class="ayuda-tabla">Historial de pasos. En pantallas pequeñas, desliza la tabla horizontalmente.</p>
-        <div class="tabla-scroll" tabindex="0" role="region" aria-label="Historial de iteraciones de Newton-Raphson">
-          <table class="tabla-iteraciones-abiertos">
-            <caption>Iteraciones, tangente y desplazamiento</caption>
-            <thead><tr>
-              <th scope="col">n</th><th scope="col">xₙ</th><th scope="col">f(xₙ)</th>
-              <th scope="col">f′(xₙ)</th><th scope="col">xₙ₊₁</th><th scope="col">|Δx|</th>
-            </tr></thead>
-            <tbody>@for (fila of filas(); track fila.n; let ultima = $last) {
-              <tr [class.ultima]="ultima"><th scope="row">{{ fila.n }}</th>
-                <td>{{ formato(fila.x) }}</td><td>{{ formato(fila.fx) }}</td>
-                <td>{{ formato(fila.fpx) }}</td><td>{{ formato(fila.xn) }}</td><td>{{ formato(fila.delta) }}</td>
-              </tr>
-            }</tbody>
-          </table>
-        </div>
-      }
-    </div>
+    <app-newton-raphson-recorrido
+      [resultado]="resultado()"
+      [funcion]="funcion()"
+      [semilla]="semilla()"
+      [tolerancia]="tolerancia()"
+      [clipId]="ejemplo().id + '-tangentes-clip'"
+      [leyenda]="ejemplo().ecuacion"
+      etiqueta="Newton-Raphson · ejemplo"
+    />
   </section>
   <section class="tarjeta"><h2>Conclusión y respuesta</h2><p>{{ ejemplo().conclusion }}</p></section>
 </article>

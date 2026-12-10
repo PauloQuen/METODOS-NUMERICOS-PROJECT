@@ -1,0 +1,33 @@
+<main class="seccion-portal">
+  <a class="seccion-portal__volver" routerLink="/home">← Volver al portal</a>
+  <header class="seccion-portal__encabezado equipo__encabezado">
+    <span class="equipo__antetitulo">Equipo de desarrollo · EPIS UNSA</span>
+    <h1>Integrantes</h1>
+    <p>Conoce al equipo y sus aportes al Portal Educativo de Métodos Numéricos.</p>
+  </header>
+
+  <div class="seccion-portal__tarjetas equipo__tarjetas">
+    @for (integrante of integrantes; track integrante.numero) {
+      <ui-card>
+        <article class="perfil" [attr.aria-labelledby]="'integrante-' + integrante.numero">
+          <header class="perfil__encabezado">
+            <span class="perfil__iniciales" aria-hidden="true">{{ integrante.iniciales }}</span>
+            <div>
+              <h2 [id]="'integrante-' + integrante.numero">{{ integrante.nombre }}</h2>
+              <p class="perfil__ambito">{{ integrante.ambito }}</p>
+            </div>
+          </header>
+          <ul class="perfil__aportes" aria-label="Aportes al proyecto">
+            @for (aporte of integrante.aportes; track aporte.titulo) {
+              <li>
+                <strong>{{ aporte.titulo }}</strong>
+                <p>{{ aporte.detalle }}</p>
+              </li>
+            }
+          </ul>
+        </article>
+      </ui-card>
+    }
+  </div>
+</main>
+<app-footer />

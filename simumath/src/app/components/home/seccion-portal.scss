@@ -1,0 +1,87 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.seccion-portal {
+  flex: 1;
+  width: 100%;
+  max-width: var(--layout-max);
+  margin-inline: auto;
+  padding: var(--e-6) var(--gutter-lg);
+
+  &__volver {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--c-primario);
+    font-weight: 600;
+  }
+
+  &__encabezado {
+    margin: var(--e-2) 0 var(--e-5);
+
+    h1 {
+      margin: 0;
+      color: var(--c-primario);
+      font-size: var(--t-2xl);
+    }
+
+    p {
+      margin: var(--e-2) 0 0;
+      color: var(--c-texto-suave);
+    }
+  }
+
+  &__tarjetas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: var(--e-4);
+
+    ui-card {
+      display: grid;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: var(--t-lg);
+      line-height: 1.35;
+    }
+  }
+
+  &__etiqueta {
+    margin: 0 0 var(--e-2);
+    color: var(--c-acento-oscuro);
+    font-size: var(--t-xs);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  &__datos {
+    margin: var(--e-4) 0 0;
+
+    dt {
+      font-weight: 600;
+    }
+
+    dd {
+      margin: var(--e-1) 0 0;
+      overflow-wrap: anywhere;
+    }
+
+    dd + dt {
+      margin-top: var(--e-3);
+    }
+  }
+}
+
+.pendiente {
+  color: var(--c-texto-suave);
+}
+
+@media (max-width: 768px) {
+  .seccion-portal {
+    padding-inline: var(--gutter-sm);
+  }
+}

@@ -2,6 +2,7 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { CardanoDemo } from './cardano-demo';
 import { TEORIA_CARDANO } from './cardano.contenido';
+import { CardanoService } from './cardano.service';
 
 describe('Desarrollo visual de Cardano', () => {
   for (const [funcion, cantidad] of [
@@ -10,9 +11,9 @@ describe('Desarrollo visual de Cardano', () => {
     it(`muestra estáticamente ${cantidad} raíces para ${funcion} y avanza solo el desarrollo`, () => {
       TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
       const f = TestBed.createComponent(CardanoDemo);
-      f.componentRef.setInput('ejemplo', {
+      f.componentRef.setInput('resultado', TestBed.inject(CardanoService).calcularEjemplo({
         ...TEORIA_CARDANO.ejemploNormal, calculo: { funcion },
-      });
+      }));
       f.detectChanges();
       expect(f.componentInstance.filas().length).toBe(0);
       expect(f.nativeElement.querySelectorAll('svg circle').length).toBe(cantidad);
@@ -25,7 +26,11 @@ describe('Desarrollo visual de Cardano', () => {
       f.detectChanges();
       expect(f.componentInstance.terminado()).toBeTrue();
       expect(f.nativeElement.querySelectorAll('svg circle').length).toBe(cantidad);
-      f.componentInstance.paso.set(0);
+      f.componentInstance.anterior();
+      f.detectChanges();
+      expect(f.componentInstance.terminado()).toBeFalse();
+      expect(f.nativeElement.querySelectorAll('svg circle').length).toBe(cantidad);
+      f.componentInstance.reiniciar();
       f.detectChanges();
       expect(f.nativeElement.querySelectorAll('.cardano-demo__pasos li').length).toBe(0);
       expect(f.nativeElement.querySelectorAll('svg circle').length).toBe(cantidad);
@@ -36,10 +41,10 @@ describe('Desarrollo visual de Cardano', () => {
   it('muestra la cúbica aplicada y deriva m, p y q hasta la deprimida', () => {
     TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
     const f = TestBed.createComponent(CardanoDemo);
-    f.componentRef.setInput('ejemplo', {
+    f.componentRef.setInput('resultado', TestBed.inject(CardanoService).calcularEjemplo({
       ...TEORIA_CARDANO.ejemploNormal,
       calculo: { funcion: 'x^3 - x - 2' },
-    });
+    }));
     f.detectChanges();
     expect(f.nativeElement.querySelector('.cardano-demo__ecuacion')?.textContent).toContain('x');
     expect(f.nativeElement.querySelector('.cardano-demo__coeficientes')?.textContent).toContain('a');

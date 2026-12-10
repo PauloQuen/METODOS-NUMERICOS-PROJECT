@@ -270,7 +270,7 @@ export class PuntoFijoTeoria {
       salida.push({
         x1: this.px(a[0]), y1: this.py(a[1]),
         x2: this.px(b[0]), y2: this.py(b[1]),
-        ancho: ultimos ? 4 : 2.4,
+        ancho: ultimos ? 3 : 2,
         opacidad: ultimos ? 1 : 0.8,
         flecha: Math.hypot(this.px(b[0]) - this.px(a[0]), this.py(b[1]) - this.py(a[1])) > 14,
       });
@@ -395,6 +395,17 @@ export class PuntoFijoTeoria {
   cambiarTolerancia(event: Event): void {
     this.tolerancia.set(Number((event.target as HTMLSelectElement).value));
     this.reiniciar();
+  }
+
+  anterior(): void {
+    const estado = this.estado();
+    if (!estado.filas.length) return;
+
+    const filas = estado.filas.slice(0, -1);
+    this.estado.set({
+      ...estado, filas, x: filas.at(-1)?.gx ?? estado.x0,
+      terminado: false, fallido: false, mensaje: '',
+    });
   }
 
   siguiente(): void {

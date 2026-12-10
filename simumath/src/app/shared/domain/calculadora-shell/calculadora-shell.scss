@@ -154,6 +154,10 @@
   font-size: var(--t-lg);
 }
 
+.shell__dato-detalle {
+  white-space: nowrap;
+}
+
 .shell__error {
   margin: 0;
   padding: var(--e-3) var(--e-4);

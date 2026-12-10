@@ -1,7 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { parseFuncion } from '../../../../../shared/domain/numerico/methods';
 import { parsearFuncion } from '../../../../../shared/domain/numerico/evaluador-funciones';
-import type { IterRow } from '../../../../../shared/domain/numerico/methods';
 import { CRITERIO_POR_DEFECTO } from '../../../../../shared/domain/numerico/criterio';
 import type {
   DatosCalculo,
@@ -16,6 +15,7 @@ import {
 import {
   ejecutarPuntoFijo,
   type FilaPuntoFijo,
+  type ResultadoPuntoFijo,
 } from './punto-fijo.algoritmo';
 
 @Injectable({ providedIn: 'any' })
@@ -25,13 +25,8 @@ export class PuntoFijoService {
   readonly datosPorDefecto = DATOS_POR_DEFECTO;
   readonly rangoPorDefecto = RANGO_X_POR_DEFECTO;
 
-  readonly datos = signal<DatosCalculo>(DATOS_POR_DEFECTO);
-  readonly filas = signal<IterRow[]>([]);
-  readonly convergio = signal(false);
-  readonly iteraciones = signal(0);
-  readonly raiz = signal<number | undefined>(undefined);
-  readonly error = signal<number | undefined>(undefined);
-  readonly mensaje = signal<string | undefined>(undefined);
+  private readonly estado = signal<{ datos: DatosCalculo; resultado: ResultadoPuntoFijo } | null>(null);
+  readonly calculo = this.estado.asReadonly();
   readonly criterio = signal<string>(CRITERIO_POR_DEFECTO);
 
   private aNumero(v: unknown): number {
@@ -40,75 +35,46 @@ export class PuntoFijoService {
   }
 
   calcular(d: DatosCalculo): void {
-    this.datos.set(d);
-    this.mensaje.set(undefined);
+    this.estado.set({ datos: d, resultado: this.ejecutarCalculo(d) });
+  }
 
+  private ejecutarCalculo(d: DatosCalculo): ResultadoPuntoFijo {
     const gExpr = String(d.funcion ?? '').trim();
     const x0v = this.aNumero(d.x0);
     const tolv = this.aNumero(d.tol);
     const maxv = this.aNumero(d.maxIter);
 
     if (!gExpr) {
-      this.mensaje.set('Ingresá una función g(x).');
-      this.filas.set([]);
-      return;
+      return resultadoFallido('Ingresá una función g(x).');
     }
     if (!Number.isFinite(x0v)) {
-      this.mensaje.set('La semilla x₀ debe ser un número válido.');
-      this.filas.set([]);
-      return;
+      return resultadoFallido('La semilla x₀ debe ser un número válido.');
     }
     if (!Number.isFinite(tolv) || tolv <= 0) {
-      this.mensaje.set('La tolerancia debe ser positiva.');
-      this.filas.set([]);
-      return;
+      return resultadoFallido('La tolerancia debe ser positiva.');
     }
     if (!Number.isFinite(maxv) || maxv < 1) {
-      this.mensaje.set('El máximo de iteraciones debe ser mayor a 0.');
-      this.filas.set([]);
-      return;
+      return resultadoFallido('El máximo de iteraciones debe ser mayor a 0.');
     }
 
     let g: (x: number) => number;
     try {
       g = parseFuncion(gExpr);
     } catch (e) {
-      this.mensaje.set(e instanceof Error ? e.message : 'Expresión no válida.');
-      this.filas.set([]);
-      return;
+      return resultadoFallido(e instanceof Error ? e.message : 'Expresión no válida.');
     }
 
-    const res = ejecutarPuntoFijo({
+    return ejecutarPuntoFijo({
       g,
       x0: x0v,
       tol: tolv,
       maxIter: Math.trunc(maxv),
       criterio: this.criterio() as any,
     });
-
-    if (res.mensaje) this.mensaje.set(res.mensaje);
-
-    const filasUI: IterRow[] = (res.filas as FilaPuntoFijo[]).map((r) => ({
-      n: r.n,
-      x: r.x,
-      gx: r.gx,
-      delta: r.delta === undefined ? '' : r.delta,
-    }));
-    this.filas.set(filasUI);
-    this.convergio.set(res.convergio);
-    this.iteraciones.set(res.iteraciones);
-    this.raiz.set(res.raiz);
-    this.error.set(res.error);
   }
 
   reiniciar(): void {
-    this.datos.set(DATOS_POR_DEFECTO);
-    this.filas.set([]);
-    this.convergio.set(false);
-    this.iteraciones.set(0);
-    this.raiz.set(undefined);
-    this.error.set(undefined);
-    this.mensaje.set(undefined);
+    this.estado.set(null);
   }
 
   /* ---------------------------------------------------------------- */
@@ -116,7 +82,7 @@ export class PuntoFijoService {
   /* ---------------------------------------------------------------- */
   /*
    * Estas pestañas muestran N bloques (los ejemplos o los ejercicios)
-   * AL MISMO TIEMPO, así que no pueden usar los signals de arriba: cada
+   * AL MISMO TIEMPO, así que no pueden usar el estado de arriba: cada
    * `calcularEjemplo` pisaría el anterior. Por eso `calcularEjemplo`
    * solo ejecuta y DEVUELVE, sin tocar el estado guardado.
    *
@@ -244,6 +210,10 @@ function fallo(datos: DatosCalculo, mensaje: string): PuntoFijoEstado {
     convergio: false,
     mensaje,
   };
+}
+
+function resultadoFallido(mensaje: string): ResultadoPuntoFijo {
+  return { filas: [], iteraciones: 0, convergio: false, mensaje };
 }
 
 /** Formatea un número para mostrarlo, o «—» si no es finito. */

@@ -2,7 +2,6 @@ import { Injectable, signal } from '@angular/core';
 import { parseFuncion } from '../../../../../shared/domain/numerico/methods';
 import { parsearFuncion } from '../../../../../shared/domain/numerico/evaluador-funciones';
 import type { DatosCalculo, Ejemplo } from '../../../../../shared/models/metodo.model';
-import type { CasoCardano } from '../../../../../shared/domain/numerico/cardano';
 import {
   CAMPOS_CALCULADORA,
   CARDANO,
@@ -34,62 +33,35 @@ export class CardanoService {
   readonly datosPorDefecto = DATOS_POR_DEFECTO;
   readonly rangoPorDefecto = RANGO_X_POR_DEFECTO;
 
-  readonly datos = signal<DatosCalculo>(DATOS_POR_DEFECTO);
-  readonly filas = signal<Record<string, number | string>[]>([]);
-  readonly raices = signal<number[]>([]);
-  readonly caso = signal<CasoCardano | null>(null);
-  readonly resuelto = signal(false);
-  readonly mensaje = signal<string | undefined>(undefined);
+  private readonly estado = signal<CardanoEstado | null>(null);
+  readonly calculo = this.estado.asReadonly();
 
   /**
    * Corre Cardano con la función que escribió el alumno y actualiza el
    * estado guardado (el que lee la pestaña Calculadora).
    */
   calcular(d: DatosCalculo): void {
-    this.datos.set(d);
-    this.mensaje.set(undefined);
+    this.estado.set(this.ejecutarCalculo(d));
+  }
 
+  private ejecutarCalculo(d: DatosCalculo): CardanoEstado {
     const expr = String(d.funcion ?? '').trim();
     if (!expr) {
-      this.mensaje.set('Ingresá una f(x) de grado 3, igualada a cero.');
-      this.limpiarResultado();
-      return;
+      return fallo(d, 'Ingresá una f(x) de grado 3, igualada a cero.');
     }
 
     let fn: (x: number) => number;
     try {
       fn = parseFuncion(expr);
     } catch (e) {
-      this.mensaje.set(e instanceof Error ? e.message : 'Expresión no válida.');
-      this.limpiarResultado();
-      return;
+      return fallo(d, e instanceof Error ? e.message : 'Expresión no válida.');
     }
 
-    const res = ejecutarCardano({ datos: d, fn });
-
-    if (!res.resuelto) {
-      this.mensaje.set(res.mensaje);
-      this.limpiarResultado();
-      return;
-    }
-
-    this.filas.set(res.filas);
-    this.raices.set(res.raices);
-    this.caso.set(res.caso);
-    this.resuelto.set(true);
+    return ejecutarCardano({ datos: d, fn });
   }
 
   reiniciar(): void {
-    this.datos.set(DATOS_POR_DEFECTO);
-    this.mensaje.set(undefined);
-    this.limpiarResultado();
-  }
-
-  private limpiarResultado(): void {
-    this.filas.set([]);
-    this.raices.set([]);
-    this.caso.set(null);
-    this.resuelto.set(false);
+    this.estado.set(null);
   }
 
   /* ---------------------------------------------------------------- */
@@ -105,17 +77,12 @@ export class CardanoService {
   calcularEjemplo(ejemplo: Ejemplo): CardanoEstado {
     const fn = this.parsearSeguro(ejemplo.calculo.funcion);
     if (!fn) {
-      return {
-        datos: ejemplo.calculo,
-        filas: [],
-        raices: [],
-        caso: null,
-        resuelto: false,
-        mensaje:
-          'No se pudo entender la función. Revisá la sintaxis: se admiten ' +
+      return fallo(
+        ejemplo.calculo,
+        'No se pudo entender la función. Revisá la sintaxis: se admiten ' +
           '^ para potencias y expresiones como 2x^3 (el coeficiente 2 no ' +
           'requiere signo).',
-      };
+      );
     }
     return ejecutarCardano({ datos: ejemplo.calculo, fn });
   }
@@ -167,4 +134,8 @@ export class CardanoService {
   raicesTexto(raices: number[]): string {
     return raices.map((r) => formatear(r)).join(', ');
   }
+}
+
+function fallo(datos: DatosCalculo, mensaje: string): CardanoEstado {
+  return { datos, filas: [], raices: [], caso: null, resuelto: false, mensaje };
 }

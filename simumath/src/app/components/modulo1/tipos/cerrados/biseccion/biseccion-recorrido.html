@@ -1,0 +1,77 @@
+<ui-card padding="md">
+  <div class="demo">
+    <div class="controles">
+      <span class="insignia">{{ etiqueta() }}</span>
+      <div class="acciones">
+        <span>Tolerancia: {{ formato(calculo().datos.tol) }}</span>
+        <button type="button" class="secundario" (click)="anterior()" [disabled]="paso() <= pasoInicial()">
+          Anterior
+        </button>
+        <button type="button" (click)="siguiente()" [disabled]="terminado()">Siguiente paso</button>
+        <button type="button" class="secundario" (click)="reiniciar()">Reiniciar</button>
+      </div>
+    </div>
+
+    <app-biseccion-grafico-svg
+      [funcion]="funcion()"
+      [iteraciones]="filas()"
+      [pasoActual]="paso() - 1"
+      [intervaloInicial]="intervaloInicial()"
+      [mostrarControles]="false"
+      [rango]="rango()"
+      [leyenda]="leyenda()"
+    />
+
+    @let fila = actual();
+    @if (mostrarDetalle()) {
+      <dl class="indicadores">
+        <div><dt>Iteración</dt><dd>{{ fila?.n ?? 0 }}</dd></div>
+        <div>
+          <dt>Ancho evaluado</dt>
+          <dd>{{ fila ? formato(fila.b - fila.a) : formato(intervaloInicial().b - intervaloInicial().a) }}</dd>
+        </div>
+        <div><dt>Aproximación <app-math tex="c" /></dt><dd>{{ fila ? formato(fila.c) : '—' }}</dd></div>
+        <div><dt>Cota <app-math tex="\frac{b-a}{2}" /></dt><dd>{{ fila ? formato(fila.error) : '—' }}</dd></div>
+      </dl>
+
+      <p class="mensaje" [class.completado]="terminado() && calculo().convergio"
+        [class.sin-convergencia]="terminado() && !calculo().convergio" role="status">{{ mensaje() }}</p>
+    }
+
+    @if (historial().length) {
+      @if (mostrarDetalle()) {
+        <p class="ayuda-tabla">{{ leyendaSignos }}</p>
+      }
+      <div class="tabla-scroll" tabindex="0" role="region" aria-label="Historial de iteraciones de bisección">
+        <table class="tabla-biseccion">
+          <caption>Intervalo y cota de error de cada punto medio</caption>
+          <thead>
+            <tr>
+              <th scope="col">n</th><th scope="col">a</th><th scope="col">b</th>
+              <th scope="col" class="columna-signo"><app-math tex="f(a)" /></th>
+              <th scope="col" class="columna-signo"><app-math tex="f(b)" /></th>
+              <th scope="col">c</th>
+              <th scope="col" class="columna-signo"><app-math tex="f(c)" /></th>
+              <th scope="col"><app-math tex="\frac{b-a}{2}" /></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (pasoFila of historial(); track pasoFila.n) {
+              <tr [class.ultima]="pasoFila === fila" [class.cumple]="calculo().filaFinal === $index">
+                <th scope="row">{{ pasoFila.n }}</th>
+                <td>{{ formato(pasoFila.a) }}</td>
+                <td>{{ formato(pasoFila.b) }}</td>
+                <td class="columna-signo"><span [class.signo-conservado]="pasoFila.extremoConservado === 'a'" [class.signo-positivo]="pasoFila.signoFa === '+'">{{ pasoFila.signoFa }}</span></td>
+                <td class="columna-signo"><span [class.signo-conservado]="pasoFila.extremoConservado === 'b'" [class.signo-positivo]="pasoFila.signoFb === '+'">{{ pasoFila.signoFb }}</span></td>
+                <td>{{ formato(pasoFila.c) }}</td>
+                <td class="columna-signo"><span [class.signo-conservado]="pasoFila.extremoConservado !== ''" [class.signo-positivo]="pasoFila.signoFc === '+'">{{ pasoFila.signoFc }}</span></td>
+                <td>{{ formato(pasoFila.error) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+    <ng-content />
+  </div>
+</ui-card>

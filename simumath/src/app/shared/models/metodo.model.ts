@@ -274,6 +274,15 @@ export interface CampoCalculadora {
 export interface RespuestaCalculadora {
   /** ¿Terminó bien? */
   exito: boolean;
+  /** Resultado de un método que no calcula raíces ni resuelve un sistema. */
+  resultado?: string;
+  etiquetaResultado?: string;
+  /** Ancho de cada subintervalo de integración, formateado. */
+  anchoPaso?: string;
+  /** Dato complementario, como el error de una integral o su ancho de paso. */
+  bondad?: string;
+  etiquetaBondad?: string;
+  detalleBondad?: string;
   /** La raíz aproximada, formateada. */
   raiz?: string;
   /**

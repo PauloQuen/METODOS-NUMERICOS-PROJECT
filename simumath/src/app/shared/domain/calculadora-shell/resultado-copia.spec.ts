@@ -41,4 +41,22 @@ describe('textoResultadoParaCopiar', () => {
     expect(texto.startsWith('Método:')).toBeFalse();
     expect(texto.startsWith('Raíz aproximada:')).toBeTrue();
   });
+
+  it('copia una integral y su medida complementaria con sus propios rótulos', () => {
+    expect(textoResultadoParaCopiar('Regla del trapecio', {
+      exito: true,
+      resultado: '0.343750',
+      etiquetaResultado: 'I ≈',
+      bondad: '0.010417',
+      detalleBondad: '(3.13%)',
+      etiquetaBondad: 'Error absoluto',
+      anchoPaso: '0.250000',
+      conclusion: '',
+    })).toBe([
+      'Método: Regla del trapecio',
+      'I ≈: 0.343750',
+      'Error absoluto: 0.010417 (3.13%)',
+      'Ancho de cada subintervalo h: 0.250000',
+    ].join('\n'));
+  });
 });

@@ -1,0 +1,32 @@
+<main class="seccion-portal">
+  <a class="seccion-portal__volver" routerLink="/home">← Volver al portal</a>
+  <header class="seccion-portal__encabezado uso-ia__encabezado">
+    <p class="seccion-portal__etiqueta">Transparencia del proyecto</p>
+    <h1>Uso de IA</h1>
+    <p>Herramientas de inteligencia artificial utilizadas y aportes por módulo.</p>
+  </header>
+
+  <div class="seccion-portal__tarjetas uso-ia__tarjetas">
+    @for (modulo of modulos; track modulo.id) {
+      @let datos = registro[modulo.id];
+      <ui-card>
+        <article class="registro-ia" [attr.aria-labelledby]="'uso-ia-' + modulo.id">
+          <header>
+            <p class="seccion-portal__etiqueta">{{ modulo.etiqueta }}</p>
+            <h2 [id]="'uso-ia-' + modulo.id">{{ modulo.nombre }}</h2>
+          </header>
+
+          @if (datos) {
+            <p><strong>Herramienta de IA:</strong> {{ datos.herramienta }}</p>
+            <ul aria-label="Aportes del módulo">
+              @for (aporte of datos.aportes; track aporte) {
+                <li>{{ aporte }}</li>
+              }
+            </ul>
+          }
+        </article>
+      </ui-card>
+    }
+  </div>
+</main>
+<app-footer />

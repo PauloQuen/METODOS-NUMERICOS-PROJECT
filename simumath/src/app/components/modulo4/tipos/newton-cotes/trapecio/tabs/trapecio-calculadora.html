@@ -2,10 +2,9 @@
   <header class="calc-m4__encabezado">
     <h2 class="calc-m4__titulo">Calculadora del trapecio compuesto</h2>
     <p class="calc-m4__intro">
-      Escribí la función, el intervalo y la cantidad de subintervalos. La tabla muestra cada nodo con
-      su coeficiente (1 en los extremos, 2 en los interiores) y su aporte; el gráfico sombrea cada
-      trapecio y resalta el que estás mirando. Si ingresás el valor exacto, se calcula el error
-      absoluto y relativo.
+      Escribí la función, el intervalo y la cantidad de subintervalos. Avanzá paso a paso para ver
+      cómo se suman las áreas con signo y compara el acumulado con la fórmula compuesta.
+      Si ingresás el valor exacto, también se muestra el cálculo del error.
     </p>
   </header>
 
@@ -13,47 +12,38 @@
     <app-panel-calculadora-integracion
       [campos]="campos"
       [(valores)]="valores"
-      [respuesta]="estado()?.respuesta ?? null"
       (calcular)="alCalcular($event)"
       (limpiar)="alLimpiar()"
     />
 
     @if (estado(); as e) {
-      @if (e.filas.length > 0) {
-        <div class="calc-m4__columna-derecha">
-          <ui-card padding="lg">
-            <h3 class="calc-m4__titulo-seccion">Área y trapecios</h3>
-            <app-grafico-metodo
-              [funcion]="funcion()"
-              [iteraciones]="e.filas"
-              [pasoActual]="paso()"
-              [rango]="rango()"
-              [dibujarAntes]="dibujo()?.antes"
-              [dibujarMetodo]="dibujo()?.despues"
-              leyenda="f(x) y la suma de trapecios"
-            />
+      <section class="calc-m4__resolucion" aria-labelledby="trapecio-calculadora-resolucion">
+        <h3 class="calc-m4__titulo-seccion" id="trapecio-calculadora-resolucion">Resolución paso a paso</h3>
+        @if (e.resultadoNumerico) {
+          <app-trapecio-demostracion
+            idGrafica="trapecio-calculadora"
+            tituloGrafica="Curva de la función y suma de trapecios"
+            [datos]="e.datos"
+            [calculo]="e"
+          >
+            <div class="resolucion__respuesta">
+              <ng-container [ngTemplateOutlet]="plantillaRespuesta" />
+            </div>
+          </app-trapecio-demostracion>
+        } @else {
+          <ui-card padding="md">
+            <ng-container [ngTemplateOutlet]="plantillaRespuesta" />
           </ui-card>
-
-          <ui-card padding="lg">
-            <h3 class="calc-m4__titulo-seccion">Paso a paso</h3>
-            <app-pasos-control
-              [total]="total()"
-              [paso]="paso()"
-              [texto]="textoDelPaso()"
-              (pasoCambiado)="alCambiarPaso($event)"
-            />
-          </ui-card>
-        </div>
-      }
+        }
+      </section>
     }
   </div>
-
-  @if (estado(); as e) {
-    @if (e.filas.length > 0) {
-      <ui-card padding="lg">
-        <h3 class="calc-m4__titulo-seccion">Tabla de nodos, coeficientes y suma</h3>
-        <app-iteration-table [columns]="columnas" [rows]="e.filas" />
-      </ui-card>
-    }
-  }
 </div>
+
+<ng-template #plantillaRespuesta>
+  <app-calculadora-shell
+    [soloRespuesta]="true"
+    [respuesta]="respuesta()"
+    metodo="Regla del trapecio"
+  />
+</ng-template>

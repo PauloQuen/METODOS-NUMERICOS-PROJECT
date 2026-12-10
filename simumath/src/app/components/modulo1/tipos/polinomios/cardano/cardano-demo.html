@@ -1,21 +1,23 @@
 <div class="tarjeta demo cardano-demo">
-  <section class="cardano-demo__caso" aria-live="polite" aria-label="Cúbica aplicada, valor del discriminante y caso de Cardano">
-    <span>Cúbica aplicada</span>
-    <p class="cardano-demo__ecuacion">{{ ecuacionTex() }}</p>
-    @if (coeficientesTexto()) {
-      <p class="cardano-demo__coeficientes">{{ coeficientesTexto() }}</p>
-    }
-    <div class="cardano-demo__discriminante">
-      <span>Discriminante</span>
-      <p class="cardano-demo__delta-linea">{{ discriminanteLinea() }}</p>
-      <p class="cardano-demo__etiqueta-caso">{{ casoEtiqueta() }}</p>
-    </div>
-  </section>
+  @if (mostrarDetalle()) {
+    <section class="cardano-demo__caso" aria-live="polite" aria-label="Cúbica aplicada, valor del discriminante y caso de Cardano">
+      <span>Cúbica aplicada</span>
+      <p class="cardano-demo__ecuacion">{{ ecuacionTex() }}</p>
+      @if (coeficientesTexto()) {
+        <p class="cardano-demo__coeficientes">{{ coeficientesTexto() }}</p>
+      }
+      <div class="cardano-demo__discriminante">
+        <span>Discriminante</span>
+        <p class="cardano-demo__delta-linea">{{ discriminanteLinea() }}</p>
+        <p class="cardano-demo__etiqueta-caso">{{ casoEtiqueta() }}</p>
+      </div>
+    </section>
+  }
 
   <figure class="cardano-demo__figura">
     <svg class="grafica" viewBox="0 0 600 300" role="img"
-      [attr.aria-label]="'Gráfica estática de ' + ejemplo().ecuacion + '. ' + raices().length + ' raíces reales.'">
-      <title>Curva y raíces reales de {{ ejemplo().ecuacion }}</title>
+      [attr.aria-label]="'Gráfica estática de ' + ecuacion() + '. ' + raices().length + ' raíces reales.'">
+      <title>Curva y raíces reales de {{ ecuacion() }}</title>
       <desc>Esta gráfica no anima iteraciones. Muestra desde el inicio todas las raíces reales calculadas por la fórmula de Cardano.</desc>
       <line class="eje" x1="48" x2="550" [attr.y1]="escala().py(0)" [attr.y2]="escala().py(0)" />
       @if (escala().xmin <= 0 && escala().xmax >= 0) {
@@ -41,22 +43,25 @@
     </svg>
   </figure>
 
-  <section class="cardano-demo__desarrollo" aria-label="Pasos algebraicos de Cardano" aria-live="polite">
+  <section class="cardano-demo__desarrollo" [class.cardano-demo__desarrollo--compacto]="!mostrarDetalle()"
+    aria-label="Pasos algebraicos de Cardano" aria-live="polite">
     <header class="cardano-demo__desarrollo-cabecera">
       <div>
         <span class="insignia">Cardano · desarrollo algebraico</span>
         <h3>Desarrollo de la fórmula</h3>
       </div>
       <div class="acciones">
+        <button type="button" class="secundario" (click)="anterior()" [disabled]="paso() <= pasoInicial()">Anterior</button>
         <button type="button" (click)="siguiente()" [disabled]="terminado()">Siguiente paso</button>
         <button type="button" class="secundario" (click)="reiniciar()">Reiniciar</button>
       </div>
     </header>
 
-    <p class="mensaje" [class.completado]="terminado() && resultado().resuelto" role="status">{{ estadoPaso() }}</p>
-
-    @if (!filas().length) {
-      <p class="cardano-demo__inicio">Las raíces de la gráfica ya están calculadas. Pulsa «Siguiente paso» para desplegar las cuentas, una etapa a la vez.</p>
+    @if (mostrarDetalle()) {
+      <p class="mensaje" [class.completado]="terminado() && resultado().resuelto" role="status">{{ estadoPaso() }}</p>
+      @if (!filas().length) {
+        <p class="cardano-demo__inicio">Las raíces de la gráfica ya están calculadas. Pulsa «Siguiente paso» para desplegar las cuentas, una etapa a la vez.</p>
+      }
     }
     <ol class="cardano-demo__pasos">
       @for (fila of desarrollo(); track $index; let ultima = $last) {
@@ -73,4 +78,5 @@
       }
     </ol>
   </section>
+  <ng-content />
 </div>

@@ -61,11 +61,11 @@ export const CAMPOS_CALCULADORA: CampoCalculadora[] = [
   },
 ];
 
-export const DATOS_POR_DEFECTO: DatosCalculo = {
+export const DATOS_POR_DEFECTO = {
   funcion: '(x + 2)^(1/3)',
   x0: 1.5,
   tol: 0.000001,
   maxIter: 100,
-};
+} satisfies DatosCalculo;
 
 export const RANGO_X_POR_DEFECTO = { min: 0, max: 2.5 };

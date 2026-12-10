@@ -1,36 +1,51 @@
-<ui-card>
-  <h3 class="shell__titulo">Parámetros del problema</h3>
+@if (soloRespuesta()) {
+  @if (mostrarRespuesta()) {
+    <ng-container [ngTemplateOutlet]="detalleRespuesta" />
+  }
+} @else {
+  <ng-container [ngTemplateOutlet]="parametros" />
+  @if (mostrarRespuesta() && respuesta()) {
+    <ui-card>
+      <ng-container [ngTemplateOutlet]="detalleRespuesta" />
+    </ui-card>
+  }
+}
 
-  <form class="shell__formulario" (submit)="alCalcular(); $event.preventDefault()">
-    @for (campo of campos(); track campo.key) {
-      <div class="shell__campo">
-        <app-form-field
-          [label]="campo.etiqueta"
-          [placeholder]="campo.placeholder ?? ''"
-          [type]="campo.tipo"
-          [multilinea]="campo.multilinea ?? false"
-          [filas]="campo.filas ?? 4"
-          [hint]="campo.ayuda"
-          [value]="valorDe(campo.key)"
-          (valueChange)="alCambiar(campo.key, $event)"
-          (enter)="alCalcular()"
-        />
-
-        @if (campo.requisito) {
-          <p class="shell__requisito">{{ campo.requisito }}</p>
-        }
-      </div>
-    }
-
-    <div class="shell__acciones">
-      <button type="submit" class="shell__boton shell__boton--calcular">Calcular</button>
-      <button type="button" class="shell__boton" (click)="alLimpiar()">Limpiar</button>
-    </div>
-  </form>
-</ui-card>
-
-@if (respuesta(); as r) {
+<ng-template #parametros>
   <ui-card>
+    <h3 class="shell__titulo">Parámetros del problema</h3>
+
+    <form class="shell__formulario" (submit)="alCalcular(); $event.preventDefault()">
+      @for (campo of campos(); track campo.key) {
+        <div class="shell__campo">
+          <app-form-field
+            [label]="campo.etiqueta"
+            [placeholder]="campo.placeholder ?? ''"
+            [type]="campo.tipo"
+            [multilinea]="campo.multilinea ?? false"
+            [filas]="campo.filas ?? 4"
+            [hint]="campo.ayuda"
+            [value]="valorDe(campo.key)"
+            (valueChange)="alCambiar(campo.key, $event)"
+            (enter)="alCalcular()"
+          />
+
+          @if (campo.requisito) {
+            <p class="shell__requisito">{{ campo.requisito }}</p>
+          }
+        </div>
+      }
+
+      <div class="shell__acciones">
+        <button type="submit" class="shell__boton shell__boton--calcular">Calcular</button>
+        <button type="button" class="shell__boton" (click)="alLimpiar()">Limpiar</button>
+      </div>
+    </form>
+  </ui-card>
+</ng-template>
+
+<ng-template #detalleRespuesta>
+  @if (respuesta(); as r) {
     <div class="shell__respuesta-encabezado">
       <h3 class="shell__titulo">Respuesta</h3>
 
@@ -58,6 +73,12 @@
 
     @if (r.exito) {
       <div class="shell__resultados">
+        @if (r.resultado) {
+          <div class="shell__dato">
+            <span class="shell__dato-label">{{ r.etiquetaResultado || 'Resultado' }}</span>
+            <span class="shell__dato-valor shell__dato-valor--destacado">{{ r.resultado }}</span>
+          </div>
+        }
         @if (r.raiz) {
           <div class="shell__dato">
             <span class="shell__dato-label">Raíz aproximada</span>
@@ -87,9 +108,24 @@
             <span class="shell__dato-valor">{{ r.error }}</span>
           </div>
         }
+        @if (r.bondad) {
+          <div class="shell__dato">
+            <span class="shell__dato-label">{{ r.etiquetaBondad || 'Calidad del resultado' }}</span>
+            <span class="shell__dato-valor">{{ r.bondad }}</span>
+            @if (r.detalleBondad) {
+              <span class="shell__dato-valor shell__dato-detalle">{{ r.detalleBondad }}</span>
+            }
+          </div>
+        }
+        @if (r.anchoPaso) {
+          <div class="shell__dato">
+            <span class="shell__dato-label">Ancho de cada subintervalo h</span>
+            <span class="shell__dato-valor">{{ r.anchoPaso }}</span>
+          </div>
+        }
       </div>
     } @else {
       <p class="shell__error" role="alert">{{ r.conclusion }}</p>
     }
-  </ui-card>
-}
+  }
+</ng-template>

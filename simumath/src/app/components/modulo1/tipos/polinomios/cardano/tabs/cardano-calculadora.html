@@ -10,51 +10,31 @@
 
   <div class="calculadora__grilla">
     <app-calculadora-shell
+      #parametros
       [campos]="campos"
       [(valores)]="valores"
       [respuesta]="respuesta()"
+      [mostrarRespuesta]="false"
       metodo="Cardano"
       (calcular)="alCalcular($event)"
       (limpiar)="alLimpiar()"
     />
 
-    @if (hayCalculo()) {
-      <div class="calculadora__columna-derecha">
-        <ui-card padding="lg">
-          <h3 class="seccion__titulo">Gráfico</h3>
-          <app-grafico-metodo
-            [funcion]="funcion()"
-            [iteraciones]="filas()"
-            [pasoActual]="paso()"
-            [rango]="rango()"
-            [dibujarMetodo]="dibujar"
-            [raiz]="raices()[0]"
-            leyenda="Cardano: marcas de las raíces reales obtenidas por fórmula"
-          />
-        </ui-card>
-        <ui-card padding="lg">
-          <h3 class="seccion__titulo">Paso a paso</h3>
-          <app-pasos-control
-            [total]="total()"
-            [paso]="paso()"
-            [texto]="textoDelPaso()"
-            [etiquetaDePaso]="'Paso'"
-            (pasoCambiado)="alCambiarPaso($event)"
-          />
-        </ui-card>
-      </div>
+    @if (calculo(); as resultado) {
+      <section class="calculadora__resolucion" aria-labelledby="cardano-calculadora-resolucion">
+        <h3 class="seccion__titulo" id="cardano-calculadora-resolucion">Resolución paso a paso</h3>
+        @if (resultado.resuelto) {
+          <app-cardano-demo [resultado]="resultado" [mostrarPrimerPaso]="true" [mostrarDetalle]="false">
+            <div class="resolucion__respuesta">
+              <ng-container [ngTemplateOutlet]="parametros.plantillaRespuesta()" />
+            </div>
+          </app-cardano-demo>
+        } @else {
+          <ui-card padding="md">
+            <ng-container [ngTemplateOutlet]="parametros.plantillaRespuesta()" />
+          </ui-card>
+        }
+      </section>
     }
   </div>
-
-  @if (hayCalculo()) {
-    <ui-card padding="lg">
-      <h3 class="seccion__titulo">Pasos (resolución paso a paso)</h3>
-      <app-iteration-table
-        [columns]="columnas"
-        [rows]="filas()"
-        [highlightRowIndex]="undefined"
-        [highlightBadge]="''"
-      />
-    </ui-card>
-  }
 </div>

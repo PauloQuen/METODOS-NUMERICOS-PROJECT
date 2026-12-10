@@ -154,6 +154,7 @@ export class TrapecioService {
       a: datos.a,
       b: datos.b,
       n: r.n,
+      resultadoNumerico: r,
       h: r.h,
       integral: r.integral,
       exacto: r.exacto,
@@ -180,6 +181,7 @@ export class TrapecioService {
 export interface TrapecioEstado extends IntegracionVista {
   /** Qué datos se usaron para calcular. */
   datos: DatosModulo4;
+  resultadoNumerico?: ResultadoTrapecio;
   /** Suma ponderada (la fila Σ). */
   suma: number;
   /** La respuesta formateada para la calculadora. */

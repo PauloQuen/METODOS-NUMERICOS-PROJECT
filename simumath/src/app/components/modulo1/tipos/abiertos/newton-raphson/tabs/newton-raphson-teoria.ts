@@ -141,6 +141,10 @@ export class NewtonRaphsonTeoria {
     return x.toFixed(6).replace(/\.?0+$/, '').replace('.', ',');
   }
 
+  anterior(): void {
+    this.paso.update(paso => Math.max(0, paso - 1));
+  }
+
   siguiente(): void {
     if (!this.terminado()) this.paso.update((paso) => paso + 1);
   }

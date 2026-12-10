@@ -67,6 +67,7 @@
             <option value="0.001">0,001</option>
             <option value="0.000001">0,000001</option>
           </select>
+          <button type="button" class="secundario" (click)="anterior()" [disabled]="!filas().length">Anterior</button>
           <button type="button" (click)="siguiente()" [disabled]="terminado()">Siguiente paso</button>
           <button type="button" class="secundario" (click)="reiniciar()">Reiniciar</button>
         </div>
@@ -80,8 +81,9 @@
       <div class="dg">
         <svg class="grafica" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Gráfica de iteraciones de punto fijo: telaraña contra la diagonal">
           <defs>
-            <marker id="pf-flecha" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-              <path d="M0 0L10 5L0 10z" fill="var(--color-metodo)" />
+            <marker id="pf-flecha" markerUnits="userSpaceOnUse" viewBox="0 0 9 7"
+              refX="9" refY="3.5" markerWidth="9" markerHeight="7" orient="auto">
+              <path d="M0 0L9 3.5L0 7Z" fill="var(--color-metodo)" />
             </marker>
             <clipPath id="pf-recorte"><rect [attr.x]="L" [attr.y]="T" [attr.width]="R - L" [attr.height]="B - T" /></clipPath>
           </defs>

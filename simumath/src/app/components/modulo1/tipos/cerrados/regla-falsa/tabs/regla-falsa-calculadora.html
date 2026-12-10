@@ -12,57 +12,40 @@
 
   <div class="calculadora__grilla">
     <app-calculadora-shell
+      #parametros
       [campos]="campos"
       [(valores)]="valores"
       [respuesta]="estado()?.respuesta ?? null"
+      [mostrarRespuesta]="false"
       metodo="Regla falsa"
       (calcular)="alCalcular($event)"
       (limpiar)="alLimpiar()"
     />
 
     @if (estado(); as e) {
-      @if (e.filas.length > 0) {
-        <div class="calculadora__columna-derecha">
-          <ui-card padding="lg">
-            <h3 class="seccion__titulo">Gráfico</h3>
-            <app-grafico-metodo
-              [funcion]="funcion()"
-              [iteraciones]="e.filas"
-              [pasoActual]="paso()"
-              [rango]="rango()"
-              [dibujarMetodo]="dibujar"
-              [raiz]="e.raiz"
-              leyenda="Regla falsa: la cuerda une (a,f(a)) y (b,f(b)) y cruza el eje en c"
-            />
+      <section class="calculadora__resolucion" aria-labelledby="regla-falsa-calculadora-resolucion">
+        <h3 class="seccion__titulo" id="regla-falsa-calculadora-resolucion">Resolución paso a paso</h3>
+        @if (e.resultadoNumerico.filas.length) {
+          <app-regla-falsa-recorrido
+            [resultado]="e.resultadoNumerico"
+            [funcion]="funcion()"
+            [rango]="rango()"
+            [leyenda]="e.datos.funcion"
+            [tolerancia]="tolerancia()"
+            etiqueta="Regla falsa · cálculo"
+            [mostrarPrimerPaso]="true"
+            [mostrarDetalle]="false"
+          >
+            <div class="resolucion__respuesta">
+              <ng-container [ngTemplateOutlet]="parametros.plantillaRespuesta()" />
+            </div>
+          </app-regla-falsa-recorrido>
+        } @else {
+          <ui-card padding="md">
+            <ng-container [ngTemplateOutlet]="parametros.plantillaRespuesta()" />
           </ui-card>
-          <ui-card padding="lg">
-            <h3 class="seccion__titulo">Paso a paso</h3>
-            <app-pasos-control
-              [total]="total()"
-              [paso]="paso()"
-              [texto]="textoDelPaso()"
-              (pasoCambiado)="alCambiarPaso($event)"
-            />
-          </ui-card>
-        </div>
-      }
+        }
+      </section>
     }
   </div>
-
-  @if (estado(); as e) {
-    @if (e.filas.length > 0) {
-      <ui-card padding="lg">
-        <h3 class="seccion__titulo">Iteraciones</h3>
-        <p class="ayuda-tabla">{{ leyendaValores }}</p>
-        <app-iteration-table
-          [columns]="columnas"
-          [rows]="e.filas"
-          [highlightRowIndex]="e.filaFinal"
-          [highlightBadge]="e.filaFinal !== undefined ? 'criterio cumplido' : ''"
-        />
-      </ui-card>
-
-
-    }
-  }
 </div>

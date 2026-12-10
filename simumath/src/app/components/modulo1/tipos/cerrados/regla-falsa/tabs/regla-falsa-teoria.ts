@@ -111,6 +111,9 @@ export class ReglaFalsaTeoria {
     if (x == null || !Number.isFinite(x)) return '—';
     return x.toLocaleString('es-PE', { style: 'percent', maximumFractionDigits: 6 });
   }
+  anterior(): void {
+    this.paso.update((paso) => Math.max(0, paso - 1));
+  }
   siguiente(): void {
     if (!this.terminado()) this.paso.update((paso) => paso + 1);
   }

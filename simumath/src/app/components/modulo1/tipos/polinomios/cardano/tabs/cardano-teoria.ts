@@ -1,7 +1,8 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { MathFormula } from '../../../../../../shared/math/math';
 import { TEORIA_CARDANO } from '../cardano.contenido';
 import { CardanoDemo } from '../cardano-demo';
+import { CardanoService } from '../cardano.service';
 
 @Component({
   selector: 'app-cardano-teoria',
@@ -11,6 +12,7 @@ import { CardanoDemo } from '../cardano-demo';
   styleUrls: ['./cardano-teoria.scss', '../../../abiertos/newton-raphson/tabs/newton-raphson-teoria.scss'],
 })
 export class CardanoTeoria {
+  private readonly servicio = inject(CardanoService);
   readonly teoria = TEORIA_CARDANO;
   readonly formulaTex = String.raw`t=\sqrt[3]{-\frac{q}{2}+\sqrt{\Delta}}+\sqrt[3]{-\frac{q}{2}-\sqrt{\Delta}},\quad x=t-\frac{b}{3a}`;
   readonly caso = signal(0);
@@ -24,4 +26,5 @@ export class CardanoTeoria {
     ecuacion: this.casos[this.caso()].ecuacion,
     calculo: { funcion: this.casos[this.caso()].funcion },
   }));
+  readonly resultado = computed(() => this.servicio.calcularEjemplo(this.demostracion()));
 }
