@@ -1,0 +1,104 @@
+@use '../estilos/ejemplos-modulo3';
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.ejemplo-card__encabezado {
+  display: grid;
+  gap: var(--e-1);
+}
+
+.ejemplo-card__seccion {
+  display: grid;
+  gap: var(--e-3);
+  align-content: start;
+}
+
+.eje-cero {
+  stroke: var(--c-borde);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+
+.curva-polinomio {
+  fill: none;
+  stroke: var(--c-primario);
+  stroke-width: 2.6;
+}
+
+.curva-polinomio--referencia {
+  opacity: 0.42;
+}
+
+.curva-parcial {
+  fill: none;
+  stroke: var(--c-ok-texto);
+  stroke-width: 2.5;
+}
+
+.curva-aporte {
+  fill: none;
+  stroke: var(--c-acento);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.guia-eval {
+  stroke: var(--c-error-texto);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.nodo-sumado {
+  fill: var(--c-primario);
+  stroke: var(--c-superficie);
+  stroke-width: 1.5;
+}
+
+.nodo-activo {
+  fill: var(--c-acento);
+  stroke: var(--c-superficie);
+  stroke-width: 1.5;
+}
+
+.nodo-anillo {
+  fill: none;
+  stroke: var(--c-acento);
+  stroke-width: 2;
+}
+
+.nodo-pendiente {
+  fill: var(--c-superficie);
+  stroke: var(--c-primario);
+  stroke-width: 2;
+}
+
+.punto-eval {
+  fill: var(--c-error-texto);
+  stroke: var(--c-superficie);
+  stroke-width: 2;
+}
+
+.punto-parcial {
+  fill: var(--c-ok-texto);
+  stroke: var(--c-superficie);
+  stroke-width: 1.5;
+}
+
+.muestra--polinomio {
+  background: var(--c-primario);
+}
+
+.muestra--parcial {
+  background: var(--c-ok-texto);
+}
+
+.muestra--aporte {
+  background: repeating-linear-gradient(90deg, var(--c-acento) 0 4px, transparent 4px 7px);
+}
+
+.punto--eval {
+  background: var(--c-error-texto);
+}
