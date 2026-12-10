@@ -1,0 +1,377 @@
+@let ej = ejemplo();
+
+<article class="ejemplo-card" [attr.aria-labelledby]="baseId() + '-titulo'">
+  <header class="ejemplo-card__encabezado">
+    <p class="etiqueta">
+      Ejemplo {{ indice() + 1 }} de {{ total() }} ·
+      {{ esCasuistica() ? 'Casuística aplicada' : 'Caso numérico' }}
+    </p>
+    <h3 class="ejemplo-card__titulo" [id]="baseId() + '-titulo'">
+      <app-math-texto [texto]="ej.titulo" />
+    </h3>
+  </header>
+
+  @if (esCasuistica() && ej.enunciado) {
+    <section class="ejemplo-card__seccion">
+      <h4 class="ejemplo-card__h4">Enunciado</h4>
+      <p><app-math-texto [texto]="ej.enunciado" /></p>
+    </section>
+  }
+
+  @if (esCasuistica() && ej.extraccion; as ext) {
+    <section class="ejemplo-card__seccion extraccion">
+      <h4 class="ejemplo-card__h4">Extracción de datos</h4>
+      <p><app-math-texto [texto]="ext.busqueda" /></p>
+      <div class="tabla-scroll" tabindex="0" role="region" aria-label="Datos extraídos del enunciado">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Símbolo</th>
+              <th scope="col">Valor</th>
+              <th scope="col">¿Qué es?</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (dato of ext.datos; track dato.simbolo) {
+              <tr>
+                <th scope="row"><app-math-texto [texto]="dato.simbolo" /></th>
+                <td><app-math-texto [texto]="dato.valor" /></td>
+                <td><app-math-texto [texto]="dato.queEs" /></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p><app-math-texto [texto]="ext.formulacion" /></p>
+    </section>
+  }
+
+  <div class="contexto">
+    <section class="tarjeta ejemplo-card__seccion">
+      <h4 class="ejemplo-card__h4">Planteamiento</h4>
+      <p><app-math-texto [texto]="ej.planteamiento" /></p>
+      <div class="contexto__formula">
+        <app-math [display]="true" [tex]="polinomioTex()" />
+      </div>
+      <ul class="datos-ejemplo">
+        @for (p of puntos(); track $index) {
+          <li>
+            <app-math [tex]="'(x_{' + $index + '},\\,y_{' + $index + '}) = (' + fmt(p.x, 4) + ',\\,' + fmt(p.y, 4) + ')'" />
+          </li>
+        }
+        @if (tieneEvaluacion()) {
+          <li>
+            <strong>Evaluar en:</strong>
+            <app-math [tex]="'x^* = ' + fmt(evaluarEn(), 4)" />
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="tarjeta ejemplo-card__seccion">
+      <h4 class="ejemplo-card__h4">Interpretación</h4>
+      <p><app-math-texto [texto]="ej.interpretacion" /></p>
+    </section>
+  </div>
+
+  <section [attr.aria-labelledby]="baseId() + '-demo'">
+    <h4 class="ejemplo-card__h4" [id]="baseId() + '-demo'">Pruébalo paso a paso</h4>
+
+    <div class="tarjeta demo">
+      <div class="controles">
+        <span class="insignia">
+          Polinomio de grado ≤ {{ gradoMaximo() }} ({{ puntos().length }} nodos)
+        </span>
+
+        <div class="acciones">
+          <label class="comparar-toggle">
+            <input
+              type="checkbox"
+              [checked]="mostrarAporte()"
+              (change)="cambiarMostrarAporte($event)"
+            />
+            Mostrar aporte individual <app-math tex="y_i\,L_i(x)" />
+          </label>
+
+          <button type="button" class="secundario" (click)="anterior()" [disabled]="paso() <= 0">
+            Paso anterior
+          </button>
+          <button type="button" (click)="siguiente()" [disabled]="terminado()">
+            Siguiente paso
+          </button>
+          <button type="button" class="secundario" (click)="verTodo()" [disabled]="terminado()">
+            Ver todo
+          </button>
+          <button type="button" class="secundario" (click)="reiniciar()" [disabled]="paso() === 0">
+            Reiniciar
+          </button>
+        </div>
+      </div>
+
+      <svg
+        class="grafica"
+        viewBox="0 0 600 300"
+        role="img"
+        [attr.aria-labelledby]="baseId() + '-grafica-titulo ' + baseId() + '-grafica-desc'"
+      >
+        <title [id]="baseId() + '-grafica-titulo'">
+          Gráfica de Lagrange para {{ ej.titulo }}
+        </title>
+        <desc [id]="baseId() + '-grafica-desc'">
+          Polinomio interpolante, suma parcial en el paso {{ paso() }} de {{ totalPasos() }} y nodos de datos.
+        </desc>
+
+        <defs>
+          <clipPath [id]="clipId()">
+            <rect
+              [attr.x]="vista.izq"
+              [attr.y]="vista.arriba"
+              [attr.width]="vista.der - vista.izq"
+              [attr.height]="vista.abajo - vista.arriba"
+            />
+          </clipPath>
+        </defs>
+
+        @for (mx of escala().marcasX; track mx) {
+          <line
+            class="rejilla"
+            [attr.x1]="escala().px(mx).toFixed(2)"
+            [attr.x2]="escala().px(mx).toFixed(2)"
+            [attr.y1]="vista.arriba"
+            [attr.y2]="vista.abajo"
+          />
+          <text [attr.x]="escala().px(mx).toFixed(2)" y="274" text-anchor="middle">
+            {{ fmt(mx, 2) }}
+          </text>
+        }
+
+        @for (my of escala().marcasY; track my) {
+          <line
+            class="rejilla"
+            [attr.x1]="vista.izq"
+            [attr.x2]="vista.der"
+            [attr.y1]="escala().py(my).toFixed(2)"
+            [attr.y2]="escala().py(my).toFixed(2)"
+          />
+          <text x="48" [attr.y]="(escala().py(my) + 4).toFixed(2)" text-anchor="end">
+            {{ fmt(my, 2) }}
+          </text>
+        }
+
+        @if (ejeCeroX(); as cx0) {
+          <line class="eje-cero" [attr.x1]="cx0" [attr.x2]="cx0" [attr.y1]="vista.arriba" [attr.y2]="vista.abajo" />
+        }
+        @if (ejeCeroY(); as cy0) {
+          <line class="eje-cero" [attr.x1]="vista.izq" [attr.x2]="vista.der" [attr.y1]="cy0" [attr.y2]="cy0" />
+        }
+
+        <line class="eje" [attr.x1]="vista.izq" [attr.x2]="vista.izq" [attr.y1]="vista.arriba" [attr.y2]="vista.abajo" />
+        <line class="eje" [attr.x1]="vista.izq" [attr.x2]="vista.der" [attr.y1]="vista.abajo" [attr.y2]="vista.abajo" />
+
+        <g [attr.clip-path]="'url(#' + clipId() + ')'">
+          @if (curvaPolinomioPath(); as dPoli) {
+            <path
+              class="curva-polinomio"
+              [class.curva-polinomio--referencia]="paso() >= 1 && !terminado()"
+              [attr.d]="dPoli"
+            />
+          }
+
+          @if (curvaParcialPath(); as dParcial) {
+            <path class="curva-parcial" [attr.d]="dParcial" />
+          }
+
+          @if (curvaAportePath(); as dAporte) {
+            <path class="curva-aporte" [attr.d]="dAporte" />
+          }
+
+          @if (evalSvg(); as ev) {
+            <line
+              class="guia-eval"
+              [attr.x1]="ev.cx"
+              [attr.x2]="ev.cx"
+              [attr.y1]="vista.arriba"
+              [attr.y2]="vista.abajo"
+            />
+            @if (ev.parcialCy !== null) {
+              <circle class="punto-parcial" [attr.cx]="ev.cx" [attr.cy]="ev.parcialCy" r="4.5">
+                <title>Suma parcial S({{ fmt(ev.x, 3) }}) = {{ fmt(ev.parcialY ?? 0, 5) }}</title>
+              </circle>
+            }
+          }
+        </g>
+
+        @for (nodo of nodosSvg(); track nodo.i) {
+          @if (nodo.activo) {
+            <circle class="nodo-anillo" [attr.cx]="nodo.cx" [attr.cy]="nodo.cy" r="8.5" />
+          }
+          <circle
+            [attr.class]="nodo.activo ? 'nodo-activo' : nodo.sumado ? 'nodo-sumado' : 'nodo-pendiente'"
+            [attr.cx]="nodo.cx"
+            [attr.cy]="nodo.cy"
+            [attr.r]="nodo.activo ? 5.5 : 4.5"
+          >
+            <title>Nodo i={{ nodo.i }}: ({{ fmt(nodo.x, 4) }}, {{ fmt(nodo.y, 4) }})</title>
+          </circle>
+        }
+
+        @if (evalSvg(); as ev) {
+          <circle class="punto-eval" [attr.cx]="ev.cx" [attr.cy]="ev.cy" r="6">
+            <title>Evaluado: P({{ fmt(ev.x, 4) }}) = {{ fmt(ev.y, 5) }}</title>
+          </circle>
+        }
+      </svg>
+
+      <div class="leyenda-svg" aria-label="Leyenda del gráfico">
+        <span class="leyenda-svg__item">
+          <span class="leyenda-svg__muestra muestra--polinomio"></span>
+          Polinomio completo <app-math tex="P(x)" />
+        </span>
+        @if (paso() >= 1 && !terminado()) {
+          <span class="leyenda-svg__item">
+            <span class="leyenda-svg__muestra muestra--parcial"></span>
+            Suma parcial <app-math [tex]="'S_{' + paso() + '}(x)'" />
+          </span>
+        }
+        @if (paso() >= 1 && mostrarAporte()) {
+          <span class="leyenda-svg__item">
+            <span class="leyenda-svg__muestra muestra--aporte"></span>
+            Aporte <app-math [tex]="'y_{' + (paso() - 1) + '}\\,L_{' + (paso() - 1) + '}(x)'" />
+          </span>
+        }
+        @if (tieneEvaluacion()) {
+          <span class="leyenda-svg__item">
+            <span class="leyenda-svg__punto punto--eval"></span>
+            Evaluación en <app-math [tex]="'x^* = ' + fmt(evaluarEn(), 4)" />
+          </span>
+        }
+      </div>
+
+      <div class="operacion-actual">
+        <div class="operacion-actual__etapa">
+          <strong>
+            @if (paso() === 0) {
+              Planteamiento de Lagrange
+            } @else {
+              Paso {{ paso() }} de {{ totalPasos() }} · Nodo
+              <app-math [tex]="'i = ' + (paso() - 1)" />
+            }
+          </strong>
+          <span class="insignia">Grado ≤ {{ gradoMaximo() }}</span>
+        </div>
+
+        @if (paso() === 0) {
+          <div class="operacion-actual__formula">
+            <app-math [display]="true" [tex]="polinomioTex()" />
+          </div>
+          <div class="operacion-actual__lista">
+            <div class="operacion-actual__item">
+              <app-math [tex]="puntosListaTex()" />
+            </div>
+          </div>
+        } @else {
+          <div class="operacion-actual__formula">
+            <app-math [display]="true" [tex]="baseSimbolicaTex()" />
+          </div>
+          <div class="operacion-actual__lista">
+            @if (baseNumericaTex(); as baseNum) {
+              <div class="operacion-actual__item">
+                <app-math [display]="true" [tex]="baseNum" />
+              </div>
+            }
+            <div class="operacion-actual__item">
+              <app-math [display]="true" [tex]="aporteTex()" />
+            </div>
+            @if (acumuladoTex(); as acum) {
+              <div class="operacion-actual__item">
+                <app-math [display]="true" [tex]="acum" />
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <dl class="indicadores">
+        <div>
+          <dt>Paso</dt>
+          <dd>{{ paso() }} de {{ totalPasos() }}</dd>
+        </div>
+        <div>
+          <dt>Base <app-math tex="L_i(x^*)" /></dt>
+          <dd>{{ filaActiva() && tieneEvaluacion() ? fmt(filaActiva()!.li, 5) : '—' }}</dd>
+        </div>
+        <div>
+          <dt>Aporte <app-math tex="y_i\,L_i(x^*)" /></dt>
+          <dd>{{ filaActiva() && tieneEvaluacion() ? fmt(filaActiva()!.aporte, 5) : '—' }}</dd>
+        </div>
+        <div>
+          <dt>
+            @if (terminado()) {
+              Valor final <app-math tex="P(x^*)" />
+            } @else {
+              Suma acumulada <app-math tex="S_k(x^*)" />
+            }
+          </dt>
+          <dd>{{ sumaAcumulada() !== undefined ? fmt(sumaAcumulada(), 5) : '—' }}</dd>
+        </div>
+      </dl>
+
+      <p class="mensaje" [class.completado]="terminado()" role="status">
+        <app-math-texto [texto]="mensaje()" />
+      </p>
+
+      <div
+        class="tabla-scroll"
+        tabindex="0"
+        role="region"
+        [attr.aria-label]="'Tabla de aportes para ' + ej.titulo"
+      >
+        <table>
+          <caption>
+            Bases y aportes acumulados
+            @if (tieneEvaluacion()) {
+              en <app-math [tex]="'x^* = ' + fmt(evaluarEn(), 4)" />
+            }
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col"><app-math tex="i" /></th>
+              <th scope="col"><app-math tex="x_i" /></th>
+              <th scope="col"><app-math tex="y_i" /></th>
+              <th scope="col"><app-math tex="L_i(x^*)" /></th>
+              <th scope="col"><app-math tex="y_i\,L_i(x^*)" /></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (fila of filasTabla(); track fila.i) {
+              <tr [class.ultima]="fila.activo">
+                <th scope="row">{{ fila.i }}</th>
+                <td>{{ fmt(fila.xi, 4) }}</td>
+                <td>{{ fmt(fila.yi, 4) }}</td>
+                <td>{{ fila.calculado && tieneEvaluacion() ? fmt(fila.li, 5) : '—' }}</td>
+                <td>{{ fila.calculado && tieneEvaluacion() ? fmt(fila.aporte, 5) : '—' }}</td>
+              </tr>
+            }
+            @if (paso() >= 1 && tieneEvaluacion()) {
+              <tr class="fila-totales">
+                <th scope="row" colspan="4">
+                  @if (terminado()) {
+                    Suma total <app-math tex="P(x^*)" />
+                  } @else {
+                    Suma parcial <app-math [tex]="'S_{' + paso() + '}(x^*)'" />
+                  }
+                </th>
+                <td>{{ fmt(sumaAcumulada(), 5) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="tarjeta ejemplo-card__seccion conclusion-card">
+    <h4 class="ejemplo-card__h4">Conclusión</h4>
+    <p><app-math-texto [texto]="ej.conclusion" /></p>
+  </section>
+</article>

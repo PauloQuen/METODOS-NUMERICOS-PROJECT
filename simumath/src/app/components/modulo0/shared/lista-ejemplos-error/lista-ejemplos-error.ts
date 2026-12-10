@@ -1,5 +1,6 @@
 import { Component, input } from '@angular/core';
 import { BloqueEjemploError } from '../bloque-ejemplo-error/bloque-ejemplo-error';
+import { MathTexto } from '../../../../shared/math/math-texto';
 import type { Columna } from '../../../../shared/models/metodo.model';
 import type { EjemploError } from '../../modelos/modulo0.model';
 
@@ -7,7 +8,7 @@ import type { EjemploError } from '../../modelos/modulo0.model';
 @Component({
   selector: 'app-m0-lista-ejemplos',
   standalone: true,
-  imports: [BloqueEjemploError],
+  imports: [BloqueEjemploError, MathTexto],
   templateUrl: './lista-ejemplos-error.html',
   // Misma hoja que las listas del M3.
   styleUrl: '../../../modulo3/shared/estilos/lista.scss',

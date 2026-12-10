@@ -1,0 +1,160 @@
+@use './demo-modulo3';
+
+/* ==========================================================================
+   Estilos compartidos para las pestañas de EJEMPLOS del Módulo 3.
+   Tarjetas numeradas al estilo del Módulo 1 con píldora "Ejemplo N".
+   ========================================================================== */
+
+.ejemplos {
+  display: grid;
+  gap: var(--e-5);
+  counter-reset: ejemplo;
+}
+
+.ejemplos__encabezado {
+  display: grid;
+  gap: var(--e-2);
+}
+
+.ejemplos__encabezado h2 {
+  margin: 0;
+  font-size: clamp(1.3rem, 3vw, 1.75rem);
+  line-height: var(--t-linea-titulo);
+  color: var(--c-texto);
+}
+
+.ejemplos__encabezado p {
+  margin: 0;
+  max-width: 75ch;
+  color: var(--c-texto-suave);
+  line-height: var(--t-linea-libre);
+}
+
+.ejemplos > .ejemplos__bloque {
+  counter-increment: ejemplo;
+  display: block;
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--c-borde-suave);
+  border-top: 5px solid var(--c-primario);
+  border-radius: var(--r-lg);
+  background: var(--c-superficie);
+  box-shadow: var(--sombra-1);
+}
+
+.ejemplos > .ejemplos__bloque::before {
+  content: 'Ejemplo ' counter(ejemplo);
+  display: block;
+  width: fit-content;
+  margin-bottom: var(--e-5);
+  padding: var(--e-2) var(--e-4);
+  border-radius: var(--r-full);
+  background: var(--c-primario);
+  color: var(--c-sobre-primario);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.ejemplo-card {
+  display: grid;
+  gap: var(--e-5);
+  min-width: 0;
+  color: var(--c-texto);
+  line-height: var(--t-linea-libre);
+}
+
+.ejemplo-card > *,
+.contexto > * {
+  min-width: 0;
+}
+
+.ejemplo-card h3,
+.ejemplo-card h4,
+.ejemplo-card p {
+  margin: 0;
+}
+
+.ejemplo-card p,
+.ejemplo-card li {
+  color: var(--c-texto-suave);
+}
+
+.etiqueta {
+  color: var(--c-acento);
+  font-size: var(--t-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: var(--e-1);
+}
+
+.ejemplo-card__titulo {
+  font-size: clamp(1.2rem, 2.5vw, 1.55rem);
+  line-height: var(--t-linea-titulo);
+  color: var(--c-texto);
+}
+
+.ejemplo-card__h4 {
+  margin: 0 0 var(--e-2);
+  font-size: var(--t-base);
+  line-height: 1.4;
+  color: var(--c-texto);
+}
+
+.contexto {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--e-4);
+  align-items: start;
+}
+
+.contexto__formula {
+  margin-bottom: var(--e-3);
+  padding: var(--e-3);
+  border-radius: var(--r-sm);
+  background: var(--c-fondo);
+  border: 1px solid var(--c-borde-suave);
+  color: var(--c-primario);
+  overflow-x: auto;
+}
+
+.extraccion {
+  display: grid;
+  gap: var(--e-3);
+  padding: var(--e-4);
+  border-left: 4px solid var(--c-acento);
+  border-radius: var(--r-md);
+  background: var(--c-acento-suave);
+  min-width: 0;
+}
+
+.extraccion h4 {
+  color: var(--c-acento-oscuro);
+}
+
+.extraccion th,
+.extraccion td {
+  text-align: left;
+}
+
+.extraccion td:last-child {
+  white-space: normal;
+  min-width: 13rem;
+}
+
+.datos-ejemplo {
+  margin: 0;
+  padding-left: var(--e-5);
+  display: grid;
+  gap: var(--e-1);
+}
+
+.conclusion-card {
+  border-left: 4px solid var(--c-ok-texto);
+}
+
+@media (max-width: 720px) {
+  .contexto {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

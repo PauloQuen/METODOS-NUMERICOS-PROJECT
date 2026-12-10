@@ -5,6 +5,7 @@ import {
   TOLERANCIA_RESOLUCION,
   type EstadoActividadEjercicio,
 } from './actividades-ejercicio.service';
+import { MathTexto } from '../../../../shared/math/math-texto';
 
 /**
  * PANEL COMPACTO DE RESOLUCIÓN.
@@ -17,6 +18,7 @@ import {
 @Component({
   selector: 'app-resolucion-ejercicio',
   standalone: true,
+  imports: [MathTexto],
   templateUrl: './resolucion-ejercicio.html',
   styleUrl: './resolucion-ejercicio.scss',
 })

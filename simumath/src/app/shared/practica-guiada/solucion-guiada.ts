@@ -5,8 +5,9 @@ import { FormulaMatematica } from './formula-matematica';
 import type { EtapaPractica } from './modelos';
 import { numeroTexto } from './modelos';
 import { SesionPracticaService } from './sesion-practica.service';
+import { MathTexto } from '../math/math-texto';
 @Component({
-  selector:'app-solucion-practica',standalone:true,imports:[NgTemplateOutlet,FormulaMatematica,GrupoMatrices],
+  selector:'app-solucion-practica',standalone:true,imports:[NgTemplateOutlet,FormulaMatematica,GrupoMatrices,MathTexto],
   templateUrl:'./solucion-guiada.html',styleUrl:'./solucion-guiada.scss',
 })
 export class SolucionGuiada {

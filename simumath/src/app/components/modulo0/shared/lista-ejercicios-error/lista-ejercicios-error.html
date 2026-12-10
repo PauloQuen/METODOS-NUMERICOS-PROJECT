@@ -2,9 +2,13 @@
   <header class="lista-m3-tab__encabezado">
     <h2 class="lista-m3-tab__titulo">{{ titulo() }}</h2>
     @if (intro()) {
-      <p class="lista-m3-tab__intro">{{ intro() }}</p>
+      <p class="lista-m3-tab__intro"><app-math-texto [texto]="intro()" /></p>
     }
   </header>
+
+  @if (totalBanco() > 0) {
+    <app-cabecera-practica [total]="totalBanco()" (nuevaTanda)="nuevaTanda.emit()" />
+  }
 
   @for (ejercicio of ejercicios(); track ejercicio.id) {
     <section class="lista-m3-tab__bloque">

@@ -20,6 +20,7 @@ import type {
   ResolucionVerificable,
   RecursoTeoria,
 } from '../../../shared/models/metodo.model';
+import type { EtapaPractica } from '../../../shared/practica-guiada/modelos';
 import type { FormatoRespuesta } from '../../../shared/autoevaluacion-mejorada/respuesta.strategy';
 
 /* ------------------------------------------------------------------ */
@@ -92,6 +93,8 @@ export interface EjercicioError extends EjemploError {
   formatoRespuesta?: FormatoRespuesta;
   /** Ajuste de la política de desbloqueo para este ejercicio. */
   desbloqueo?: DesbloqueoConfig;
+  /** Etapas guiadas interactivas para la práctica paso a paso. */
+  guia?: EtapaPractica[];
 }
 
 /* ------------------------------------------------------------------ */
@@ -101,6 +104,7 @@ export interface EjercicioError extends EjemploError {
 /** La tarjeta del método: fórmula, criterios, pasos, pros y contras. */
 export interface InfoMetodoError {
   formula: string;
+  formulaTex?: string;
   criterios: { nombre: string; explicacion: string }[];
   pasos: string[];
   ventajas: string[];

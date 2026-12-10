@@ -1,22 +1,31 @@
 <div class="bloque-ejercicio-error" [attr.id]="'ejercicio-' + ejercicio().id">
   <ui-card>
-    <h3 class="bloque-ejercicio-error__titulo">{{ ejercicio().titulo }}</h3>
+    <h3 class="bloque-ejercicio-error__titulo">
+      <app-math-texto [texto]="ejercicio().titulo" />
+    </h3>
 
     @if (esCasuistica() && ejercicio().enunciado) {
       <section class="bloque-ejercicio-error__seccion">
         <h4 class="bloque-ejercicio-error__subtitulo">Enunciado</h4>
-        <p class="bloque-ejercicio-error__parrafo">{{ ejercicio().enunciado }}</p>
+        <p class="bloque-ejercicio-error__parrafo">
+          <app-math-texto [texto]="ejercicio().enunciado!" />
+        </p>
       </section>
     }
 
     <section class="bloque-ejercicio-error__seccion">
       <h4 class="bloque-ejercicio-error__subtitulo">Planteamiento</h4>
-      <p class="bloque-ejercicio-error__parrafo">{{ ejercicio().planteamiento }}</p>
+      <p class="bloque-ejercicio-error__parrafo">
+        <app-math-texto [texto]="ejercicio().planteamiento" />
+      </p>
 
       @if (ejercicio().parametros.length > 0) {
         <ul class="bloque-ejercicio-error__lista">
           @for (p of ejercicio().parametros; track p.etiqueta) {
-            <li><strong>{{ p.etiqueta }}:</strong> {{ p.valor }}</li>
+            <li>
+              <strong><app-math-texto [texto]="p.etiqueta" />:</strong>
+              <app-math-texto [texto]="p.valor" />
+            </li>
           }
         </ul>
       }
@@ -24,7 +33,7 @@
       @if (ejercicio().pista) {
         <p class="bloque-ejercicio-error__pista">
           <span class="material-symbols-outlined" aria-hidden="true">lightbulb</span>
-          <span><strong>Pista:</strong> {{ ejercicio().pista }}</span>
+          <span><strong>Pista:</strong> <app-math-texto [texto]="ejercicio().pista!" /></span>
         </p>
       }
     </section>
@@ -81,6 +90,7 @@
           <app-solucion-guiada
             [ejercicioId]="ejercicio().id"
             [pasos]="ejercicio().pasos"
+            [etapas]="etapas()"
             [cuestionario]="cuestionario()"
           >
             <app-m0-bloque-ejemplo-error [ejemplo]="comoEjemplo()" [columnas]="columnas()" />

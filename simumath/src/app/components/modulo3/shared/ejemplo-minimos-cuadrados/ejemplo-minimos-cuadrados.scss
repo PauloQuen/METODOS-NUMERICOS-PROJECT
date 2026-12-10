@@ -1,0 +1,202 @@
+@use '../estilos/demo-modulo3';
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.ejemplo-card {
+  display: grid;
+  gap: var(--e-5);
+  min-width: 0;
+  color: var(--c-texto);
+  line-height: var(--t-linea-libre);
+}
+
+.ejemplo-card > *,
+.contexto > * {
+  min-width: 0;
+}
+
+.ejemplo-card h3,
+.ejemplo-card h4,
+.ejemplo-card p {
+  margin: 0;
+}
+
+.ejemplo-card p,
+.ejemplo-card li {
+  color: var(--c-texto-suave);
+}
+
+.etiqueta {
+  color: var(--c-acento);
+  font-size: var(--t-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: var(--e-1);
+}
+
+.ejemplo-card__titulo {
+  font-size: clamp(1.2rem, 2.5vw, 1.55rem);
+  line-height: var(--t-linea-titulo);
+  color: var(--c-texto);
+}
+
+.ejemplo-card__subtitulo {
+  margin: 0 0 var(--e-3);
+  font-size: clamp(1.05rem, 2.2vw, 1.25rem);
+  line-height: var(--t-linea-titulo);
+  color: var(--c-texto);
+}
+
+.ejemplo-card__seccion {
+  display: grid;
+  gap: var(--e-3);
+  align-content: start;
+}
+
+.ejemplo-card__seccion h4,
+.conclusion-card h4 {
+  font-size: var(--t-base);
+  color: var(--c-texto);
+}
+
+.contexto {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--e-4);
+  align-items: start;
+}
+
+.contexto__formula {
+  padding: var(--e-3);
+  border: 1px solid var(--c-borde-suave);
+  border-radius: var(--r-sm);
+  background: var(--c-fondo);
+  color: var(--c-primario);
+  overflow-x: auto;
+}
+
+.extraccion {
+  padding: var(--e-4);
+  border-left: 4px solid var(--c-acento);
+  border-radius: var(--r-md);
+  background: var(--c-acento-suave);
+}
+
+.extraccion h4 {
+  color: var(--c-acento-oscuro);
+}
+
+.datos-ejemplo {
+  margin: 0;
+  padding-left: var(--e-5);
+  display: grid;
+  gap: var(--e-1);
+}
+
+.conclusion-card {
+  border-left: 4px solid var(--c-ok-texto);
+}
+
+.eje-cero {
+  stroke: var(--c-borde);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+
+.recta-ajustada {
+  fill: none;
+  stroke: var(--c-primario);
+  stroke-width: 2.6;
+}
+
+.linea-residuo {
+  stroke: var(--c-error-texto);
+  stroke-width: 1.6;
+  stroke-dasharray: 4 3;
+  opacity: 0.72;
+}
+
+.linea-residuo--activo {
+  stroke-width: 2.8;
+  stroke-dasharray: none;
+  opacity: 1;
+}
+
+.punto-dato {
+  fill: var(--c-acento);
+  stroke: var(--c-superficie);
+  stroke-width: 1.5;
+}
+
+.punto-dato--activo {
+  fill: var(--c-error-texto);
+  stroke: var(--c-superficie);
+  stroke-width: 2;
+}
+
+.centroide line {
+  stroke: var(--c-ok-texto);
+  stroke-width: 2;
+}
+
+.centroide circle {
+  fill: var(--c-ok-texto);
+  stroke: var(--c-superficie);
+  stroke-width: 1.2;
+}
+
+.guia-prediccion {
+  stroke: var(--c-aviso-texto);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 3;
+}
+
+.punto-prediccion {
+  fill: var(--c-aviso-texto);
+  stroke: var(--c-superficie);
+  stroke-width: 2;
+}
+
+.muestra--recta {
+  background: var(--c-primario);
+}
+
+.muestra--dato {
+  background: var(--c-acento);
+}
+
+.muestra--residuo {
+  background: var(--c-error-texto);
+}
+
+.muestra--centroide {
+  background: var(--c-ok-texto);
+}
+
+.muestra--prediccion {
+  background: var(--c-aviso-texto);
+}
+
+.barra-residuo--pos {
+  fill: var(--c-acento);
+  rx: 3;
+}
+
+.barra-residuo--neg {
+  fill: var(--c-primario);
+  rx: 3;
+}
+
+.barra-residuo--activa {
+  fill: var(--c-error-texto);
+}
+
+@media (max-width: 720px) {
+  .contexto {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

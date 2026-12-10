@@ -3,6 +3,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Breadcrumb, type TramoBreadcrumb } from '../../../../shared/layout/breadcrumb/breadcrumb';
 import { Badge } from '../../../../shared/ui/badge/badge';
 import { Btn } from '../../../../shared/ui/btn/btn';
+import { MathFormula } from '../../../../shared/math/math';
+import { MathTexto } from '../../../../shared/math/math-texto';
 import {
   FAMILIAS_MODULO0,
   metodosDeFamiliaModulo0,
@@ -23,7 +25,7 @@ import {
 @Component({
   selector: 'app-m0-tipo-metodos',
   standalone: true,
-  imports: [RouterLink, Breadcrumb, Badge, Btn],
+  imports: [RouterLink, Breadcrumb, Badge, Btn, MathFormula, MathTexto],
   templateUrl: './tipo-metodos.html',
   // Misma hoja que la pantalla B del M3: un solo lenguaje visual.
   styleUrl: '../../../modulo3/tipos/tipo-metodos/tipo-metodos.scss',

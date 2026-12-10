@@ -15,6 +15,7 @@ import { ExerciseActions } from '../../../../shared/autoevaluacion-mejorada/exer
 import { QuizPanel } from '../../../../shared/autoevaluacion-mejorada/quiz-panel/quiz-panel';
 import { AnswerCheckPanel } from '../../../../shared/autoevaluacion-mejorada/answer-check-panel/answer-check-panel';
 import { SolucionGuiada } from '../../../../shared/autoevaluacion-mejorada/solucion-guiada/solucion-guiada';
+import { MathTexto } from '../../../../shared/math/math-texto';
 import type { ResolucionEjercicioM3 } from '../../../modulo3/modelos/modulo3.model';
 
 /**
@@ -47,6 +48,7 @@ import type { ResolucionEjercicioM3 } from '../../../modulo3/modelos/modulo3.mod
     QuizPanel,
     AnswerCheckPanel,
     SolucionGuiada,
+    MathTexto,
   ],
   templateUrl: './bloque-ejercicio-error.html',
   styleUrl: './bloque-ejercicio-error.scss',
@@ -71,6 +73,7 @@ export class BloqueEjercicioError {
   readonly panel = computed(() => this.estadoActividad().panel);
 
   readonly cuestionario = computed(() => this.ejercicio().cuestionario ?? []);
+  readonly etapas = computed(() => this.ejercicio().guia ?? []);
   readonly resolucion = computed(() => this.ejercicio().resolucion);
   readonly tieneCuestionario = computed(() => this.cuestionario().length > 0);
   readonly tieneResolucion = computed(() => this.resolucion() !== undefined);

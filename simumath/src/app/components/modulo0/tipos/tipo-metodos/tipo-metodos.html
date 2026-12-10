@@ -20,8 +20,8 @@
       </div>
 
       <h1 class="tipo__nombre">{{ f.nombre }}</h1>
-      <p class="tipo__principio">{{ f.principio }}</p>
-      <p class="tipo__descripcion">{{ f.descripcion }}</p>
+      <p class="tipo__principio"><app-math-texto [texto]="f.principio" /></p>
+      <p class="tipo__descripcion"><app-math-texto [texto]="f.descripcion" /></p>
     }
   </header>
 
@@ -42,9 +42,9 @@
             {{ m.nombre }}
           </h3>
 
-          <p class="metodo__idea">{{ m.idea }}</p>
-          <code class="metodo__formula">{{ m.formula }}</code>
-          <p class="metodo__criterio">{{ m.criterioTexto }}</p>
+          <p class="metodo__idea"><app-math-texto [texto]="m.idea" /></p>
+          <span class="metodo__formula"><app-math [tex]="m.formulaTex" /></span>
+          <p class="metodo__criterio"><app-math-texto [texto]="m.criterioTexto" /></p>
 
           <span class="metodo__cta">
             Entrar

@@ -1,28 +1,16 @@
-<div class="lista-m3-tab">
-  <header class="lista-m3-tab__encabezado">
-    <h2 class="lista-m3-tab__titulo">Ejemplos resueltos</h2>
-    <p class="lista-m3-tab__intro">
-      Cuatro ejemplos de interpolación de Lagrange: dos numéricos y dos de casuística. En los cuatro,
-      la tabla y el gráfico se calculan corriendo el algoritmo con los puntos del enunciado, así que
-      podés reproducir cada paso en la calculadora de la última pestaña.
+<section class="ejemplos" aria-labelledby="lagrange-ejemplos-titulo">
+  <header class="ejemplos__encabezado">
+    <h2 id="lagrange-ejemplos-titulo">Ejemplos resueltos</h2>
+    <p>
+      Cuatro ejemplos de interpolación de Lagrange: dos numéricos y dos de casuística aplicada.
+      Avanza nodo por nodo para observar cómo cada base cardinal y su aporte construyen el
+      polinomio completo.
     </p>
   </header>
 
   @for (ejemplo of ejemplos; track ejemplo.id) {
-    <section class="lista-m3-tab__bloque">
-      <app-bloque-ejemplo-datos
-        [ejemplo]="ejemplo"
-        [indice]="$index"
-        [total]="ejemplos.length"
-        metodo="Interpolación de Lagrange (mejorado)"
-        [filas]="calculoDe($index).filas"
-        [columnas]="columnas"
-        [funcion]="funcionDe($index)"
-        [rango]="rangoDe($index)"
-        [dibujarMetodo]="dibujoDe($index)"
-        leyenda="Polinomio interpolante P(x)"
-        tituloTabla="Aporte de cada dato al polinomio"
-      />
-    </section>
+    <article class="ejemplos__bloque">
+      <app-ejemplo-lagrange [ejemplo]="ejemplo" [indice]="$index" [total]="ejemplos.length" />
+    </article>
   }
-</div>
+</section>

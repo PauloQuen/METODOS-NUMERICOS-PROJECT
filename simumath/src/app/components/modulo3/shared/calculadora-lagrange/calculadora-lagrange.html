@@ -1,0 +1,435 @@
+<div class="calc-m3">
+  <header class="calc-m3__encabezado">
+    <h2 class="calc-m3__titulo">{{ titulo() }}</h2>
+    <p class="calc-m3__intro">{{ intro() }}</p>
+  </header>
+
+  <div class="calc-m3__grilla">
+    <app-panel-calculadora-datos
+      [campos]="campos()"
+      [(valores)]="valores"
+      [respuesta]="estado()?.respuesta ?? null"
+      [metodo]="metodo()"
+      (calcular)="alCalcular($event)"
+      (limpiar)="alLimpiar()"
+    />
+
+    <div class="calc-m3__columna-derecha">
+      @if (!hayCalculo()) {
+        <section class="tarjeta guia-card" aria-labelledby="lagrange-calc-guia-titulo">
+          <p class="etiqueta">Guía de resultados · Lagrange</p>
+          <h3 id="lagrange-calc-guia-titulo" class="ejemplo-card__h4">
+            Polinomio interpolante paso a paso
+          </h3>
+          <p>
+            Ingresá los pares <app-math tex="(x_i, y_i)" /> y el punto de evaluación
+            <app-math tex="x^*" />, y pulsá <strong>Calcular</strong> para ver:
+          </p>
+          <ul class="guia-lista">
+            <li>
+              El polinomio expandido <app-math tex="P(x)" /> y su estimación en
+              <app-math tex="x^*" /> (con alerta automática si hay extrapolación).
+            </li>
+            <li>
+              La gráfica SVG interactiva con el polinomio completo, la suma parcial
+              <app-math tex="S_k(x)" /> y cada base ponderada <app-math tex="y_i L_i(x)" />.
+            </li>
+            <li>
+              El desarrollo fraccionario de cada base <app-math tex="L_i(x)" /> en KaTeX y la
+              tabla completa de aportes.
+            </li>
+          </ul>
+        </section>
+      } @else {
+        <section class="tarjeta resumen-card" aria-labelledby="lagrange-calc-resumen-titulo">
+          <p id="lagrange-calc-resumen-titulo" class="etiqueta">
+            Polinomio interpolante · Grado {{ grado() }}
+          </p>
+
+          <div class="resumen-card__formula">
+            <app-math [display]="true" [tex]="polinomioTex()" />
+          </div>
+
+          @if (evaluacionTex(); as evalTex) {
+            <div class="resumen-card__formula">
+              <app-math [display]="true" [tex]="evalTex" />
+            </div>
+          }
+
+          @if (esExtrapolacion()) {
+            <p class="mensaje aviso" role="status">
+              <app-math-texto [texto]="avisoExtrapolacionTexto()" />
+            </p>
+          }
+
+          <dl class="indicadores indicadores--compactos">
+            <div>
+              <dt>Nodos</dt>
+              <dd>{{ puntos().length }}</dd>
+            </div>
+            <div>
+              <dt>Grado máx.</dt>
+              <dd>{{ grado() }}</dd>
+            </div>
+            <div>
+              <dt>Evaluación <app-math tex="P(x^*)" /></dt>
+              <dd>{{ evaluacionIndicador() }}</dd>
+            </div>
+            <div>
+              <dt>Error máx. en nodos</dt>
+              <dd>{{ errorMaxNodosTexto() }}</dd>
+            </div>
+          </dl>
+        </section>
+      }
+    </div>
+  </div>
+
+  @if (hayCalculo()) {
+    <section class="tarjeta demo" aria-labelledby="lagrange-demo-titulo">
+      <div class="controles">
+        <div class="demo__cabecera">
+          <h3 id="lagrange-demo-titulo" class="ejemplo-card__h4">Desarrollo paso a paso</h3>
+          <span class="insignia">Grado ≤ {{ grado() }} · {{ puntos().length }} nodos</span>
+          <span class="paso-contador" aria-live="polite">
+            Paso {{ paso() }} de {{ totalPasos() }}
+          </span>
+        </div>
+
+        <label class="comparar-toggle" [class.comparar-toggle--inactivo]="paso() === 0">
+          <input
+            type="checkbox"
+            [checked]="mostrarAporte()"
+            [disabled]="paso() === 0"
+            (change)="alAlternarAporte($event)"
+          />
+          <span>Mostrar aporte yᵢ·Lᵢ(x)</span>
+        </label>
+
+        <div class="acciones">
+          <button
+            type="button"
+            class="secundario"
+            (click)="alCambiarPaso(paso() - 1)"
+            [disabled]="paso() <= 0"
+          >
+            Paso anterior
+          </button>
+          <button
+            type="button"
+            (click)="alCambiarPaso(paso() + 1)"
+            [disabled]="paso() >= totalPasos()"
+          >
+            Siguiente paso
+          </button>
+          <button
+            type="button"
+            class="secundario"
+            (click)="alCambiarPaso(totalPasos())"
+            [disabled]="paso() >= totalPasos()"
+          >
+            Ver todo
+          </button>
+          <button
+            type="button"
+            class="secundario"
+            (click)="alCambiarPaso(0)"
+            [disabled]="paso() === 0"
+          >
+            Reiniciar
+          </button>
+        </div>
+      </div>
+
+      @if (puntos().length > 10) {
+        <label class="selector-paso">
+          <span>Explorar base (0 = polinomio completo, 1–{{ totalPasos() }} = nodos)</span>
+          <input
+            type="range"
+            min="0"
+            [max]="totalPasos()"
+            [value]="paso()"
+            (input)="alDeslizarPaso($event)"
+          />
+        </label>
+      }
+
+      @if (grafica(); as g) {
+        <svg
+          class="grafica"
+          viewBox="0 0 600 300"
+          role="img"
+          aria-label="Gráfica del polinomio interpolante de Lagrange y aporte de sus bases"
+        >
+          @for (m of g.marcasY; track m.valor) {
+            <line
+              [attr.x1]="vista.izq"
+              [attr.x2]="vista.der"
+              [attr.y1]="m.pos"
+              [attr.y2]="m.pos"
+              class="rejilla"
+            />
+            <text [attr.x]="vista.izq - 6" [attr.y]="m.pos + 4" text-anchor="end">
+              {{ m.texto }}
+            </text>
+          }
+
+          @for (m of g.marcasX; track m.valor) {
+            <line
+              [attr.x1]="m.pos"
+              [attr.x2]="m.pos"
+              [attr.y1]="vista.arriba"
+              [attr.y2]="vista.abajo"
+              class="rejilla"
+            />
+            <text [attr.x]="m.pos" [attr.y]="vista.abajo + 16" text-anchor="middle">
+              {{ m.texto }}
+            </text>
+          }
+
+          <line
+            [attr.x1]="vista.izq"
+            [attr.x2]="vista.der"
+            [attr.y1]="g.ejeYPos"
+            [attr.y2]="g.ejeYPos"
+            class="eje"
+          />
+          <line
+            [attr.x1]="g.ejeXPos"
+            [attr.x2]="g.ejeXPos"
+            [attr.y1]="vista.arriba"
+            [attr.y2]="vista.abajo"
+            class="eje"
+          />
+
+          <text [attr.x]="vista.der + 10" [attr.y]="g.ejeYPos + 4">x</text>
+          <text [attr.x]="g.ejeXPos" [attr.y]="vista.arriba - 6" text-anchor="middle">y</text>
+
+          @if (g.pathPolinomio) {
+            <path [attr.d]="g.pathPolinomio" class="curva-principal" />
+          }
+
+          @if (g.pathParcial) {
+            <path [attr.d]="g.pathParcial" class="curva-parcial" />
+          }
+
+          @if (g.pathAporte) {
+            <path [attr.d]="g.pathAporte" class="curva-aporte" />
+          }
+
+          @if (g.estimacion; as est) {
+            <line
+              [attr.x1]="est.cx"
+              [attr.x2]="est.cx"
+              [attr.y1]="vista.abajo"
+              [attr.y2]="est.cy"
+              class="guia-eval"
+            />
+            <circle [attr.cx]="est.cx" [attr.cy]="est.cy" r="5.5" class="punto-eval" />
+            <text
+              [attr.x]="est.labelX"
+              [attr.y]="est.labelY"
+              [attr.text-anchor]="est.anchor"
+              class="etiqueta-eval"
+            >
+              P(x*)
+            </text>
+          }
+
+          @for (n of g.nodos; track n.indice) {
+            <circle
+              [attr.cx]="n.cx"
+              [attr.cy]="n.cy"
+              [attr.r]="n.activo ? 6.5 : 4"
+              [class.nodo-dato]="!n.activo"
+              [class.nodo-activo]="n.activo"
+            />
+          }
+        </svg>
+
+        <div class="leyenda-svg">
+          <span class="leyenda-svg__item">
+            <i class="leyenda-svg__punto leyenda-svg__punto--dato"></i>
+            <span>Nodos ({{ g.esMuestreado ? 'muestreados' : puntos().length }})</span>
+          </span>
+          <span class="leyenda-svg__item">
+            <i class="leyenda-svg__muestra leyenda-svg__muestra--principal"></i>
+            <span>Polinomio completo P(x)</span>
+          </span>
+          @if (g.pathParcial) {
+            <span class="leyenda-svg__item">
+              <i class="leyenda-svg__muestra leyenda-svg__muestra--parcial"></i>
+              <span>Suma parcial Sₖ(x)</span>
+            </span>
+          }
+          @if (g.pathAporte) {
+            <span class="leyenda-svg__item">
+              <i class="leyenda-svg__muestra leyenda-svg__muestra--aporte"></i>
+              <span>Aporte yᵢ·Lᵢ(x)</span>
+            </span>
+          }
+          @if (g.estimacion) {
+            <span class="leyenda-svg__item">
+              <i class="leyenda-svg__punto leyenda-svg__punto--eval"></i>
+              <span>Estimación (x*, P(x*))</span>
+            </span>
+          }
+        </div>
+      }
+
+      <div class="operacion-actual">
+        <div class="operacion-actual__etapa">
+          <strong class="ejemplo-card__h4">
+            @if (paso() === 0) {
+              Polinomio completo P(x)
+            } @else {
+              Base L_{{ paso() - 1 }}(x) · Nodo {{ paso() }} de {{ totalPasos() }}
+            }
+          </strong>
+          <span class="insignia">
+            @if (paso() === 0) {
+              Vista general
+            } @else {
+              i = {{ paso() - 1 }}
+            }
+          </span>
+        </div>
+
+        <div class="operacion-actual__formula">
+          <app-math [display]="true" [tex]="formulaPrincipalTex()" />
+        </div>
+
+        @if (formulasApoyoTex().length > 0) {
+          <div class="operacion-actual__lista">
+            @for (tex of formulasApoyoTex(); track $index) {
+              <div class="operacion-actual__item">
+                <app-math [display]="true" [tex]="tex" />
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <dl class="indicadores">
+        <div>
+          <dt>Base actual</dt>
+          <dd>
+            @if (paso() === 0) {
+              Completa P(x)
+            } @else {
+              <app-math [tex]="'L_{' + (paso() - 1) + '}(x)'" />
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Nodo <app-math tex="(x_i, y_i)" /></dt>
+          <dd>
+            @if (detallePaso(); as det) {
+              ({{ fmt(det.x, 4) }}, {{ fmt(det.y, 4) }})
+            } @else {
+              {{ puntos().length }} nodos
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Aporte <app-math tex="y_i L_i(x^*)" /></dt>
+          <dd>
+            @if (detallePaso(); as det) {
+              {{ fmt(det.aporte, 4) }}
+            } @else {
+              {{ evaluacionIndicador() }}
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Suma parcial <app-math tex="S_k(x^*)" /></dt>
+          <dd>
+            @if (detallePaso(); as det) {
+              {{ fmt(det.sumaParcial, 4) }}
+            } @else {
+              {{ evaluacionIndicador() }}
+            }
+          </dd>
+        </div>
+      </dl>
+
+      <p
+        class="mensaje"
+        [class.completado]="paso() === totalPasos() && totalPasos() > 0"
+        role="status"
+        aria-live="polite"
+      >
+        <app-math-texto [texto]="mensajePaso()" />
+      </p>
+    </section>
+
+    <section class="tarjeta tabla-card" aria-labelledby="lagrange-tabla-titulo">
+      <div class="tabla-card__cabecera">
+        <h3 id="lagrange-tabla-titulo" class="ejemplo-card__h4">
+          Aporte de cada dato al polinomio
+        </h3>
+        @if (detallesBases().length > 50) {
+          <div class="paginacion">
+            <button
+              type="button"
+              class="secundario"
+              (click)="cambiarPagina(-1)"
+              [disabled]="pagina() <= 0"
+            >
+              Página anterior
+            </button>
+            <span class="ayuda-tabla">Filas {{ rangoPaginaTexto() }}</span>
+            <button
+              type="button"
+              class="secundario"
+              (click)="cambiarPagina(1)"
+              [disabled]="pagina() >= totalPaginas() - 1"
+            >
+              Página siguiente
+            </button>
+          </div>
+        }
+      </div>
+
+      <div class="tabla-scroll" tabindex="0" role="region" aria-label="Tabla de aportes de Lagrange">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col"><app-math tex="i" /></th>
+              <th scope="col"><app-math tex="x_i" /></th>
+              <th scope="col"><app-math tex="y_i" /></th>
+              <th scope="col"><app-math tex="L_i(x^*)" /></th>
+              <th scope="col"><app-math tex="y_i \cdot L_i(x^*)" /></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (fila of filasPaginadas(); track fila.indice) {
+              <tr [class.ultima]="paso() >= 1 && fila.indice === paso() - 1">
+                <th scope="row">{{ fila.indice }}</th>
+                <td>{{ fmt(fila.x, 4) }}</td>
+                <td>{{ fmt(fila.y, 4) }}</td>
+                <td>{{ fmt(fila.li, 5) }}</td>
+                <td>{{ fmt(fila.aporte, 5) }}</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr class="fila-totales">
+              <th scope="row"><app-math tex="\sum" /></th>
+              <td>—</td>
+              <td>—</td>
+              <td>{{ sumaLiTotalTexto() }}</td>
+              <td>
+                @if (estado()?.valor !== undefined) {
+                  P(x*) = {{ sumaAportesTotalTexto() }}
+                } @else {
+                  —
+                }
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+  }
+</div>
