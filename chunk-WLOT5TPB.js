@@ -1,0 +1,1 @@
+function d(t,e=Math.random){let r=[...t];for(let o=r.length-1;o>0;o--){let n=Math.floor(e()*(o+1));[r[o],r[n]]=[r[n],r[o]]}return r}function i(t,e){if(e.length===0)return[...t];let r=new Map(t.map(n=>[n.id,n])),o=[];for(let n of e){let a=r.get(n);a&&(o.push(a),r.delete(n))}for(let n of t)r.has(n.id)&&(o.push(n),r.delete(n.id));return o}export{d as a,i as b};
