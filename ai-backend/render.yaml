@@ -1,0 +1,17 @@
+# Blueprint de Render para el proxy de IA de Simumath.
+# Secretos (sync: false) se cargan a mano en el dashboard de Render.
+services:
+  - type: web
+    name: simumath-ai
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: ALLOWED_ORIGINS
+        value: https://pauloquen.github.io

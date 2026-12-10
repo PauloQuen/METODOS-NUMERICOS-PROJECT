@@ -1,0 +1,13 @@
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+
+# Varios
+.DS_Store

@@ -1,0 +1,148 @@
+<!-- Lanzador flotante: presente en la portada. Se convierte en "Cerrar"
+     cuando el panel está abierto, para que el foco vuelva aquí al cerrar. -->
+<button
+  #lanzador
+  class="chat-fab"
+  type="button"
+  [attr.aria-expanded]="abierto()"
+  aria-controls="chat-panel"
+  [attr.aria-label]="abierto() ? 'Cerrar asistente IA' : 'Abrir asistente IA'"
+  (click)="alternar()"
+>
+  <span class="material-symbols-outlined" aria-hidden="true">
+    {{ abierto() ? 'close' : 'smart_toy' }}
+  </span>
+  <span class="chat-fab__texto">{{ abierto() ? 'Cerrar' : 'Asistente IA' }}</span>
+</button>
+
+@if (abierto()) {
+  <section
+    id="chat-panel"
+    class="chat"
+    role="dialog"
+    aria-labelledby="chat-titulo"
+    aria-describedby="chat-desc"
+  >
+    <header class="chat__cabecera">
+      <div class="chat__identidad">
+        <span class="chat__avatar material-symbols-outlined" aria-hidden="true">smart_toy</span>
+        <div class="chat__identidad-texto">
+          <h2 id="chat-titulo" class="chat__titulo">Asistente Simumath</h2>
+          <p id="chat-desc" class="chat__subtitulo">
+            @if (demoActivo) {
+              <span class="chat__demo">Modo demo</span>
+            } @else if (respaldo()) {
+              <span class="chat__demo" role="status">IA no disponible · modo demo</span>
+            } @else {
+              IA conectada
+            }
+          </p>
+        </div>
+      </div>
+
+      <div class="chat__acciones">
+        <button
+          type="button"
+          class="chat__icono-btn"
+          (click)="reiniciar()"
+          aria-label="Reiniciar conversación"
+          title="Reiniciar conversación"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>
+        </button>
+        <button
+          type="button"
+          class="chat__icono-btn"
+          (click)="cerrar()"
+          aria-label="Cerrar asistente"
+          title="Cerrar"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+    </header>
+
+    <div
+      #lista
+      class="chat__lista"
+      role="log"
+      aria-live="polite"
+      aria-relevant="additions text"
+    >
+      @for (mensaje of mensajes(); track mensaje.id) {
+        <div
+          class="mensaje"
+          [class.mensaje--usuario]="mensaje.role === 'user'"
+          [class.mensaje--ia]="mensaje.role === 'assistant'"
+        >
+          <div class="mensaje__burbuja">
+            @if (mensaje.role === 'assistant') {
+              <app-chat-markdown [texto]="mensaje.content" />
+            } @else {
+              <p class="mensaje__texto">{{ mensaje.content }}</p>
+            }
+
+            @if (mensaje.accion; as accion) {
+              <a class="mensaje__accion" [routerLink]="accion.ruta">
+                {{ accion.etiqueta }}
+                <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+              </a>
+            }
+          </div>
+        </div>
+      }
+
+      @if (enviando()) {
+        <div class="mensaje mensaje--ia">
+          <div
+            class="mensaje__burbuja mensaje__burbuja--escribiendo"
+            aria-label="El asistente está escribiendo"
+          >
+            <span class="punto"></span>
+            <span class="punto"></span>
+            <span class="punto"></span>
+          </div>
+        </div>
+      }
+    </div>
+
+    @if (error(); as mensajeError) {
+      <p class="chat__error" role="alert">{{ mensajeError }}</p>
+    }
+
+    @if (mostrarSugerencias()) {
+      <div class="chat__sugerencias">
+        @for (sugerencia of sugerencias; track sugerencia) {
+          <button type="button" class="chat__sugerencia" (click)="enviar(sugerencia)">
+            {{ sugerencia }}
+          </button>
+        }
+      </div>
+    }
+
+    <div class="chat__entrada">
+      <textarea
+        #entrada
+        class="chat__textarea"
+        rows="1"
+        [value]="texto()"
+        (input)="onInput($event)"
+        (keydown)="onKeydown($event)"
+        placeholder="Escribe tu pregunta…"
+        aria-label="Escribe tu mensaje para el asistente"
+      ></textarea>
+
+      <button
+        type="button"
+        class="chat__enviar"
+        [disabled]="!puedeEnviar()"
+        (click)="enviar()"
+        aria-label="Enviar mensaje"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">send</span>
+      </button>
+    </div>
+
+    <p class="chat__nota">Las respuestas pueden contener errores. Verifica siempre los resultados.</p>
+  </section>
+}
