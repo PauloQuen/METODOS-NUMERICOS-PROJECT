@@ -3,10 +3,8 @@
     <h2 class="calc-m3__titulo">Calculadora de Mínimos Cuadrados</h2>
     <p class="calc-m3__intro">
       Escribí los puntos experimentales (dos o más) y, si querés, el valor de x donde predecir.
-      El formato de cada punto es <code>x, y</code>, y los pares se separan con <code>;</code> o con
-      saltos de línea: por ejemplo <code>2, 1.4; 4, 2.9; 6, 4.3</code>. El resultado muestra la recta
-      ajustada, el coeficiente de determinación r², la tabla de trabajo con los residuos y el
-      gráfico con el recorrido paso a paso.
+      El formato de cada punto es <code>x, y</code>, separados por <code>;</code> o saltos de
+      línea (por ejemplo: <code>2, 1.4; 4, 2.9; 6, 4.3</code>).
     </p>
   </header>
 
@@ -20,40 +18,482 @@
       (limpiar)="alLimpiar()"
     />
 
-    @if (estado(); as e) {
-      @if (e.filas.length > 0) {
-        <div class="calc-m3__columna-derecha">
-          <ui-card padding="lg">
-            <h3 class="calc-m3__titulo-seccion">Gráfico</h3>
-            <app-grafico-metodo
-              [funcion]="funcion()"
-              [iteraciones]="e.filas"
-              [pasoActual]="paso()"
-              [rango]="rango()"
-              [dibujarMetodo]="dibujo()"
-              leyenda="Recta de mínimos cuadrados ŷ = a₀ + a₁x"
-            />
-          </ui-card>
-          <ui-card padding="lg">
-            <h3 class="calc-m3__titulo-seccion">Paso a paso</h3>
-            <app-pasos-control
-              [total]="total()"
-              [paso]="paso()"
-              [texto]="textoDelPaso()"
-              (pasoCambiado)="alCambiarPaso($event)"
-            />
-          </ui-card>
-        </div>
+    <div class="calc-m3__columna-derecha">
+      @if (!hayCalculo()) {
+        <section class="tarjeta guia-card" aria-labelledby="mc-calc-guia-titulo">
+          <p class="etiqueta">Guía de resultados · Ajuste lineal</p>
+          <h3 id="mc-calc-guia-titulo" class="ejemplo-card__h4">
+            Regresión por mínimos cuadrados paso a paso
+          </h3>
+          <p>
+            Ingresá los pares experimentales <app-math tex="(x_i, y_i)" /> y pulsá
+            <strong>Calcular</strong> para inspeccionar:
+          </p>
+          <ul class="guia-lista">
+            <li>
+              La recta ajustada <app-math tex="\hat{y} = a_0 + a_1 x" />, su predicción en
+              <app-math tex="x^*" /> y los indicadores de bondad (<app-math tex="r" />,
+              <app-math tex="r^2" /> y <app-math tex="s_{y|x}" />).
+            </li>
+            <li>
+              La gráfica SVG de dispersión con el centroide <app-math tex="(\bar{x}, \bar{y})" />,
+              los residuos <app-math tex="r_i" /> y los cuadrados <app-math tex="r_i^2" />, junto con
+              el diagrama de barras de residuos.
+            </li>
+            <li>
+              El sistema de ecuaciones normales resuelto en KaTeX y la tabla completa de sumatorias.
+            </li>
+          </ul>
+        </section>
+      } @else if (estado(); as e) {
+        <section class="tarjeta resumen-card" aria-labelledby="mc-calc-resumen-titulo">
+          <p class="etiqueta">Regresión lineal · {{ totalObservaciones() }} observaciones</p>
+          <h3 id="mc-calc-resumen-titulo" class="ejemplo-card__h4">
+            Modelo ajustado en KaTeX
+          </h3>
+
+          <div class="resumen-card__formula">
+            <app-math [display]="true" [tex]="rectaTex()" />
+          </div>
+
+          @if (prediccionTex(); as predTex) {
+            <div class="resumen-card__formula">
+              <app-math [display]="true" [tex]="predTex" />
+            </div>
+          }
+
+          @if (esExtrapolacion()) {
+            <p class="mensaje aviso" role="status">
+              <app-math-texto [texto]="avisoExtrapolacionTexto()" />
+            </p>
+          }
+
+          <dl class="indicadores indicadores--compactos">
+            <div>
+              <dt>Correlación <app-math tex="r" /></dt>
+              <dd>{{ fmt(e.r, 4) }}</dd>
+            </div>
+            <div>
+              <dt>Determinación <app-math tex="r^2" /></dt>
+              <dd>{{ fmt(e.r2, 4) }}</dd>
+            </div>
+            <div>
+              <dt>Error estándar <app-math tex="s_{y|x}" /></dt>
+              <dd>{{ errorEstandarTexto() }}</dd>
+            </div>
+            <div>
+              <dt>Suma residuos²</dt>
+              <dd>{{ fmt(sumatorias().sse, 4) }}</dd>
+            </div>
+          </dl>
+        </section>
       }
-    }
+    </div>
   </div>
 
-  @if (estado(); as e) {
-    @if (e.filas.length > 0) {
-      <ui-card padding="lg">
-        <h3 class="calc-m3__titulo-seccion">Tabla de trabajo y sumatorias</h3>
-        <app-iteration-table [columns]="columnas" [rows]="e.filas" />
-      </ui-card>
-    }
+  @if (hayCalculo() && estado(); as e) {
+    <section class="tarjeta demo" aria-labelledby="mc-demo-titulo">
+      <div class="controles">
+        <div class="demo__cabecera">
+          <h3 id="mc-demo-titulo" class="ejemplo-card__h4">Desarrollo paso a paso</h3>
+          <span class="insignia">
+            Ajuste lineal · r² = {{ fmt(e.r2, 4) }}
+          </span>
+          <span class="paso-contador" aria-live="polite">
+            Paso {{ paso() }} de {{ totalPasos() }}
+          </span>
+        </div>
+
+        <label class="comparar-toggle">
+          <input
+            type="checkbox"
+            [checked]="mostrarCuadrados()"
+            (change)="alAlternarCuadrados($event)"
+          />
+          <span>Mostrar cuadrados del error rᵢ²</span>
+        </label>
+
+        <div class="acciones">
+          <button
+            type="button"
+            class="secundario"
+            (click)="alCambiarPaso(paso() - 1)"
+            [disabled]="paso() <= 0"
+          >
+            Paso anterior
+          </button>
+          <button
+            type="button"
+            (click)="alCambiarPaso(paso() + 1)"
+            [disabled]="paso() >= totalPasos()"
+          >
+            Siguiente paso
+          </button>
+          <button
+            type="button"
+            class="secundario"
+            (click)="alCambiarPaso(totalPasos())"
+            [disabled]="paso() >= totalPasos()"
+          >
+            Ver todo
+          </button>
+          <button
+            type="button"
+            class="secundario"
+            (click)="alCambiarPaso(0)"
+            [disabled]="paso() === 0"
+          >
+            Reiniciar
+          </button>
+        </div>
+      </div>
+
+      @if (totalPasos() > 10) {
+        <label class="selector-paso">
+          <span>Explorar etapa (0 = sistema, 1–{{ totalObservaciones() }} = datos, {{ totalPasos() }} = Σ)</span>
+          <input
+            type="range"
+            min="0"
+            [max]="totalPasos()"
+            [value]="paso()"
+            (input)="alDeslizarPaso($event)"
+          />
+        </label>
+      }
+
+      @if (graficaDispersion(); as g) {
+        <svg
+          class="grafica"
+          viewBox="0 0 600 300"
+          role="img"
+          aria-label="Gráfica de dispersión, recta ajustada por mínimos cuadrados, centroide y residuos"
+        >
+          @for (m of g.marcasY; track m.valor) {
+            <line
+              [attr.x1]="vista.izq"
+              [attr.x2]="vista.der"
+              [attr.y1]="m.pos"
+              [attr.y2]="m.pos"
+              class="rejilla"
+            />
+            <text [attr.x]="vista.izq - 6" [attr.y]="m.pos + 4" text-anchor="end">
+              {{ m.texto }}
+            </text>
+          }
+
+          @for (m of g.marcasX; track m.valor) {
+            <line
+              [attr.x1]="m.pos"
+              [attr.x2]="m.pos"
+              [attr.y1]="vista.arriba"
+              [attr.y2]="vista.abajo"
+              class="rejilla"
+            />
+            <text [attr.x]="m.pos" [attr.y]="vista.abajo + 16" text-anchor="middle">
+              {{ m.texto }}
+            </text>
+          }
+
+          <line
+            [attr.x1]="vista.izq"
+            [attr.x2]="vista.der"
+            [attr.y1]="g.ejeYPos"
+            [attr.y2]="g.ejeYPos"
+            class="eje"
+          />
+          <line
+            [attr.x1]="g.ejeXPos"
+            [attr.x2]="g.ejeXPos"
+            [attr.y1]="vista.arriba"
+            [attr.y2]="vista.abajo"
+            class="eje"
+          />
+
+          <text [attr.x]="vista.der + 10" [attr.y]="g.ejeYPos + 4">x</text>
+          <text [attr.x]="g.ejeXPos" [attr.y]="vista.arriba - 6" text-anchor="middle">y</text>
+
+          @for (c of g.cuadrados; track c.indice) {
+            <rect
+              [attr.x]="c.x"
+              [attr.y]="c.y"
+              [attr.width]="c.lado"
+              [attr.height]="c.lado"
+              class="cuadrado-error"
+              [class.cuadrado-error--activo]="c.activo"
+            />
+          }
+
+          @for (p of g.puntosSvg; track p.indice) {
+            <line
+              [attr.x1]="p.cx"
+              [attr.x2]="p.cx"
+              [attr.y1]="p.cy"
+              [attr.y2]="p.cyHat"
+              class="linea-residuo"
+              [class.linea-residuo--activo]="p.activo"
+            />
+          }
+
+          @if (g.pathRecta) {
+            <path [attr.d]="g.pathRecta" class="recta-ajustada" />
+          }
+
+          <circle
+            [attr.cx]="g.centroide.cx"
+            [attr.cy]="g.centroide.cy"
+            r="6"
+            class="centroide"
+          />
+
+          @if (g.prediccion; as pred) {
+            <line
+              [attr.x1]="pred.cx"
+              [attr.x2]="pred.cx"
+              [attr.y1]="vista.abajo"
+              [attr.y2]="pred.cy"
+              class="guia-pred"
+            />
+            <circle [attr.cx]="pred.cx" [attr.cy]="pred.cy" r="5.5" class="punto-pred" />
+            <text
+              [attr.x]="pred.labelX"
+              [attr.y]="pred.labelY"
+              [attr.text-anchor]="pred.anchor"
+              class="etiqueta-pred"
+            >
+              ŷ(x*)
+            </text>
+          }
+
+          @for (p of g.puntosSvg; track p.indice) {
+            <circle
+              [attr.cx]="p.cx"
+              [attr.cy]="p.cy"
+              [attr.r]="p.activo ? 6.5 : 4"
+              [class.nodo-dato]="!p.activo"
+              [class.nodo-activo]="p.activo"
+            />
+          }
+        </svg>
+
+        <div class="leyenda-svg">
+          <span class="leyenda-svg__item">
+            <i class="leyenda-svg__punto leyenda-svg__punto--dato"></i>
+            <span>Datos ({{ g.esMuestreado ? 'muestreados' : totalObservaciones() }})</span>
+          </span>
+          <span class="leyenda-svg__item">
+            <i class="leyenda-svg__muestra leyenda-svg__muestra--recta"></i>
+            <span>Recta ajustada ŷ</span>
+          </span>
+          <span class="leyenda-svg__item">
+            <i class="leyenda-svg__punto leyenda-svg__punto--centroide"></i>
+            <span>Centroide (x̄, ȳ)</span>
+          </span>
+          <span class="leyenda-svg__item">
+            <i class="leyenda-svg__muestra leyenda-svg__muestra--residuo"></i>
+            <span>Residuos rᵢ</span>
+          </span>
+          @if (mostrarCuadrados()) {
+            <span class="leyenda-svg__item">
+              <i class="leyenda-svg__punto leyenda-svg__punto--cuadrado"></i>
+              <span>Cuadrados rᵢ²</span>
+            </span>
+          }
+          @if (g.prediccion) {
+            <span class="leyenda-svg__item">
+              <i class="leyenda-svg__punto leyenda-svg__punto--pred"></i>
+              <span>Predicción (x*, ŷ*)</span>
+            </span>
+          }
+        </div>
+      }
+
+      @if (graficaResiduos(); as gr) {
+        <div class="grafica-error">
+          <h4>Residuos por observación rᵢ = yᵢ − ŷᵢ</h4>
+          <svg
+            viewBox="0 0 600 135"
+            role="img"
+            aria-label="Diagrama de barras de residuos por observación alrededor de cero"
+          >
+            <line [attr.x1]="gr.izq" [attr.x2]="gr.der" [attr.y1]="gr.yTop" [attr.y2]="gr.yTop" class="rejilla" />
+            <line [attr.x1]="gr.izq" [attr.x2]="gr.der" [attr.y1]="gr.yBottom" [attr.y2]="gr.yBottom" class="rejilla" />
+            <line [attr.x1]="gr.izq" [attr.x2]="gr.der" [attr.y1]="gr.yCero" [attr.y2]="gr.yCero" class="eje" />
+
+            <text [attr.x]="gr.izq - 6" [attr.y]="gr.yTop + 4" text-anchor="end">{{ gr.maxPosTexto }}</text>
+            <text [attr.x]="gr.izq - 6" [attr.y]="gr.yCero + 4" text-anchor="end">0</text>
+            <text [attr.x]="gr.izq - 6" [attr.y]="gr.yBottom + 4" text-anchor="end">{{ gr.maxNegTexto }}</text>
+
+            @for (b of gr.barras; track b.indice) {
+              <rect
+                [attr.x]="b.x"
+                [attr.y]="b.y"
+                [attr.width]="b.width"
+                [attr.height]="b.height"
+                [class.barra-pos]="b.positivo"
+                [class.barra-neg]="!b.positivo"
+                [class.barra-activa]="b.activo"
+              />
+              @if (gr.mostrarEtiquetas) {
+                <text [attr.x]="b.labelX" y="128" text-anchor="middle">{{ b.numero }}</text>
+              }
+            }
+          </svg>
+        </div>
+      }
+
+      <div class="operacion-actual">
+        <div class="operacion-actual__etapa">
+          <strong class="ejemplo-card__h4">
+            @if (observacionActiva(); as obs) {
+              Observación {{ obs.numero }} de {{ totalObservaciones() }}
+            } @else if (esPasoFinal()) {
+              Cierre con sumatorias (Σ) y ecuaciones normales
+            } @else {
+              Ecuaciones normales del ajuste lineal
+            }
+          </strong>
+          <span class="insignia">
+            @if (observacionActiva(); as obs) {
+              i = {{ obs.numero }}
+            } @else if (esPasoFinal()) {
+              Etapa Σ
+            } @else {
+              Sistema 2×2
+            }
+          </span>
+        </div>
+
+        <div class="operacion-actual__formula">
+          <app-math [display]="true" [tex]="formulaPrincipalTex()" />
+        </div>
+
+        @if (formulasApoyoTex().length > 0) {
+          <div class="operacion-actual__lista">
+            @for (tex of formulasApoyoTex(); track $index) {
+              <div class="operacion-actual__item">
+                <app-math [display]="true" [tex]="tex" />
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <dl class="indicadores">
+        <div>
+          <dt>Observación / Etapa</dt>
+          <dd>
+            @if (observacionActiva(); as obs) {
+              {{ obs.numero }} de {{ totalObservaciones() }}
+            } @else if (esPasoFinal()) {
+              Sumatorias (Σ)
+            } @else {
+              Sistema normal
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Predicción <app-math tex="\hat{y}_i" /></dt>
+          <dd>
+            @if (observacionActiva(); as obs) {
+              {{ fmt(obs.yhat, 4) }}
+            } @else if (e.prediccion !== undefined) {
+              {{ fmt(e.prediccion, 4) }}
+            } @else {
+              {{ fmt(sumatorias().mediaY, 4) }}
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Residuo <app-math tex="r_i" /></dt>
+          <dd>
+            @if (observacionActiva(); as obs) {
+              {{ fmt(obs.residuo, 4) }}
+            } @else {
+              ∑rᵢ² = {{ fmt(sumatorias().sse, 4) }}
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Coeficiente <app-math tex="r^2" /></dt>
+          <dd>{{ fmt(e.r2, 4) }}</dd>
+        </div>
+      </dl>
+
+      <p
+        class="mensaje"
+        [class.completado]="esPasoFinal()"
+        role="status"
+        aria-live="polite"
+      >
+        <app-math-texto [texto]="mensajePaso()" />
+      </p>
+    </section>
+
+    <section class="tarjeta tabla-card" aria-labelledby="mc-tabla-titulo">
+      <div class="tabla-card__cabecera">
+        <h3 id="mc-tabla-titulo" class="ejemplo-card__h4">Tabla de trabajo y sumatorias</h3>
+        @if (observaciones().length > 50) {
+          <div class="paginacion">
+            <button
+              type="button"
+              class="secundario"
+              (click)="cambiarPagina(-1)"
+              [disabled]="pagina() <= 0"
+            >
+              Página anterior
+            </button>
+            <span class="ayuda-tabla">Filas {{ rangoPaginaTexto() }}</span>
+            <button
+              type="button"
+              class="secundario"
+              (click)="cambiarPagina(1)"
+              [disabled]="pagina() >= totalPaginas() - 1"
+            >
+              Página siguiente
+            </button>
+          </div>
+        }
+      </div>
+
+      <div class="tabla-scroll" tabindex="0" role="region" aria-label="Tabla de trabajo de mínimos cuadrados">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col"><app-math tex="i" /></th>
+              <th scope="col"><app-math tex="x_i" /></th>
+              <th scope="col"><app-math tex="y_i" /></th>
+              <th scope="col"><app-math tex="x_i^2" /></th>
+              <th scope="col"><app-math tex="x_i y_i" /></th>
+              <th scope="col"><app-math tex="\hat{y}_i" /></th>
+              <th scope="col"><app-math tex="r_i = y_i - \hat{y}_i" /></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (fila of filasPaginadas(); track fila.indice) {
+              <tr [class.ultima]="observacionActiva()?.indice === fila.indice">
+                <th scope="row">{{ fila.numero }}</th>
+                <td>{{ fmt(fila.x, 4) }}</td>
+                <td>{{ fmt(fila.y, 4) }}</td>
+                <td>{{ fmt(fila.x2, 4) }}</td>
+                <td>{{ fmt(fila.xy, 4) }}</td>
+                <td>{{ fmt(fila.yhat, 4) }}</td>
+                <td>{{ fmt(fila.residuo, 4) }}</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr class="fila-totales" [class.ultima]="esPasoFinal()">
+              <th scope="row"><app-math tex="\sum" /></th>
+              <td>{{ fmt(sumatorias().sumX, 4) }}</td>
+              <td>{{ fmt(sumatorias().sumY, 4) }}</td>
+              <td>{{ fmt(sumatorias().sumX2, 4) }}</td>
+              <td>{{ fmt(sumatorias().sumXY, 4) }}</td>
+              <td>—</td>
+              <td>—</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
   }
 </div>
